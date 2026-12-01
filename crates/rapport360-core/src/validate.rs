@@ -43,6 +43,7 @@ pub enum IssueCode {
     UnknownDxcc,
     DeletedDxcc,
     ReportPrefilled,
+    PossibleDuplicate,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -55,7 +56,12 @@ pub struct Issue {
 }
 
 impl Issue {
-    pub fn new(severity: Severity, code: IssueCode, field: Option<&str>, detail: impl Into<String>) -> Self {
+    pub fn new(
+        severity: Severity,
+        code: IssueCode,
+        field: Option<&str>,
+        detail: impl Into<String>,
+    ) -> Self {
         Self {
             severity,
             code,
@@ -87,7 +93,11 @@ pub fn has_errors(issues: &[Issue]) -> bool {
 pub fn check(qso: &Qso, now: DateTime<Utc>) -> Vec<Issue> {
     let mut issues = Vec::new();
     if crate::callsign::parse(&qso.call).is_err() {
-        issues.push(Issue::warning(IssueCode::InvalidCall, Some("CALL"), qso.call.clone()));
+        issues.push(Issue::warning(
+            IssueCode::InvalidCall,
+            Some("CALL"),
+            qso.call.clone(),
+        ));
     }
     if qso.start > now + Duration::minutes(10) {
         issues.push(Issue::warning(
@@ -98,7 +108,11 @@ pub fn check(qso: &Qso, now: DateTime<Utc>) -> Vec<Issue> {
     }
     if let Some(end) = qso.end {
         if end < qso.start {
-            issues.push(Issue::warning(IssueCode::EndBeforeStart, Some("TIME_OFF"), end.to_rfc3339()));
+            issues.push(Issue::warning(
+                IssueCode::EndBeforeStart,
+                Some("TIME_OFF"),
+                end.to_rfc3339(),
+            ));
         }
     }
     if let (Some(b), Some(hz)) = (&qso.band, qso.freq_hz) {
@@ -113,16 +127,27 @@ pub fn check(qso: &Qso, now: DateTime<Utc>) -> Vec<Issue> {
     if qso.band.is_none() && qso.freq_hz.is_none() {
         issues.push(Issue::warning(IssueCode::MissingBand, Some("BAND"), ""));
     }
-    for (field, value) in [("GRIDSQUARE", &qso.gridsquare), ("MY_GRIDSQUARE", &qso.my_gridsquare)] {
+    for (field, value) in [
+        ("GRIDSQUARE", &qso.gridsquare),
+        ("MY_GRIDSQUARE", &qso.my_gridsquare),
+    ] {
         if let Some(g) = value {
             if !rapport360_geo::is_valid_locator(g) {
-                issues.push(Issue::warning(IssueCode::InvalidGrid, Some(field), g.clone()));
+                issues.push(Issue::warning(
+                    IssueCode::InvalidGrid,
+                    Some(field),
+                    g.clone(),
+                ));
             }
         }
     }
     if let Some(code) = qso.dxcc {
         match crate::adif_data::data().dxcc.get(&code) {
-            None => issues.push(Issue::warning(IssueCode::UnknownDxcc, Some("DXCC"), code.to_string())),
+            None => issues.push(Issue::warning(
+                IssueCode::UnknownDxcc,
+                Some("DXCC"),
+                code.to_string(),
+            )),
             Some(d) if d.deleted => issues.push(Issue::info(
                 IssueCode::DeletedDxcc,
                 Some("DXCC"),

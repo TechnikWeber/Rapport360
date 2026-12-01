@@ -25,7 +25,9 @@ pub enum StoreError {
     Json(#[from] serde_json::Error),
     #[error("QSO {0} not found")]
     NotFound(Uuid),
-    #[error("the database was created by a newer Rapport360 (schema {found}, supported {supported})")]
+    #[error(
+        "the database was created by a newer Rapport360 (schema {found}, supported {supported})"
+    )]
     TooNew { found: i64, supported: i64 },
 }
 
@@ -36,7 +38,9 @@ fn ts(t: DateTime<Utc>) -> String {
 }
 
 fn parse_ts(s: &str) -> Option<DateTime<Utc>> {
-    DateTime::parse_from_rfc3339(s).ok().map(|t| t.with_timezone(&Utc))
+    DateTime::parse_from_rfc3339(s)
+        .ok()
+        .map(|t| t.with_timezone(&Utc))
 }
 
 /// Another station you worked that is located close to someone.
@@ -116,9 +120,11 @@ impl Store {
         conn.busy_timeout(std::time::Duration::from_secs(5))?;
         schema::migrate(&mut conn)?;
         let device = match conn
-            .query_row("SELECT value FROM setting WHERE key = 'device_id'", [], |r| {
-                r.get::<_, String>(0)
-            })
+            .query_row(
+                "SELECT value FROM setting WHERE key = 'device_id'",
+                [],
+                |r| r.get::<_, String>(0),
+            )
             .optional()?
         {
             Some(d) => d,
@@ -144,7 +150,16 @@ impl Store {
     pub fn insert_qso(&mut self, qso: &Qso) -> Result<()> {
         let tx = self.conn.transaction()?;
         write_qso(&tx, qso, None)?;
-        journal(&tx, &self.device, "qso", qso.id, "insert", None, Some(qso), false)?;
+        journal(
+            &tx,
+            &self.device,
+            "qso",
+            qso.id,
+            "insert",
+            None,
+            Some(qso),
+            false,
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -153,7 +168,16 @@ impl Store {
         let tx = self.conn.transaction()?;
         let before = load_qso(&tx, qso.id, true)?.ok_or(StoreError::NotFound(qso.id))?;
         write_qso(&tx, qso, None)?;
-        journal(&tx, &self.device, "qso", qso.id, "update", Some(&before), Some(qso), false)?;
+        journal(
+            &tx,
+            &self.device,
+            "qso",
+            qso.id,
+            "update",
+            Some(&before),
+            Some(qso),
+            false,
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -166,7 +190,16 @@ impl Store {
             "UPDATE qso SET deleted_at = ?2, updated_at = ?2 WHERE id = ?1",
             params![id.to_string(), ts(Utc::now())],
         )?;
-        journal(&tx, &self.device, "qso", id, "delete", Some(&before), None, false)?;
+        journal(
+            &tx,
+            &self.device,
+            "qso",
+            id,
+            "delete",
+            Some(&before),
+            None,
+            false,
+        )?;
         tx.commit()?;
         Ok(())
     }
@@ -196,19 +229,41 @@ impl Store {
                     "UPDATE qso SET deleted_at = ?2, updated_at = ?2 WHERE id = ?1",
                     params![id.to_string(), ts(Utc::now())],
                 )?;
-                journal(&tx, &self.device, "qso", id, "undo_insert", Some(&q), None, true)?;
+                journal(
+                    &tx,
+                    &self.device,
+                    "qso",
+                    id,
+                    "undo_insert",
+                    Some(&q),
+                    None,
+                    true,
+                )?;
             }
             "update" | "delete" => {
                 let before: Qso = serde_json::from_str(before.as_deref().unwrap_or("null"))?;
                 call = before.call.clone();
                 write_qso(&tx, &before, Some(None))?;
-                journal(&tx, &self.device, "qso", id, &format!("undo_{op}"), current.as_ref(), Some(&before), true)?;
+                journal(
+                    &tx,
+                    &self.device,
+                    "qso",
+                    id,
+                    &format!("undo_{op}"),
+                    current.as_ref(),
+                    Some(&before),
+                    true,
+                )?;
             }
             _ => return Ok(None),
         }
         tx.execute("UPDATE journal SET undone = 1 WHERE seq = ?1", [seq])?;
         tx.commit()?;
-        Ok(Some(Undone { op, qso_id: id, call }))
+        Ok(Some(Undone {
+            op,
+            qso_id: id,
+            call,
+        }))
     }
 
     pub fn get_qso(&self, id: Uuid) -> Result<Option<Qso>> {
@@ -353,10 +408,29 @@ impl Store {
              GROUP BY base_call ORDER BY MAX(start_utc) DESC LIMIT ?3",
         )?;
         let rows = stmt.query_map(
-            params![dok.trim().to_ascii_uppercase(), callsign::base_call(exclude_call), limit as i64],
+            params![
+                dok.trim().to_ascii_uppercase(),
+                callsign::base_call(exclude_call),
+                limit as i64
+            ],
             |r| r.get::<_, String>(0),
         )?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    /// Which of the given calls (base calls) appear in the log.
+    pub fn known_calls(&self, calls: &[String]) -> Result<Vec<String>> {
+        let mut known = Vec::new();
+        let mut stmt = self
+            .conn
+            .prepare("SELECT 1 FROM qso WHERE base_call = ?1 AND deleted_at IS NULL LIMIT 1")?;
+        for c in calls {
+            let base = callsign::base_call(c);
+            if !known.contains(&base) && stmt.exists([&base])? {
+                known.push(base);
+            }
+        }
+        Ok(known)
     }
 
     // ------------------------------------------------------- import / export
@@ -401,7 +475,16 @@ impl Store {
         let tx = self.conn.transaction()?;
         for qso in &accepted {
             write_qso(&tx, qso, None)?;
-            journal(&tx, &self.device, "qso", qso.id, "insert", None, Some(qso), false)?;
+            journal(
+                &tx,
+                &self.device,
+                "qso",
+                qso.id,
+                "insert",
+                None,
+                Some(qso),
+                false,
+            )?;
         }
         tx.commit()?;
         report.imported = accepted.len();
@@ -450,9 +533,9 @@ impl Store {
     }
 
     pub fn stations(&self) -> Result<Vec<StationProfile>> {
-        let mut stmt = self
-            .conn
-            .prepare("SELECT data FROM station_profile ORDER BY is_default DESC, updated_at DESC")?;
+        let mut stmt = self.conn.prepare(
+            "SELECT data FROM station_profile ORDER BY is_default DESC, updated_at DESC",
+        )?;
         let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
         let mut out = Vec::new();
         for r in rows {
@@ -470,7 +553,9 @@ impl Store {
     pub fn setting(&self, key: &str) -> Result<Option<String>> {
         Ok(self
             .conn
-            .query_row("SELECT value FROM setting WHERE key = ?1", [key], |r| r.get(0))
+            .query_row("SELECT value FROM setting WHERE key = ?1", [key], |r| {
+                r.get(0)
+            })
             .optional()?)
     }
 
@@ -484,7 +569,12 @@ impl Store {
     }
 
     /// Cached payload if present and not expired (or regardless of age when `allow_stale`).
-    pub fn cache_get(&self, provider: &str, key: &str, allow_stale: bool) -> Result<Option<(String, DateTime<Utc>)>> {
+    pub fn cache_get(
+        &self,
+        provider: &str,
+        key: &str,
+        allow_stale: bool,
+    ) -> Result<Option<(String, DateTime<Utc>)>> {
         let row: Option<(String, String, String)> = self
             .conn
             .query_row(

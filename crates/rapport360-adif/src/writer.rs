@@ -48,7 +48,12 @@ pub fn write_adi(records: &[Record], opts: &WriteOptions) -> String {
         push_field(&mut out, "CREATED_TIMESTAMP", ts, opts.charset);
     }
     push_field(&mut out, "PROGRAMID", &opts.program_id, opts.charset);
-    push_field(&mut out, "PROGRAMVERSION", &opts.program_version, opts.charset);
+    push_field(
+        &mut out,
+        "PROGRAMVERSION",
+        &opts.program_version,
+        opts.charset,
+    );
     out.push_str("<EOH>\n\n");
 
     for record in records {
@@ -108,7 +113,10 @@ pub fn transliterate(s: &str) -> String {
             c if c.is_ascii() => out.push(c),
             c => {
                 let t = deunicode::deunicode_char(c).unwrap_or("?");
-                out.extend(t.chars().filter(|ch| ch.is_ascii() && !ch.is_ascii_control()));
+                out.extend(
+                    t.chars()
+                        .filter(|ch| ch.is_ascii() && !ch.is_ascii_control()),
+                );
             }
         }
     }
@@ -175,8 +183,19 @@ mod tests {
             );
             let back = read_adi(text.as_bytes());
             assert_eq!(back.records, recs, "{charset:?}");
-            let byte_warnings = back.warnings.iter().filter(|w| w.kind == crate::WarningKind::ByteLength).count();
-            assert_eq!(byte_warnings, if charset == Charset::Utf8ByteLength { 2 } else { 0 });
+            let byte_warnings = back
+                .warnings
+                .iter()
+                .filter(|w| w.kind == crate::WarningKind::ByteLength)
+                .count();
+            assert_eq!(
+                byte_warnings,
+                if charset == Charset::Utf8ByteLength {
+                    2
+                } else {
+                    0
+                }
+            );
         }
         let ascii = read_adi(write_adi(&recs, &WriteOptions::default()).as_bytes());
         assert!(ascii.warnings.is_empty());

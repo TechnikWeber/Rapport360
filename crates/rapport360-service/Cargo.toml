@@ -1,0 +1,30 @@
+[package]
+name = "rapport360-service"
+description = "Application core of Rapport360 shared by the desktop app, the LAN logging page and the CLI"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+rapport360-adif.workspace = true
+rapport360-core.workspace = true
+rapport360-geo.workspace = true
+rapport360-dxcc.workspace = true
+rapport360-store.workspace = true
+rapport360-lookup.workspace = true
+rapport360-timeguard.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+chrono.workspace = true
+uuid.workspace = true
+tokio.workspace = true
+axum = "0.8"
+if-addrs = "0.13"
+qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

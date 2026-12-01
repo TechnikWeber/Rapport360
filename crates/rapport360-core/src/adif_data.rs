@@ -140,8 +140,14 @@ mod tests {
         assert_eq!(d.adif_version, "3.1.8");
         assert!(d.bands.len() >= 30);
         assert!(d.modes.iter().any(|m| m.name == "FT8"));
-        assert_eq!(d.submode_to_mode.get("FT4").map(String::as_str), Some("MFSK"));
-        assert_eq!(d.submode_to_mode.get("USB").map(String::as_str), Some("SSB"));
+        assert_eq!(
+            d.submode_to_mode.get("FT4").map(String::as_str),
+            Some("MFSK")
+        );
+        assert_eq!(
+            d.submode_to_mode.get("USB").map(String::as_str),
+            Some("SSB")
+        );
         assert!(d.fields.contains_key("DARC_DOK"));
         assert!(d.fields.contains_key("DCL_QSL_RCVD"));
         assert_eq!(d.dxcc[&230].name, "FEDERAL REPUBLIC OF GERMANY");

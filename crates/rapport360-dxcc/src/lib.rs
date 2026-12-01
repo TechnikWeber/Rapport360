@@ -98,11 +98,23 @@ impl CtyDb {
             let entity = Entity {
                 name: parts[1..n - 8].join(",").trim().to_string(),
                 primary_prefix: primary.trim_start_matches('*').to_string(),
-                dxcc: parts[n - 8].trim().parse().map_err(|_| err("invalid DXCC code"))?,
+                dxcc: parts[n - 8]
+                    .trim()
+                    .parse()
+                    .map_err(|_| err("invalid DXCC code"))?,
                 continent: parts[n - 7].trim().to_string(),
-                cq_zone: parts[n - 6].trim().parse().map_err(|_| err("invalid CQ zone"))?,
-                itu_zone: parts[n - 5].trim().parse().map_err(|_| err("invalid ITU zone"))?,
-                lat: parts[n - 4].trim().parse().map_err(|_| err("invalid latitude"))?,
+                cq_zone: parts[n - 6]
+                    .trim()
+                    .parse()
+                    .map_err(|_| err("invalid CQ zone"))?,
+                itu_zone: parts[n - 5]
+                    .trim()
+                    .parse()
+                    .map_err(|_| err("invalid ITU zone"))?,
+                lat: parts[n - 4]
+                    .trim()
+                    .parse()
+                    .map_err(|_| err("invalid latitude"))?,
                 lon: -parts[n - 3]
                     .trim()
                     .parse::<f64>()
@@ -161,7 +173,10 @@ impl CtyDb {
                 return Some(self.build(hit, &parsed.base, true));
             }
         }
-        let search = match (&parsed.prefix, parsed.suffixes.iter().find(|s| is_area_digit(s))) {
+        let search = match (
+            &parsed.prefix,
+            parsed.suffixes.iter().find(|s| is_area_digit(s)),
+        ) {
             (Some(prefix), _) => prefix.clone(),
             (None, Some(digit)) => replace_area_digit(&parsed.base, digit),
             (None, None) => parsed.base.clone(),
@@ -206,9 +221,7 @@ fn replace_area_digit(base: &str, digit: &str) -> String {
 
 /// Splits `R8(17)[30]<55.0/-84.0>{AS}~-7.0~` into the prefix and its overrides.
 fn parse_token(token: &str) -> (String, Overrides) {
-    let key_end = token
-        .find(['(', '[', '<', '{', '~'])
-        .unwrap_or(token.len());
+    let key_end = token.find(['(', '[', '<', '{', '~']).unwrap_or(token.len());
     let key = token[..key_end].to_ascii_uppercase();
     let rest = &token[key_end..];
     let ov = Overrides {
@@ -318,7 +331,9 @@ TA,Turkey,390,AS,20,39,39.18,-35.65,-2.0,TA TB TC YM;
             ("UA9ABC", 15),
             ("9A1A", 497),
         ] {
-            let r = db.resolve(call).unwrap_or_else(|| panic!("{call} not resolved"));
+            let r = db
+                .resolve(call)
+                .unwrap_or_else(|| panic!("{call} not resolved"));
             assert_eq!(r.entity.dxcc, dxcc, "{call} → {}", r.entity.name);
         }
     }

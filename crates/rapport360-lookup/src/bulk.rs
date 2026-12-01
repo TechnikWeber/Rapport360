@@ -49,7 +49,10 @@ impl BulkFile {
         let resp = ctx.http.get(self.url).send().await?.error_for_status()?;
         let bytes = resp.bytes().await?;
         if bytes.len() < 100 {
-            return Err(LookupError::Parse(format!("{} is suspiciously small", self.url)));
+            return Err(LookupError::Parse(format!(
+                "{} is suspiciously small",
+                self.url
+            )));
         }
         tokio::fs::create_dir_all(path.parent().unwrap_or(Path::new("."))).await?;
         let tmp = path.with_extension("download");

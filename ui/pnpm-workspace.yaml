@@ -1,0 +1,2 @@
+# Supply-chain hygiene: never install package versions younger than 14 days.
+minimumReleaseAge: 20160

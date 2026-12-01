@@ -248,12 +248,21 @@ impl Parser<'_> {
             let detail = format!(
                 "{} appears more than once; kept {:?}",
                 field.name,
-                if replace { &field.value } else { &existing.value }
+                if replace {
+                    &field.value
+                } else {
+                    &existing.value
+                }
             );
             if replace {
                 *existing = field;
             }
-            self.warn(WarningKind::DuplicateField, Some(record_idx), offset, detail);
+            self.warn(
+                WarningKind::DuplicateField,
+                Some(record_idx),
+                offset,
+                detail,
+            );
         } else {
             record.fields.push(field);
         }
@@ -399,7 +408,10 @@ mod tests {
         let f = read_adi("<NAME:7>Jürgen <QTH:8>München <EOR>".as_bytes());
         assert_eq!(f.records[0].get("NAME"), Some("Jürgen"));
         assert_eq!(f.records[0].get("QTH"), Some("München"));
-        assert_eq!(kinds(&f), vec![WarningKind::ByteLength, WarningKind::ByteLength]);
+        assert_eq!(
+            kinds(&f),
+            vec![WarningKind::ByteLength, WarningKind::ByteLength]
+        );
     }
 
     #[test]

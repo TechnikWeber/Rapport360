@@ -44,7 +44,9 @@ pub fn tags_with_attributes(xml: &str, name: &str) -> Vec<HashMap<String, String
     let mut from = 0;
     while let Some(rel) = xml[from..].find(&open) {
         let start = from + rel + open.len();
-        let Some(end_rel) = xml[start..].find('>') else { break };
+        let Some(end_rel) = xml[start..].find('>') else {
+            break;
+        };
         let inner = &xml[start..start + end_rel];
         if inner.starts_with(|c: char| c.is_whitespace() || c == '/') || inner.is_empty() {
             out.push(parse_attributes(inner.trim_end_matches('/')));
@@ -60,8 +62,12 @@ fn parse_attributes(s: &str) -> HashMap<String, String> {
     while let Some(eq) = rest.find('=') {
         let key = rest[..eq].trim().to_string();
         let after = rest[eq + 1..].trim_start();
-        let Some(quote) = after.chars().next().filter(|c| *c == '"' || *c == '\'') else { break };
-        let Some(close) = after[1..].find(quote) else { break };
+        let Some(quote) = after.chars().next().filter(|c| *c == '"' || *c == '\'') else {
+            break;
+        };
+        let Some(close) = after[1..].find(quote) else {
+            break;
+        };
         map.insert(key, unescape(&after[1..1 + close]));
         rest = after[close + 2..].trim_start();
     }
@@ -90,9 +96,9 @@ pub fn unescape(s: &str) -> String {
             "gt" => Some('>'),
             "quot" => Some('"'),
             "apos" => Some('\''),
-            e if e.starts_with("#x") || e.starts_with("#X") => {
-                u32::from_str_radix(&e[2..], 16).ok().and_then(char::from_u32)
-            }
+            e if e.starts_with("#x") || e.starts_with("#X") => u32::from_str_radix(&e[2..], 16)
+                .ok()
+                .and_then(char::from_u32),
             e if e.starts_with('#') => e[1..].parse().ok().and_then(char::from_u32),
             _ => None,
         };
@@ -126,7 +132,10 @@ mod tests {
         assert_eq!(child_text(cs, "empty").as_deref(), Some(""));
         assert_eq!(child_text(cs, "missing"), None);
         // "<call" must not match "<callsign"
-        assert_eq!(child_text("<callsign>x</callsign><call>y</call>", "call").as_deref(), Some("y"));
+        assert_eq!(
+            child_text("<callsign>x</callsign><call>y</call>", "call").as_deref(),
+            Some("y")
+        );
     }
 
     #[test]

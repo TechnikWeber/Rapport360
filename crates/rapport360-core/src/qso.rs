@@ -184,7 +184,11 @@ impl Qso {
             }
         };
         if !call.is_empty() && callsign::parse(&call).is_err() {
-            issues.push(Issue::warning(IssueCode::InvalidCall, Some("CALL"), call.clone()));
+            issues.push(Issue::warning(
+                IssueCode::InvalidCall,
+                Some("CALL"),
+                call.clone(),
+            ));
         }
 
         let date = match rec.get_nonempty("QSO_DATE") {
@@ -203,7 +207,11 @@ impl Qso {
                 None
             }),
             None => {
-                issues.push(Issue::error(IssueCode::InvalidTime, Some("TIME_ON"), "missing"));
+                issues.push(Issue::error(
+                    IssueCode::InvalidTime,
+                    Some("TIME_ON"),
+                    "missing",
+                ));
                 None
             }
         };
@@ -212,8 +220,20 @@ impl Qso {
 
         let freq_hz = parse_freq_field(rec, "FREQ", &mut issues, &mut extra);
         let freq_rx_hz = parse_freq_field(rec, "FREQ_RX", &mut issues, &mut extra);
-        let band = resolve_band(rec.get_nonempty("BAND"), freq_hz, "BAND", &mut issues, &mut extra);
-        let band_rx = resolve_band(rec.get_nonempty("BAND_RX"), freq_rx_hz, "BAND_RX", &mut issues, &mut extra);
+        let band = resolve_band(
+            rec.get_nonempty("BAND"),
+            freq_hz,
+            "BAND",
+            &mut issues,
+            &mut extra,
+        );
+        let band_rx = resolve_band(
+            rec.get_nonempty("BAND_RX"),
+            freq_rx_hz,
+            "BAND_RX",
+            &mut issues,
+            &mut extra,
+        );
 
         let raw_mode = rec.get_nonempty("MODE").unwrap_or("");
         let raw_sub = rec.get_nonempty("SUBMODE");
@@ -223,14 +243,26 @@ impl Qso {
                     issues.push(Issue::info(
                         IssueCode::ModeNormalized,
                         Some("MODE"),
-                        format!("{raw_mode}/{} → {}/{}", raw_sub.unwrap_or(""), n.mode, n.submode.as_deref().unwrap_or("")),
+                        format!(
+                            "{raw_mode}/{} → {}/{}",
+                            raw_sub.unwrap_or(""),
+                            n.mode,
+                            n.submode.as_deref().unwrap_or("")
+                        ),
                     ));
                 }
                 (n.mode, n.submode)
             }
             None if !raw_mode.is_empty() => {
-                issues.push(Issue::warning(IssueCode::UnknownMode, Some("MODE"), raw_mode));
-                (raw_mode.to_ascii_uppercase(), raw_sub.map(|s| s.to_ascii_uppercase()))
+                issues.push(Issue::warning(
+                    IssueCode::UnknownMode,
+                    Some("MODE"),
+                    raw_mode,
+                ));
+                (
+                    raw_mode.to_ascii_uppercase(),
+                    raw_sub.map(|s| s.to_ascii_uppercase()),
+                )
             }
             None => {
                 issues.push(Issue::error(IssueCode::MissingMode, Some("MODE"), ""));
@@ -246,17 +278,20 @@ impl Qso {
         };
         let start = date.and_time(time_on).and_utc();
 
-        let end = rec.get_nonempty("TIME_OFF").and_then(parse_adif_time).map(|t| {
-            let end_date = rec
-                .get_nonempty("QSO_DATE_OFF")
-                .and_then(parse_adif_date)
-                .unwrap_or(date);
-            let mut end = end_date.and_time(t).and_utc();
-            if end < start && rec.get_nonempty("QSO_DATE_OFF").is_none() {
-                end += Duration::days(1);
-            }
-            end
-        });
+        let end = rec
+            .get_nonempty("TIME_OFF")
+            .and_then(parse_adif_time)
+            .map(|t| {
+                let end_date = rec
+                    .get_nonempty("QSO_DATE_OFF")
+                    .and_then(parse_adif_date)
+                    .unwrap_or(date);
+                let mut end = end_date.and_time(t).and_utc();
+                if end < start && rec.get_nonempty("QSO_DATE_OFF").is_none() {
+                    end += Duration::days(1);
+                }
+                end
+            });
 
         let mut qso = Qso {
             id: rec
@@ -369,7 +404,10 @@ impl Qso {
         let mine = rapport360_geo::parse_locator(self.my_gridsquare.as_deref()?).ok()?;
         let theirs = rapport360_geo::parse_locator(self.gridsquare.as_deref()?).ok()?;
         let (a, b) = (mine.center(), theirs.center());
-        Some((rapport360_geo::distance_km(a, b), rapport360_geo::bearing_deg(a, b)))
+        Some((
+            rapport360_geo::distance_km(a, b),
+            rapport360_geo::bearing_deg(a, b),
+        ))
     }
 }
 
@@ -403,7 +441,10 @@ pub struct QsoDraft {
 }
 
 fn clean(v: &Option<String>) -> Option<String> {
-    v.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string)
+    v.as_deref()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
 }
 
 impl QsoDraft {
@@ -421,7 +462,11 @@ impl QsoDraft {
         if call.is_empty() {
             issues.push(Issue::error(IssueCode::MissingCall, Some("CALL"), ""));
         } else if callsign::parse(&call).is_err() {
-            issues.push(Issue::error(IssueCode::InvalidCall, Some("CALL"), call.clone()));
+            issues.push(Issue::error(
+                IssueCode::InvalidCall,
+                Some("CALL"),
+                call.clone(),
+            ));
         }
 
         let freq_hz = match (self.freq_hz, clean(&self.freq)) {
@@ -497,25 +542,41 @@ impl QsoDraft {
         // "SSB" without sideband: use the convention for the band (LSB below 10 MHz).
         let submode = match submode {
             None if mode_name == "SSB" => freq_hz
-                .or_else(|| band.as_deref().and_then(band::band_by_name).map(|b| b.lower_hz))
+                .or_else(|| {
+                    band.as_deref()
+                        .and_then(band::band_by_name)
+                        .map(|b| b.lower_hz)
+                })
                 .map(|hz| bandplan::sideband(hz).to_string()),
             other => other,
         };
 
         let default_rst = mode::default_report(&mode_name, submode.as_deref());
         let rst_sent = clean(&self.rst_sent).or_else(|| {
-            issues.push(Issue::info(IssueCode::ReportPrefilled, Some("RST_SENT"), default_rst));
+            issues.push(Issue::info(
+                IssueCode::ReportPrefilled,
+                Some("RST_SENT"),
+                default_rst,
+            ));
             Some(default_rst.to_string())
         });
         let rst_rcvd = clean(&self.rst_rcvd).or_else(|| {
-            issues.push(Issue::info(IssueCode::ReportPrefilled, Some("RST_RCVD"), default_rst));
+            issues.push(Issue::info(
+                IssueCode::ReportPrefilled,
+                Some("RST_RCVD"),
+                default_rst,
+            ));
             Some(default_rst.to_string())
         });
 
         let gridsquare = clean(&self.gridsquare);
         if let Some(g) = &gridsquare {
             if !rapport360_geo::is_valid_locator(g) {
-                issues.push(Issue::warning(IssueCode::InvalidGrid, Some("GRIDSQUARE"), g.clone()));
+                issues.push(Issue::warning(
+                    IssueCode::InvalidGrid,
+                    Some("GRIDSQUARE"),
+                    g.clone(),
+                ));
             }
         }
 
@@ -574,7 +635,11 @@ fn parse_adif_date(s: &str) -> Option<NaiveDate> {
     if s.len() != 8 || !s.chars().all(|c| c.is_ascii_digit()) {
         return None;
     }
-    NaiveDate::from_ymd_opt(s[0..4].parse().ok()?, s[4..6].parse().ok()?, s[6..8].parse().ok()?)
+    NaiveDate::from_ymd_opt(
+        s[0..4].parse().ok()?,
+        s[4..6].parse().ok()?,
+        s[6..8].parse().ok()?,
+    )
 }
 
 fn parse_adif_time(s: &str) -> Option<NaiveTime> {
@@ -584,7 +649,11 @@ fn parse_adif_time(s: &str) -> Option<NaiveTime> {
     }
     match s.len() {
         4 => NaiveTime::from_hms_opt(s[0..2].parse().ok()?, s[2..4].parse().ok()?, 0),
-        6 => NaiveTime::from_hms_opt(s[0..2].parse().ok()?, s[2..4].parse().ok()?, s[4..6].parse().ok()?),
+        6 => NaiveTime::from_hms_opt(
+            s[0..2].parse().ok()?,
+            s[2..4].parse().ok()?,
+            s[4..6].parse().ok()?,
+        ),
         _ => None,
     }
 }
@@ -631,7 +700,11 @@ fn resolve_band(
         extra.insert(field.to_string(), raw.to_string());
     }
     let derived = freq_hz.and_then(band::band_for_hz)?;
-    issues.push(Issue::info(IssueCode::BandDerived, Some(field), derived.name.clone()));
+    issues.push(Issue::info(
+        IssueCode::BandDerived,
+        Some(field),
+        derived.name.clone(),
+    ));
     Some(derived.name.clone())
 }
 
@@ -698,7 +771,10 @@ mod tests {
             ..Default::default()
         };
         let (q, _) = draft.into_qso(Some(&station), now()).unwrap();
-        assert_eq!((q.mode.as_str(), q.submode.as_deref()), ("SSB", Some("LSB")));
+        assert_eq!(
+            (q.mode.as_str(), q.submode.as_deref()),
+            ("SSB", Some("LSB"))
+        );
         assert_eq!(q.rst_rcvd.as_deref(), Some("59"));
         assert_eq!(q.band.as_deref(), Some("40m"));
         assert_eq!(q.station_callsign.as_deref(), Some("DK9XX"));
@@ -730,13 +806,19 @@ mod tests {
         let file = read_adi(src.as_bytes());
         let (q, issues) = Qso::from_adif(&file.records[0]).unwrap();
         assert_eq!(q.call, "DL1ABC");
-        assert_eq!((q.mode.as_str(), q.submode.as_deref()), ("SSB", Some("USB")));
+        assert_eq!(
+            (q.mode.as_str(), q.submode.as_deref()),
+            ("SSB", Some("USB"))
+        );
         assert_eq!(q.band.as_deref(), Some("20m"));
         assert_eq!(q.dok.as_deref(), Some("P05"));
         assert_eq!(q.dxcc, Some(230));
         assert_eq!(q.end.unwrap() - q.start, Duration::minutes(10));
         assert_eq!(q.extra.get("QSL_RCVD").map(String::as_str), Some("Y"));
-        assert_eq!(q.extra.get("APP_N1MM_EXCHANGE1").map(String::as_str), Some("abc"));
+        assert_eq!(
+            q.extra.get("APP_N1MM_EXCHANGE1").map(String::as_str),
+            Some("abc")
+        );
         assert!(codes(&issues).contains(&IssueCode::ModeNormalized));
         assert!(codes(&issues).contains(&IssueCode::BandDerived));
 

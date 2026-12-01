@@ -258,7 +258,11 @@ pub trait Provider: Send + Sync {
         true
     }
     /// `Ok(None)`: the source has no data for this call.
-    async fn fetch(&self, call: &callsign::Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError>;
+    async fn fetch(
+        &self,
+        call: &callsign::Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError>;
 }
 
 /// Runs all providers and merges their answers.
@@ -307,7 +311,10 @@ impl Engine {
             http: &self.http,
             config: &self.config,
         };
-        let futures = self.providers.iter().map(|p| self.run_one(p.as_ref(), &parsed, &ctx));
+        let futures = self
+            .providers
+            .iter()
+            .map(|p| self.run_one(p.as_ref(), &parsed, &ctx));
         let outcomes = futures::future::join_all(futures).await;
 
         let mut results = Vec::new();
@@ -342,7 +349,9 @@ impl Engine {
             let cache = self.cache.as_ref()?;
             provider.ttl()?;
             let (payload, _) = cache.get(source.id(), &key, allow_stale)?;
-            serde_json::from_str::<Option<SourceResult>>(&payload).ok().flatten()
+            serde_json::from_str::<Option<SourceResult>>(&payload)
+                .ok()
+                .flatten()
         };
         if let Some(hit) = cached(false) {
             let at = Some(hit.fetched_at);
@@ -352,9 +361,15 @@ impl Engine {
             return match cached(true) {
                 Some(hit) => {
                     let at = Some(hit.fetched_at);
-                    (status(SourceState::Stale, Some("offline".into()), at), Some(hit))
+                    (
+                        status(SourceState::Stale, Some("offline".into()), at),
+                        Some(hit),
+                    )
                 }
-                None => (status(SourceState::Failed, Some("offline".into()), None), None),
+                None => (
+                    status(SourceState::Failed, Some("offline".into()), None),
+                    None,
+                ),
             };
         }
         let fetched = tokio::time::timeout(self.config.timeout, provider.fetch(call, ctx)).await;
@@ -431,9 +446,28 @@ pub fn assemble(
         };
     }
     merge!(
-        name, qth, address, gridsquare, country, dxcc, cq_zone, itu_zone, continent,
-        utc_offset, qsl_via, email, web, image_url, license_class, lotw_user,
-        lotw_last_upload, eqsl_user, eqsl_ag, paper_qsl, pota_activations, pota_parks
+        name,
+        qth,
+        address,
+        gridsquare,
+        country,
+        dxcc,
+        cq_zone,
+        itu_zone,
+        continent,
+        utc_offset,
+        qsl_via,
+        email,
+        web,
+        image_url,
+        license_class,
+        lotw_user,
+        lotw_last_upload,
+        eqsl_user,
+        eqsl_ag,
+        paper_qsl,
+        pota_activations,
+        pota_parks
     );
 
     // Position: from the locator if known, else from a source, else approximate.
@@ -449,10 +483,9 @@ pub fn assemble(
         if let Some(src) = profile.field_sources.get("gridsquare").copied() {
             profile.field_sources.insert("position".into(), src);
         }
-    } else if let Some(r) = results
-        .iter()
-        .find(|r| r.source != Source::CountryFile && r.profile.lat.is_some() && r.profile.lon.is_some())
-    {
+    } else if let Some(r) = results.iter().find(|r| {
+        r.source != Source::CountryFile && r.profile.lat.is_some() && r.profile.lon.is_some()
+    }) {
         profile.data.lat = r.profile.lat;
         profile.data.lon = r.profile.lon;
         profile.field_sources.insert("position".into(), r.source);

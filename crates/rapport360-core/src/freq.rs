@@ -36,7 +36,11 @@ pub fn format_display_mhz(hz: u64) -> String {
 /// kHz or MHz depending on which one lands in an amateur band ("1296" → 23 cm,
 /// "7074" → 40 m, "7" → 40 m).
 pub fn parse_user_freq(input: &str) -> Option<u64> {
-    let s: String = input.trim().chars().filter(|c| !c.is_whitespace()).collect();
+    let s: String = input
+        .trim()
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .collect();
     let s = s
         .trim_end_matches(|c: char| c.is_ascii_alphabetic())
         .to_string();
@@ -86,19 +90,28 @@ fn parse_decimal(s: &str, scale: u32) -> Option<u64> {
         Some((i, f)) => (i, f),
         None => (s, ""),
     };
-    if !int_part.chars().all(|c| c.is_ascii_digit()) || !frac_part.chars().all(|c| c.is_ascii_digit())
+    if !int_part.chars().all(|c| c.is_ascii_digit())
+        || !frac_part.chars().all(|c| c.is_ascii_digit())
     {
         return None;
     }
     if int_part.is_empty() && frac_part.is_empty() {
         return None;
     }
-    let int: u64 = if int_part.is_empty() { 0 } else { int_part.parse().ok()? };
+    let int: u64 = if int_part.is_empty() {
+        0
+    } else {
+        int_part.parse().ok()?
+    };
     let mut frac_digits: String = frac_part.chars().take(scale as usize).collect();
     while frac_digits.len() < scale as usize {
         frac_digits.push('0');
     }
-    let frac: u64 = if frac_digits.is_empty() { 0 } else { frac_digits.parse().ok()? };
+    let frac: u64 = if frac_digits.is_empty() {
+        0
+    } else {
+        frac_digits.parse().ok()?
+    };
     int.checked_mul(10u64.pow(scale))?.checked_add(frac)
 }
 

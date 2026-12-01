@@ -271,7 +271,13 @@ mod tests {
 
     #[test]
     fn round_trip_contains_position() {
-        for p in [BERLIN, MUNICH, W1AW, LatLon::new(-33.86, 151.21), LatLon::new(64.15, -21.94)] {
+        for p in [
+            BERLIN,
+            MUNICH,
+            W1AW,
+            LatLon::new(-33.86, 151.21),
+            LatLon::new(64.15, -21.94),
+        ] {
             for chars in [2, 4, 6, 8, 10] {
                 let sq = parse_locator(&to_locator(p, chars)).unwrap();
                 assert!(sq.contains(p), "{p:?} {chars}");
@@ -282,9 +288,18 @@ mod tests {
     #[test]
     fn rejects_invalid_locators() {
         assert_eq!(parse_locator("JO6"), Err(LocatorError::Length(3)));
-        assert!(matches!(parse_locator("SZ00"), Err(LocatorError::Character { pos: 0, .. })));
-        assert!(matches!(parse_locator("JOA2"), Err(LocatorError::Character { pos: 2, .. })));
-        assert!(matches!(parse_locator("JO62ZZ"), Err(LocatorError::Character { pos: 4, .. })));
+        assert!(matches!(
+            parse_locator("SZ00"),
+            Err(LocatorError::Character { pos: 0, .. })
+        ));
+        assert!(matches!(
+            parse_locator("JOA2"),
+            Err(LocatorError::Character { pos: 2, .. })
+        ));
+        assert!(matches!(
+            parse_locator("JO62ZZ"),
+            Err(LocatorError::Character { pos: 4, .. })
+        ));
         assert!(!is_valid_locator(""));
     }
 

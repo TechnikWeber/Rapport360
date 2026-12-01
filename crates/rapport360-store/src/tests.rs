@@ -29,7 +29,10 @@ fn insert_update_delete_and_undo() {
 
     q.name = Some("Hans".into());
     s.update_qso(&q).unwrap();
-    assert_eq!(s.get_qso(q.id).unwrap().unwrap().name.as_deref(), Some("Hans"));
+    assert_eq!(
+        s.get_qso(q.id).unwrap().unwrap().name.as_deref(),
+        Some("Hans")
+    );
 
     s.delete_qso(q.id).unwrap();
     assert_eq!(s.count().unwrap(), 0);
@@ -47,9 +50,12 @@ fn insert_update_delete_and_undo() {
 #[test]
 fn shared_history_groups_portable_calls() {
     let mut s = Store::open_in_memory().unwrap();
-    s.insert_qso(&qso("DL1ABC", "40m", "SSB", at(10, 0), None)).unwrap();
-    s.insert_qso(&qso("DL1ABC/P", "20m", "CW", at(11, 0), None)).unwrap();
-    s.insert_qso(&qso("OK1RR", "20m", "CW", at(11, 30), None)).unwrap();
+    s.insert_qso(&qso("DL1ABC", "40m", "SSB", at(10, 0), None))
+        .unwrap();
+    s.insert_qso(&qso("DL1ABC/P", "20m", "CW", at(11, 0), None))
+        .unwrap();
+    s.insert_qso(&qso("OK1RR", "20m", "CW", at(11, 30), None))
+        .unwrap();
     let h = s.history("dl1abc/p", 10).unwrap();
     assert_eq!(h.qso_count, 2);
     assert_eq!(h.last, Some(at(11, 0)));
@@ -64,8 +70,10 @@ fn neighbors_and_dok() {
     let mut a = qso("DL4XX", "40m", "SSB", at(9, 0), Some("JN48KG"));
     a.dok = Some("P05".into());
     s.insert_qso(&a).unwrap();
-    s.insert_qso(&qso("DL5YY", "40m", "SSB", at(9, 30), Some("JN48KF"))).unwrap();
-    s.insert_qso(&qso("W1AW", "20m", "CW", at(10, 0), Some("FN31PR"))).unwrap();
+    s.insert_qso(&qso("DL5YY", "40m", "SSB", at(9, 30), Some("JN48KF")))
+        .unwrap();
+    s.insert_qso(&qso("W1AW", "20m", "CW", at(10, 0), Some("FN31PR")))
+        .unwrap();
     let mut b = qso("DK7ZZ", "80m", "SSB", at(10, 30), Some("JO62QM"));
     b.dok = Some("P05".into());
     s.insert_qso(&b).unwrap();
@@ -75,7 +83,10 @@ fn neighbors_and_dok() {
     assert_eq!(near.len(), 1);
     assert_eq!(near[0].call, "DL4XX");
     assert!(near[0].distance_km < 10.0);
-    assert_eq!(s.same_dok("p05", "DL4XX", 10).unwrap(), vec!["DK7ZZ".to_string()]);
+    assert_eq!(
+        s.same_dok("p05", "DL4XX", 10).unwrap(),
+        vec!["DK7ZZ".to_string()]
+    );
 }
 
 #[test]
@@ -124,9 +135,11 @@ fn station_profiles_settings_and_cache() {
     s.set_setting("language", "de").unwrap();
     assert_eq!(s.setting("language").unwrap().as_deref(), Some("de"));
 
-    s.cache_put("pota", "DL1ABC", "{}", Duration::hours(1)).unwrap();
+    s.cache_put("pota", "DL1ABC", "{}", Duration::hours(1))
+        .unwrap();
     assert!(s.cache_get("pota", "DL1ABC", false).unwrap().is_some());
-    s.cache_put("pota", "OLD", "{}", Duration::hours(-1)).unwrap();
+    s.cache_put("pota", "OLD", "{}", Duration::hours(-1))
+        .unwrap();
     assert!(s.cache_get("pota", "OLD", false).unwrap().is_none());
     assert!(s.cache_get("pota", "OLD", true).unwrap().is_some());
 }
@@ -140,7 +153,8 @@ fn file_database_survives_reopen_and_backup() {
     {
         let mut s = Store::open(&path).unwrap();
         device = s.device_id().to_string();
-        s.insert_qso(&qso("DL1ABC", "40m", "SSB", at(12, 0), None)).unwrap();
+        s.insert_qso(&qso("DL1ABC", "40m", "SSB", at(12, 0), None))
+            .unwrap();
         s.backup_to(&dir.join("backup.sqlite")).unwrap();
     }
     let s = Store::open(&path).unwrap();

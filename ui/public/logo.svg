@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Rapport360">
+  <rect width="512" height="512" rx="112" fill="#0f2a3d"/>
+  <circle cx="256" cy="256" r="176" fill="none" stroke="#3fb6a8" stroke-width="28" stroke-dasharray="828 278" stroke-linecap="round" transform="rotate(-62 256 256)"/>
+  <path d="M188 360V152h86c42 0 70 24 70 62 0 28-15 48-40 57l48 89h-50l-42-82h-28v82zm44-120h38c18 0 30-10 30-26s-12-25-30-25h-38z" fill="#f4f1ea"/>
+  <circle cx="392" cy="150" r="22" fill="#f2a541"/>
+</svg>

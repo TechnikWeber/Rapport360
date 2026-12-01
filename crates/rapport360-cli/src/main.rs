@@ -13,7 +13,11 @@ use rapport360_lookup::{Cache, Credentials, Engine, LookupConfig};
 use rapport360_store::{ImportOptions, Store};
 
 #[derive(Parser)]
-#[command(name = "rapport360", version, about = "Rapport360 – amateur radio logbook and callsign lookup")]
+#[command(
+    name = "rapport360",
+    version,
+    about = "Rapport360 – amateur radio logbook and callsign lookup"
+)]
 struct Cli {
     /// Log database (default: the app's database in your data directory)
     #[arg(long, global = true, env = "RAPPORT360_DB")]
@@ -70,6 +74,16 @@ enum Command {
     },
     /// Undo the last change
     Undo,
+    /// Set your station (used for new QSOs, distances and the map)
+    Station {
+        call: String,
+        #[arg(long)]
+        grid: Option<String>,
+        #[arg(long)]
+        dok: Option<String>,
+        #[arg(long)]
+        power: Option<String>,
+    },
     /// Check the system clock against NTP servers
     Time {
         /// Offer and run the fix for your operating system
@@ -95,8 +109,18 @@ fn open_store(db: &Option<PathBuf>) -> Result<Store, String> {
 struct StoreCache(Mutex<Store>);
 
 impl Cache for StoreCache {
-    fn get(&self, source: &str, key: &str, allow_stale: bool) -> Option<(String, chrono::DateTime<Utc>)> {
-        self.0.lock().ok()?.cache_get(source, key, allow_stale).ok().flatten()
+    fn get(
+        &self,
+        source: &str,
+        key: &str,
+        allow_stale: bool,
+    ) -> Option<(String, chrono::DateTime<Utc>)> {
+        self.0
+            .lock()
+            .ok()?
+            .cache_get(source, key, allow_stale)
+            .ok()
+            .flatten()
     }
     fn put(&self, source: &str, key: &str, payload: &str, ttl: chrono::Duration) {
         if let Ok(s) = self.0.lock() {
@@ -164,7 +188,12 @@ fn run(cli: Cli) -> Result<(), String> {
                         qso.rst_rcvd.as_deref().unwrap_or("")
                     );
                     for i in issues {
-                        println!("  ℹ {:?} {:?} {}", i.code, i.field.unwrap_or_default(), i.detail);
+                        println!(
+                            "  ℹ {:?} {:?} {}",
+                            i.code,
+                            i.field.unwrap_or_default(),
+                            i.detail
+                        );
                     }
                     Ok(())
                 }
@@ -179,7 +208,10 @@ fn run(cli: Cli) -> Result<(), String> {
             let store = open_store(&cli.db)?;
             let qsos = store.recent(count).map_err(|e| e.to_string())?;
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&qsos).map_err(|e| e.to_string())?);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&qsos).map_err(|e| e.to_string())?
+                );
                 return Ok(());
             }
             for q in qsos {
@@ -210,7 +242,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 )
                 .map_err(|e| e.to_string())?;
             if cli.json {
-                println!("{}", serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?);
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&report).map_err(|e| e.to_string())?
+                );
                 return Ok(());
             }
             println!(
@@ -224,7 +259,10 @@ fn run(cli: Cli) -> Result<(), String> {
                 println!("  ⚠ {w}");
             }
             for (idx, issues) in report.rejected.iter().take(20) {
-                let why: Vec<String> = issues.iter().map(|i| format!("{:?} {}", i.code, i.detail)).collect();
+                let why: Vec<String> = issues
+                    .iter()
+                    .map(|i| format!("{:?} {}", i.code, i.detail))
+                    .collect();
                 println!("  ✗ #{}: {}", idx + 1, why.join(", "));
             }
             Ok(())
@@ -238,7 +276,11 @@ fn run(cli: Cli) -> Result<(), String> {
             };
             let text = store.export_adif(charset).map_err(|e| e.to_string())?;
             std::fs::write(&file, text).map_err(|e| e.to_string())?;
-            println!("✓ {} QSOs → {}", store.count().map_err(|e| e.to_string())?, file.display());
+            println!(
+                "✓ {} QSOs → {}",
+                store.count().map_err(|e| e.to_string())?,
+                file.display()
+            );
             Ok(())
         }
         Command::Undo => {
@@ -250,6 +292,38 @@ fn run(cli: Cli) -> Result<(), String> {
             Ok(())
         }
         Command::Time { fix } => time(fix, cli.json),
+        Command::Station {
+            call,
+            grid,
+            dok,
+            power,
+        } => {
+            let mut store = open_store(&cli.db)?;
+            let mut profile = store
+                .default_station()
+                .map_err(|e| e.to_string())?
+                .unwrap_or_else(|| rapport360_core::StationProfile::new("Home", &call));
+            profile.station_callsign = rapport360_core::callsign::normalize(&call);
+            if grid.is_some() {
+                profile.my_gridsquare = grid;
+            }
+            if dok.is_some() {
+                profile.my_dok = dok.map(|d| d.to_ascii_uppercase());
+            }
+            if power.is_some() {
+                profile.tx_pwr = power;
+            }
+            store
+                .save_station(&profile, true)
+                .map_err(|e| e.to_string())?;
+            println!(
+                "✓ {} {} {}",
+                profile.station_callsign,
+                profile.my_gridsquare.as_deref().unwrap_or(""),
+                profile.my_dok.as_deref().unwrap_or("")
+            );
+            Ok(())
+        }
     }
 }
 
@@ -268,7 +342,10 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
     let r = rt.block_on(engine.lookup(call));
     if json {
-        println!("{}", serde_json::to_string_pretty(&r).map_err(|e| e.to_string())?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&r).map_err(|e| e.to_string())?
+        );
         return Ok(());
     }
     let p = &r.profile.data;
@@ -282,7 +359,13 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
         println!("  {line}");
     }
     if let (Some(dxcc), Some(cq), Some(itu)) = (p.dxcc, p.cq_zone, p.itu_zone) {
-        println!("  DXCC {dxcc} · CQ {cq} · ITU {itu}{}", p.continent.as_ref().map(|c| format!(" · {c}")).unwrap_or_default());
+        println!(
+            "  DXCC {dxcc} · CQ {cq} · ITU {itu}{}",
+            p.continent
+                .as_ref()
+                .map(|c| format!(" · {c}"))
+                .unwrap_or_default()
+        );
     }
     let mut qsl = Vec::new();
     if let Some(at) = p.lotw_last_upload {
@@ -300,7 +383,11 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     match r.last_activity() {
         Some(a) => println!(
             "  Zuletzt aktiv: {} – {}",
-            if a.date_only { a.at.format("%d.%m.%Y").to_string() } else { a.at.format("%d.%m.%Y %H:%M UTC").to_string() },
+            if a.date_only {
+                a.at.format("%d.%m.%Y").to_string()
+            } else {
+                a.at.format("%d.%m.%Y %H:%M UTC").to_string()
+            },
             a.title
         ),
         None => println!("  Keine Aktivität bekannt"),
@@ -309,7 +396,10 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
         println!(
             "  Gemeinsame Geschichte: {} QSO(s), zuletzt {} · {}",
             history.qso_count,
-            history.last.map(|t| t.format("%d.%m.%Y").to_string()).unwrap_or_default(),
+            history
+                .last
+                .map(|t| t.format("%d.%m.%Y").to_string())
+                .unwrap_or_default(),
             history.slots.join(", ")
         );
     } else {
@@ -319,7 +409,11 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     for a in r.timeline.iter().take(3) {
         println!(
             "  {:<16} {:<12} {}",
-            if a.date_only { a.at.format("%d.%m.%Y").to_string() } else { a.at.format("%d.%m.%Y %H:%M").to_string() },
+            if a.date_only {
+                a.at.format("%d.%m.%Y").to_string()
+            } else {
+                a.at.format("%d.%m.%Y %H:%M").to_string()
+            },
             a.source.id(),
             a.title
         );
@@ -327,8 +421,19 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     let failed: Vec<String> = r
         .sources
         .iter()
-        .filter(|s| matches!(s.state, rapport360_lookup::SourceState::Failed | rapport360_lookup::SourceState::Stale))
-        .map(|s| format!("{} ({})", s.source.id(), s.message.clone().unwrap_or_default()))
+        .filter(|s| {
+            matches!(
+                s.state,
+                rapport360_lookup::SourceState::Failed | rapport360_lookup::SourceState::Stale
+            )
+        })
+        .map(|s| {
+            format!(
+                "{} ({})",
+                s.source.id(),
+                s.message.clone().unwrap_or_default()
+            )
+        })
         .collect();
     if !failed.is_empty() {
         println!("\n  nicht erreichbar/veraltet: {}", failed.join(", "));
@@ -338,9 +443,15 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
 }
 
 fn time(fix: bool, json: bool) -> Result<(), String> {
-    let status = rapport360_timeguard::check(rapport360_timeguard::DEFAULT_SERVERS, Duration::from_secs(3));
+    let status = rapport360_timeguard::check(
+        rapport360_timeguard::DEFAULT_SERVERS,
+        Duration::from_secs(3),
+    );
     if json {
-        println!("{}", serde_json::to_string_pretty(&status).map_err(|e| e.to_string())?);
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&status).map_err(|e| e.to_string())?
+        );
     } else {
         match status.offset_ms {
             Some(ms) => println!(
@@ -359,7 +470,10 @@ fn time(fix: bool, json: bool) -> Result<(), String> {
         let Some(step) = steps.first() else {
             return Err(format!("keine Korrektur für {service:?} bekannt"));
         };
-        println!("Führe aus: {} (das System fragt nach dem Passwort)", step.title_de);
+        println!(
+            "Führe aus: {} (das System fragt nach dem Passwort)",
+            step.title_de
+        );
         let out = rapport360_timeguard::run_fix(step).map_err(|e| e.to_string())?;
         if out.success {
             println!("✓ erledigt");

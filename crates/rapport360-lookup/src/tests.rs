@@ -44,7 +44,11 @@ fn pota_profile_and_activations() {
     assert_eq!(r.profile.pota_activations, Some(653));
     assert_eq!(r.profile.other_calls.len(), 2);
     assert_eq!(r.activities.len(), 3);
-    let act = r.activities.iter().find(|a| a.kind == ActivityKind::PotaActivation).unwrap();
+    let act = r
+        .activities
+        .iter()
+        .find(|a| a.kind == ActivityKind::PotaActivation)
+        .unwrap();
     assert!(act.date_only);
     assert_eq!(act.reference.as_deref(), Some("US-6856"));
     assert_eq!(act.mode.as_deref(), Some("CW/SSB"));
@@ -74,7 +78,9 @@ fn bulk_lists() {
 
 #[test]
 fn hamqth_answers() {
-    let HamQthAnswer::Found(r) = parse_hamqth(HAMQTH) else { panic!("not found") };
+    let HamQthAnswer::Found(r) = parse_hamqth(HAMQTH) else {
+        panic!("not found")
+    };
     assert_eq!(r.profile.name.as_deref(), Some("Petr"));
     assert_eq!(r.profile.dxcc, Some(503));
     assert_eq!(r.profile.lotw_user, Some(true));
@@ -83,13 +89,16 @@ fn hamqth_answers() {
     assert!(r.profile.address.unwrap().contains("27711 Neratovice"));
     let nf = "<HamQTH><session><error>Callsign not found</error></session></HamQTH>";
     assert!(matches!(parse_hamqth(nf), HamQthAnswer::NotFound));
-    let exp = "<HamQTH><session><error>Session does not exist or expired</error></session></HamQTH>";
+    let exp =
+        "<HamQTH><session><error>Session does not exist or expired</error></session></HamQTH>";
     assert!(matches!(parse_hamqth(exp), HamQthAnswer::SessionExpired));
 }
 
 #[test]
 fn qrz_answers() {
-    let QrzAnswer::Found(r) = parse_qrz(QRZ) else { panic!("not found") };
+    let QrzAnswer::Found(r) = parse_qrz(QRZ) else {
+        panic!("not found")
+    };
     assert_eq!(r.profile.name.as_deref(), Some("FRED L LLOYD"));
     assert_eq!(r.profile.qsl_via, None);
     assert_eq!(r.profile.gridsquare.as_deref(), Some("DM32af"));
@@ -149,10 +158,10 @@ impl Cache for MemCache {
     }
     fn put(&self, source: &str, key: &str, payload: &str, ttl: chrono::Duration) {
         let now = Utc::now();
-        self.0
-            .lock()
-            .unwrap()
-            .insert((source.into(), key.into()), (payload.into(), now, now + ttl));
+        self.0.lock().unwrap().insert(
+            (source.into(), key.into()),
+            (payload.into(), now, now + ttl),
+        );
     }
 }
 
@@ -170,7 +179,11 @@ impl Provider for Fake {
     fn ttl(&self) -> Option<chrono::Duration> {
         Some(self.ttl)
     }
-    async fn fetch(&self, _call: &callsign::Callsign, _ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        _call: &callsign::Callsign,
+        _ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         if self.fail.load(Ordering::SeqCst) {
             return Err(LookupError::Service("down".into()));
@@ -202,7 +215,12 @@ async fn engine_caches_and_falls_back_to_stale_data() {
         })]
     };
 
-    let engine = Engine::with_providers(config(), Some(cache.clone()), fake(chrono::Duration::hours(1))).unwrap();
+    let engine = Engine::with_providers(
+        config(),
+        Some(cache.clone()),
+        fake(chrono::Duration::hours(1)),
+    )
+    .unwrap();
     let r = engine.lookup("k4swl").await;
     assert_eq!(r.sources[0].state, SourceState::Fresh);
     let r = engine.lookup("K4SWL/P").await; // same base call → cache
@@ -210,7 +228,12 @@ async fn engine_caches_and_falls_back_to_stale_data() {
     assert_eq!(calls.load(Ordering::SeqCst), 1);
 
     // Expired entry + failing source → stale data is shown, marked as such.
-    let engine = Engine::with_providers(config(), Some(cache.clone()), fake(chrono::Duration::seconds(-1))).unwrap();
+    let engine = Engine::with_providers(
+        config(),
+        Some(cache.clone()),
+        fake(chrono::Duration::seconds(-1)),
+    )
+    .unwrap();
     engine.lookup("W1AW").await; // stores an already expired entry
     fail.store(true, Ordering::SeqCst);
     let r = engine.lookup("W1AW").await;
@@ -221,7 +244,8 @@ async fn engine_caches_and_falls_back_to_stale_data() {
     let before = calls.load(Ordering::SeqCst);
     let mut cfg = config();
     cfg.offline = true;
-    let engine = Engine::with_providers(cfg, Some(cache), fake(chrono::Duration::seconds(-1))).unwrap();
+    let engine =
+        Engine::with_providers(cfg, Some(cache), fake(chrono::Duration::seconds(-1))).unwrap();
     let r = engine.lookup("DL9ZZZ").await;
     assert_eq!(r.sources[0].state, SourceState::Failed);
     assert_eq!(calls.load(Ordering::SeqCst), before);
@@ -229,9 +253,18 @@ async fn engine_caches_and_falls_back_to_stale_data() {
 
 #[tokio::test]
 async fn unconfigured_callbooks_are_reported() {
-    let engine = Engine::with_providers(config(), None, vec![Box::new(Qrz::default()), Box::new(HamQth::default())]).unwrap();
+    let engine = Engine::with_providers(
+        config(),
+        None,
+        vec![Box::new(Qrz::default()), Box::new(HamQth::default())],
+    )
+    .unwrap();
     let r = engine.lookup("DL1ABC").await;
-    assert!(r.sources.iter().all(|s| s.state == SourceState::NotConfigured));
+    assert!(
+        r.sources
+            .iter()
+            .all(|s| s.state == SourceState::NotConfigured)
+    );
 }
 
 /// `cargo test -p rapport360-lookup -- --ignored --nocapture` (needs internet).

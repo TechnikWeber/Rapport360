@@ -149,7 +149,11 @@ mod tests {
     fn live_check() {
         let st = check(DEFAULT_SERVERS, Duration::from_secs(3));
         println!("{st:#?}");
-        assert!(!st.samples.is_empty(), "no NTP server answered: {:?}", st.errors);
+        assert!(
+            !st.samples.is_empty(),
+            "no NTP server answered: {:?}",
+            st.errors
+        );
         assert!(st.offset_ms.unwrap().abs() < 60_000.0);
     }
 }

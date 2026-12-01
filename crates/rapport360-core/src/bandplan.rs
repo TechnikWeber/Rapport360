@@ -158,7 +158,11 @@ pub fn suggest_mode(hz: u64) -> Option<ModeSuggestion> {
 /// Conventional sideband: LSB below 10 MHz, except 60 m which uses USB.
 pub fn sideband(hz: u64) -> &'static str {
     let is_60m = (5_060_000..=5_450_000).contains(&hz);
-    if hz < 10_000_000 && !is_60m { "LSB" } else { "USB" }
+    if hz < 10_000_000 && !is_60m {
+        "LSB"
+    } else {
+        "USB"
+    }
 }
 
 #[cfg(test)]

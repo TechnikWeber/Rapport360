@@ -13,7 +13,10 @@ pub fn band_for_hz(hz: u64) -> Option<&'static BandDef> {
 /// Looks up a band by name, case-insensitive ("40M", "40m", "70CM").
 pub fn band_by_name(name: &str) -> Option<&'static BandDef> {
     let name = name.trim();
-    data().bands.iter().find(|b| b.name.eq_ignore_ascii_case(name))
+    data()
+        .bands
+        .iter()
+        .find(|b| b.name.eq_ignore_ascii_case(name))
 }
 
 /// Canonical spelling of a band name ("40M" → "40m"), `None` if unknown.

@@ -63,7 +63,11 @@ pub fn query_server(host: &str, timeout: Duration) -> Result<ServerSample, SntpE
 }
 
 fn query_addr(addr: SocketAddr, timeout: Duration) -> Result<(f64, f64, u8), SntpError> {
-    let bind = if addr.is_ipv4() { "0.0.0.0:0" } else { "[::]:0" };
+    let bind = if addr.is_ipv4() {
+        "0.0.0.0:0"
+    } else {
+        "[::]:0"
+    };
     let socket = UdpSocket::bind(bind)?;
     socket.set_read_timeout(Some(timeout))?;
     socket.set_write_timeout(Some(timeout))?;
@@ -76,7 +80,13 @@ fn query_addr(addr: SocketAddr, timeout: Duration) -> Result<(f64, f64, u8), Snt
     let n = socket.recv(&mut buf)?;
     let t4 = now_unix();
     let reply = parse_reply(&buf[..n], &request[40..48])?;
-    Ok(compute(t1, reply.receive, reply.transmit, t4, reply.stratum))
+    Ok(compute(
+        t1,
+        reply.receive,
+        reply.transmit,
+        t4,
+        reply.stratum,
+    ))
 }
 
 /// Client request: LI = 0, version 4, mode 3 (client), transmit timestamp = t1.
@@ -104,7 +114,9 @@ pub(crate) fn parse_reply(buf: &[u8], our_transmit: &[u8]) -> Result<Reply, Sntp
         return Err(SntpError::Invalid("not a server reply"));
     }
     if leap == 3 || stratum == 0 || stratum > 15 {
-        return Err(SntpError::Invalid("server is not synchronised (kiss-o'-death)"));
+        return Err(SntpError::Invalid(
+            "server is not synchronised (kiss-o'-death)",
+        ));
     }
     if &buf[24..32] != our_transmit {
         return Err(SntpError::Invalid("reply does not match our request"));

@@ -1,0 +1,215 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { t, i18n } from './lib/i18n.svelte';
+  import { app, refreshInfo, refreshRecent, refreshTime, watchOnline, applyTheme, savedTheme } from './lib/state.svelte';
+  import { fmtTimeUtc } from './lib/format';
+  import LogScreen from './components/LogScreen.svelte';
+  import MapView from './components/MapView.svelte';
+  import Logbook from './components/Logbook.svelte';
+  import Settings from './components/Settings.svelte';
+  import TimeGuard from './components/TimeGuard.svelte';
+  import Toasts from './components/Toasts.svelte';
+
+  let now = $state(new Date());
+
+  // Deep links: #map, #book, #settings open a screen directly (also used by the LAN page).
+  const hashTab = location.hash.slice(1);
+  if (hashTab === 'log' || hashTab === 'map' || hashTab === 'book' || hashTab === 'settings') app.tab = hashTab;
+  $effect(() => {
+    history.replaceState(null, '', `${location.pathname}${location.search}#${app.tab}`);
+  });
+
+  onMount(() => {
+    applyTheme(savedTheme());
+    document.documentElement.lang = i18n.lang;
+    refreshInfo();
+    refreshRecent();
+    refreshTime();
+    const clock = setInterval(() => (now = new Date()), 1000);
+    const timeCheck = setInterval(refreshTime, 15 * 60 * 1000);
+    const stopOnline = watchOnline();
+    return () => {
+      clearInterval(clock);
+      clearInterval(timeCheck);
+      stopOnline();
+    };
+  });
+
+  const tabs = [
+    { id: 'log', key: 'nav.log', icon: 'M4 6h16M4 12h10M4 18h7' },
+    { id: 'map', key: 'nav.map', icon: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zm-9 9h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18' },
+    { id: 'book', key: 'nav.book', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11' },
+    { id: 'settings', key: 'nav.settings', icon: 'M12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zm8 3l2-1-1-3-2 .2-1.5-1.5L17.7 4l-3-1-1 2h-2l-1-2-3 1 .2 2.2L5.4 7.7 3.2 7.5l-1 3 2 1v2l-2 1 1 3 2.2-.2 1.5 1.5-.2 2.2 3 1 1-2h2l1 2 3-1-.2-2.2 1.5-1.5 2.2.2 1-3-2-1z' },
+  ] as const;
+
+  function onKey(e: KeyboardEvent) {
+    // Alt+1..4 switches screens (also announced via aria-keyshortcuts).
+    if (e.altKey && !e.ctrlKey && !e.metaKey && ['1', '2', '3', '4'].includes(e.key)) {
+      app.tab = tabs[Number(e.key) - 1].id;
+      e.preventDefault();
+    }
+  }
+</script>
+
+<svelte:window onkeydown={onKey} />
+
+<a class="skip-link" href="#main">{t('app.skip')}</a>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="/logo.svg" alt="" width="28" height="28" />
+    <span class="name">Rapport<span class="accent">360</span></span>
+  </div>
+
+  {#if app.info?.station}
+    <span class="chip station mono" title={app.info.station.name}>
+      {app.info.station.station_callsign}{#if app.info.station.my_gridsquare}&nbsp;· {app.info.station.my_gridsquare}{/if}
+    </span>
+  {/if}
+
+  <div class="spacer"></div>
+
+  {#if !app.online}
+    <span class="chip warm" role="status">{t('status.offline')}</span>
+  {/if}
+  <TimeGuard />
+  <time class="utc mono" datetime={now.toISOString()} aria-label="UTC">
+    {fmtTimeUtc(now)}<small>&nbsp;UTC</small>
+  </time>
+</header>
+
+<nav class="tabs" aria-label="Rapport360">
+  {#each tabs as tab, i (tab.id)}
+    <button
+      class:active={app.tab === tab.id}
+      aria-current={app.tab === tab.id ? 'page' : undefined}
+      aria-keyshortcuts={`Alt+${i + 1}`}
+      onclick={() => (app.tab = tab.id)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={tab.icon} /></svg>
+      <span>{t(tab.key)}</span>
+    </button>
+  {/each}
+</nav>
+
+<main id="main" tabindex="-1">
+  {#if app.tab === 'log'}
+    <LogScreen />
+  {:else if app.tab === 'map'}
+    <MapView />
+  {:else if app.tab === 'book'}
+    <Logbook />
+  {:else}
+    <Settings />
+  {/if}
+</main>
+
+<Toasts />
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: calc(0.5rem + env(safe-area-inset-top, 0px)) 1rem 0.5rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+  .brand .accent {
+    color: var(--accent);
+  }
+  .spacer {
+    flex: 1;
+  }
+  .utc {
+    font-size: 1.05rem;
+    font-weight: 600;
+  }
+  .utc small {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.4rem 1rem 0;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+  .tabs button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    background: none;
+    padding: 0.5rem 0.8rem;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active {
+    color: var(--text);
+    border-bottom-color: var(--accent);
+    font-weight: 600;
+  }
+  .tabs svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 1rem;
+    outline: none;
+  }
+
+  /* Phones (e.g. the LAN logging page): tabs become a bottom bar for thumbs. */
+  @media (max-width: 640px) {
+    .station {
+      display: none;
+    }
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      justify-content: space-around;
+      padding: 0.25rem 0.25rem calc(0.25rem + env(safe-area-inset-bottom, 0px));
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+    }
+    .tabs button {
+      flex-direction: column;
+      gap: 0.1rem;
+      font-size: 0.72rem;
+      border-radius: var(--radius-sm);
+      border-bottom: none;
+      padding: 0.35rem 0.5rem;
+    }
+    .tabs button.active {
+      background: var(--accent-soft);
+    }
+    main {
+      padding: 0.75rem 0.75rem 5.5rem;
+    }
+  }
+</style>

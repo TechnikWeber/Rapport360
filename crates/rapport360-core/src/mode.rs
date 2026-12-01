@@ -25,7 +25,10 @@ pub struct NormalizedMode {
 
 /// True if `mode` is an ADIF mode (case-insensitive).
 pub fn is_known_mode(mode: &str) -> bool {
-    data().modes.iter().any(|m| m.name.eq_ignore_ascii_case(mode))
+    data()
+        .modes
+        .iter()
+        .any(|m| m.name.eq_ignore_ascii_case(mode))
 }
 
 /// The ADIF mode a submode belongs to ("FT4" → "MFSK", "USB" → "SSB").

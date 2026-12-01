@@ -65,7 +65,11 @@ impl Provider for Pota {
     fn ttl(&self) -> Option<chrono::Duration> {
         Some(chrono::Duration::hours(6))
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let url = format!("https://api.pota.app/profile/{}", call.base);
         let resp = ctx.http.get(url).send().await?;
         if resp.status() == reqwest::StatusCode::NOT_FOUND {
@@ -77,7 +81,8 @@ impl Provider for Pota {
 }
 
 pub(crate) fn parse_pota(text: &str) -> Result<Option<SourceResult>, LookupError> {
-    let v: serde_json::Value = serde_json::from_str(text).map_err(|e| LookupError::Parse(e.to_string()))?;
+    let v: serde_json::Value =
+        serde_json::from_str(text).map_err(|e| LookupError::Parse(e.to_string()))?;
     if !v.is_object() {
         return Ok(None); // "Callsign not found"
     }
@@ -91,7 +96,11 @@ pub(crate) fn parse_pota(text: &str) -> Result<Option<SourceResult>, LookupError
     profile.other_calls = v
         .get("other_callsigns")
         .and_then(|x| x.as_array())
-        .map(|a| a.iter().filter_map(|c| c.as_str().map(str::to_string)).collect())
+        .map(|a| {
+            a.iter()
+                .filter_map(|c| c.as_str().map(str::to_string))
+                .collect()
+        })
         .unwrap_or_default();
     let activator = v.pointer("/stats/activator");
     profile.pota_activations = activator
@@ -104,8 +113,8 @@ pub(crate) fn parse_pota(text: &str) -> Result<Option<SourceResult>, LookupError
         .map(|n| n as u32);
 
     let mut activities = Vec::new();
-    if let Some(upload) = s("last_upload")
-        .and_then(|t| NaiveDateTime::parse_from_str(&t, "%Y-%m-%dT%H:%M:%S").ok())
+    if let Some(upload) =
+        s("last_upload").and_then(|t| NaiveDateTime::parse_from_str(&t, "%Y-%m-%dT%H:%M:%S").ok())
     {
         activities.push(Activity {
             at: Utc.from_utc_datetime(&upload),
@@ -133,7 +142,11 @@ pub(crate) fn parse_pota(text: &str) -> Result<Option<SourceResult>, LookupError
         else {
             continue;
         };
-        let reference = a.get("reference").and_then(|x| x.as_str()).unwrap_or("").to_string();
+        let reference = a
+            .get("reference")
+            .and_then(|x| x.as_str())
+            .unwrap_or("")
+            .to_string();
         let park = a.get("park").and_then(|x| x.as_str()).unwrap_or("");
         let total = a.get("total").and_then(|x| x.as_u64()).unwrap_or(0);
         let mut modes = Vec::new();
@@ -172,12 +185,23 @@ impl Provider for PskReporter {
         // PSK Reporter asks clients not to poll more often than every 5 minutes.
         Some(chrono::Duration::minutes(10))
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let url = format!(
             "https://retrieve.pskreporter.info/query?senderCallsign={}&flowStartSeconds=-21600&rronly=1&noactive=1",
             call.full
         );
-        let text = ctx.http.get(url).send().await?.error_for_status()?.text().await?;
+        let text = ctx
+            .http
+            .get(url)
+            .send()
+            .await?
+            .error_for_status()?
+            .text()
+            .await?;
         Ok(parse_pskreporter(&text))
     }
 }
@@ -221,7 +245,11 @@ pub(crate) fn parse_pskreporter(xml: &str) -> Option<SourceResult> {
     }
     reports.sort_by(|a, b| b.at.cmp(&a.at));
     reports.truncate(50);
-    Some(result(Source::PskReporter, PartialProfile::default(), reports))
+    Some(result(
+        Source::PskReporter,
+        PartialProfile::default(),
+        reports,
+    ))
 }
 
 // ------------------------------------------------------------------ LoTW
@@ -246,7 +274,11 @@ impl Provider for Lotw {
     fn ttl(&self) -> Option<chrono::Duration> {
         None
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let path = LOTW_FILE.ensure(ctx).await?;
         let map = self.loaded.get_or_load(&path, |b| Ok(parse_lotw_csv(b)))?;
         let last = map.get(&call.full).or_else(|| map.get(&call.base)).copied();
@@ -278,10 +310,13 @@ pub(crate) fn parse_lotw_csv(bytes: &[u8]) -> HashMap<String, DateTime<Utc>> {
     let mut map = HashMap::with_capacity(200_000);
     for line in text.lines() {
         let mut parts = line.split(',');
-        let (Some(call), Some(date), Some(time)) = (parts.next(), parts.next(), parts.next()) else {
+        let (Some(call), Some(date), Some(time)) = (parts.next(), parts.next(), parts.next())
+        else {
             continue;
         };
-        if let Ok(dt) = NaiveDateTime::parse_from_str(&format!("{date} {time}"), "%Y-%m-%d %H:%M:%S") {
+        if let Ok(dt) =
+            NaiveDateTime::parse_from_str(&format!("{date} {time}"), "%Y-%m-%d %H:%M:%S")
+        {
             map.insert(call.trim().to_ascii_uppercase(), Utc.from_utc_datetime(&dt));
         }
     }
@@ -310,7 +345,11 @@ impl Provider for EqslAg {
     fn ttl(&self) -> Option<chrono::Duration> {
         None
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let path = EQSL_AG_FILE.ensure(ctx).await?;
         let set = self.loaded.get_or_load(&path, |b| Ok(parse_eqsl_ag(b)))?;
         let member = set.contains(&call.full) || set.contains(&call.base);
@@ -362,7 +401,11 @@ impl Provider for CountryFile {
     fn needs_network(&self) -> bool {
         false
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let path = CTY_FILE.ensure(ctx).await?;
         let db = self.loaded.get_or_load(&path, |b| {
             rapport360_dxcc::CtyDb::parse_csv(&String::from_utf8_lossy(b))
@@ -407,7 +450,11 @@ impl Provider for HamQth {
     fn configured(&self, config: &LookupConfig) -> bool {
         config.hamqth.is_some()
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let Some(creds) = &ctx.config.hamqth else {
             return Ok(None);
         };
@@ -417,7 +464,10 @@ impl Provider for HamQth {
                 let xml = ctx
                     .http
                     .get("https://www.hamqth.com/xml.php")
-                    .query(&[("u", creds.username.as_str()), ("p", creds.password.as_str())])
+                    .query(&[
+                        ("u", creds.username.as_str()),
+                        ("p", creds.password.as_str()),
+                    ])
                     .send()
                     .await?
                     .text()
@@ -426,7 +476,8 @@ impl Provider for HamQth {
                     Some(id) if !id.is_empty() => *session = Some(id),
                     _ => {
                         return Err(LookupError::Service(
-                            child_text(&xml, "error").unwrap_or_else(|| "HamQTH login failed".into()),
+                            child_text(&xml, "error")
+                                .unwrap_or_else(|| "HamQTH login failed".into()),
                         ));
                     }
                 }
@@ -436,7 +487,11 @@ impl Provider for HamQth {
             let xml = ctx
                 .http
                 .get("https://www.hamqth.com/xml.php")
-                .query(&[("id", id.as_str()), ("callsign", call.base.as_str()), ("prg", "Rapport360")])
+                .query(&[
+                    ("id", id.as_str()),
+                    ("callsign", call.base.as_str()),
+                    ("prg", "Rapport360"),
+                ])
                 .send()
                 .await?
                 .text()
@@ -451,7 +506,9 @@ impl Provider for HamQth {
                 HamQthAnswer::Error(e) => return Err(LookupError::Service(e)),
             }
         }
-        Err(LookupError::Service("HamQTH session could not be renewed".into()))
+        Err(LookupError::Service(
+            "HamQTH session could not be renewed".into(),
+        ))
     }
 }
 
@@ -477,11 +534,18 @@ pub(crate) fn parse_hamqth(xml: &str) -> HamQthAnswer {
         return HamQthAnswer::Error("no <search> element".into());
     };
     let t = |n: &str| nonempty(child_text(s, n));
-    let address = [t("adr_name"), t("adr_street1"), t("adr_zip").zip(t("adr_city")).map(|(z, c)| format!("{z} {c}")), t("adr_country")]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(", ");
+    let address = [
+        t("adr_name"),
+        t("adr_street1"),
+        t("adr_zip")
+            .zip(t("adr_city"))
+            .map(|(z, c)| format!("{z} {c}")),
+        t("adr_country"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(", ");
     let profile = PartialProfile {
         name: t("nick").or_else(|| t("adr_name")),
         qth: t("qth").or_else(|| t("adr_city")),
@@ -494,7 +558,9 @@ pub(crate) fn parse_hamqth(xml: &str) -> HamQthAnswer {
         continent: t("continent"),
         lat: t("latitude").and_then(|v| v.parse().ok()),
         lon: t("longitude").and_then(|v| v.parse().ok()),
-        utc_offset: t("utc_offset").and_then(|v| v.parse::<f32>().ok()).map(|v| -v),
+        utc_offset: t("utc_offset")
+            .and_then(|v| v.parse::<f32>().ok())
+            .map(|v| -v),
         qsl_via: t("qsl_via"),
         email: t("email"),
         web: t("web"),
@@ -528,7 +594,11 @@ impl Provider for Qrz {
     fn configured(&self, config: &LookupConfig) -> bool {
         config.qrz.is_some()
     }
-    async fn fetch(&self, call: &Callsign, ctx: &Ctx<'_>) -> Result<Option<SourceResult>, LookupError> {
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
         let Some(creds) = &ctx.config.qrz else {
             return Ok(None);
         };
@@ -552,7 +622,8 @@ impl Provider for Qrz {
                     Some(k) if !k.is_empty() => *session = Some(k),
                     _ => {
                         return Err(LookupError::Service(
-                            child_text(&xml, "Error").unwrap_or_else(|| "QRZ.com login failed".into()),
+                            child_text(&xml, "Error")
+                                .unwrap_or_else(|| "QRZ.com login failed".into()),
                         ));
                     }
                 }
@@ -562,7 +633,11 @@ impl Provider for Qrz {
             let xml = ctx
                 .http
                 .get(QRZ_URL)
-                .query(&[("s", key.as_str()), ("callsign", call.base.as_str()), ("agent", agent)])
+                .query(&[
+                    ("s", key.as_str()),
+                    ("callsign", call.base.as_str()),
+                    ("agent", agent),
+                ])
                 .send()
                 .await?
                 .text()
@@ -577,7 +652,9 @@ impl Provider for Qrz {
                 QrzAnswer::Error(e) => return Err(LookupError::Service(e)),
             }
         }
-        Err(LookupError::Service("QRZ.com session could not be renewed".into()))
+        Err(LookupError::Service(
+            "QRZ.com session could not be renewed".into(),
+        ))
     }
 }
 
@@ -607,11 +684,18 @@ pub(crate) fn parse_qrz(xml: &str) -> QrzAnswer {
         (Some(f), Some(l)) => Some(format!("{f} {l}")),
         (f, l) => f.or(l),
     };
-    let address = [t("addr1"), t("zip").zip(t("addr2")).map(|(z, c)| format!("{z} {c}")).or_else(|| t("addr2")), t("country")]
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>()
-        .join(", ");
+    let address = [
+        t("addr1"),
+        t("zip")
+            .zip(t("addr2"))
+            .map(|(z, c)| format!("{z} {c}"))
+            .or_else(|| t("addr2")),
+        t("country"),
+    ]
+    .into_iter()
+    .flatten()
+    .collect::<Vec<_>>()
+    .join(", ");
     let profile = PartialProfile {
         name: t("nickname").filter(|n| n.len() > 1).or(name),
         qth: t("addr2"),
@@ -633,7 +717,12 @@ pub(crate) fn parse_qrz(xml: &str) -> QrzAnswer {
         eqsl_user: yes(t("eqsl")),
         paper_qsl: yes(t("mqsl")),
         other_calls: t("aliases")
-            .map(|a| a.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect())
+            .map(|a| {
+                a.split(',')
+                    .map(|s| s.trim().to_string())
+                    .filter(|s| !s.is_empty())
+                    .collect()
+            })
             .unwrap_or_default(),
         ..Default::default()
     };

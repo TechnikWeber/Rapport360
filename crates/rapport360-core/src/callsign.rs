@@ -93,12 +93,16 @@ pub fn parse(input: &str) -> Result<Callsign, CallsignError> {
 
 /// The base call for grouping history, falling back to the normalised input.
 pub fn base_call(input: &str) -> String {
-    parse(input).map(|c| c.base).unwrap_or_else(|_| normalize(input))
+    parse(input)
+        .map(|c| c.base)
+        .unwrap_or_else(|_| normalize(input))
 }
 
 fn is_suffix(s: &str) -> bool {
-    matches!(s, "P" | "M" | "MM" | "AM" | "QRP" | "QRPP" | "A" | "B" | "R")
-        || (s.len() == 1 && s.chars().all(|c| c.is_ascii_digit()))
+    matches!(
+        s,
+        "P" | "M" | "MM" | "AM" | "QRP" | "QRPP" | "A" | "B" | "R"
+    ) || (s.len() == 1 && s.chars().all(|c| c.is_ascii_digit()))
 }
 
 #[cfg(test)]
@@ -122,7 +126,10 @@ mod tests {
         assert_eq!(c.base, "OK1ABC");
         assert_eq!(c.suffixes, vec!["P"]);
         let c = parse("KH6/W1AW").unwrap();
-        assert_eq!((c.prefix.as_deref(), c.base.as_str()), (Some("KH6"), "W1AW"));
+        assert_eq!(
+            (c.prefix.as_deref(), c.base.as_str()),
+            (Some("KH6"), "W1AW")
+        );
         let c = parse("W1AW/4").unwrap();
         assert_eq!((c.base.as_str(), c.suffixes[0].as_str()), ("W1AW", "4"));
         let c = parse("DL1ABC/MM").unwrap();

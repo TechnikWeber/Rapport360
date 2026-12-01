@@ -44,9 +44,8 @@ pub struct FixOutcome {
 }
 
 fn which(program: &str) -> bool {
-    std::env::var_os("PATH").is_some_and(|paths| {
-        std::env::split_paths(&paths).any(|dir| dir.join(program).is_file())
-    })
+    std::env::var_os("PATH")
+        .is_some_and(|paths| std::env::split_paths(&paths).any(|dir| dir.join(program).is_file()))
 }
 
 /// True inside a Flatpak sandbox: host tools must be called via `flatpak-spawn --host`.
@@ -82,7 +81,10 @@ pub fn detect_service() -> SyncService {
                 SyncService::Chrony
             } else if systemd_unit_active("systemd-timesyncd") {
                 SyncService::SystemdTimesyncd
-            } else if systemd_unit_active("ntpd") || systemd_unit_active("ntp") || systemd_unit_active("ntpsec") {
+            } else if systemd_unit_active("ntpd")
+                || systemd_unit_active("ntp")
+                || systemd_unit_active("ntpsec")
+            {
                 SyncService::Ntpd
             } else if which("chronyc") {
                 SyncService::Chrony
@@ -95,12 +97,16 @@ pub fn detect_service() -> SyncService {
 }
 
 fn step(id: &str, de: &str, en: &str, program: &str, args: &[&str], needs_admin: bool) -> FixStep {
-    let (program, args): (String, Vec<String>) = if in_flatpak() && std::env::consts::OS == "linux" {
+    let (program, args): (String, Vec<String>) = if in_flatpak() && std::env::consts::OS == "linux"
+    {
         let mut a = vec!["--host".to_string(), program.to_string()];
         a.extend(args.iter().map(|s| (*s).to_string()));
         ("flatpak-spawn".to_string(), a)
     } else {
-        (program.to_string(), args.iter().map(|s| (*s).to_string()).collect())
+        (
+            program.to_string(),
+            args.iter().map(|s| (*s).to_string()).collect(),
+        )
     };
     FixStep {
         id: id.into(),
@@ -130,7 +136,11 @@ pub fn fix_steps(service: SyncService) -> Vec<FixStep> {
             "Zeitabgleich einschalten und neu starten (systemd-timesyncd)",
             "Enable and restart time sync (systemd-timesyncd)",
             "pkexec",
-            &["sh", "-c", "timedatectl set-ntp true && systemctl restart systemd-timesyncd"],
+            &[
+                "sh",
+                "-c",
+                "timedatectl set-ntp true && systemctl restart systemd-timesyncd",
+            ],
             true,
         )],
         SyncService::Ntpd => vec![step(
@@ -138,7 +148,11 @@ pub fn fix_steps(service: SyncService) -> Vec<FixStep> {
             "NTP-Dienst neu starten",
             "Restart the NTP service",
             "pkexec",
-            &["sh", "-c", "systemctl restart ntpd 2>/dev/null || systemctl restart ntp 2>/dev/null || systemctl restart ntpsec"],
+            &[
+                "sh",
+                "-c",
+                "systemctl restart ntpd 2>/dev/null || systemctl restart ntp 2>/dev/null || systemctl restart ntpsec",
+            ],
             true,
         )],
         SyncService::LinuxUnknown => vec![step(
@@ -220,7 +234,11 @@ mod tests {
         ] {
             let steps = fix_steps(s);
             assert!(!steps.is_empty(), "{s:?}");
-            assert!(steps.iter().all(|st| st.needs_admin && !st.program.is_empty()));
+            assert!(
+                steps
+                    .iter()
+                    .all(|st| st.needs_admin && !st.program.is_empty())
+            );
         }
         assert!(fix_steps(SyncService::Unknown).is_empty());
     }
@@ -229,7 +247,12 @@ mod tests {
     fn windows_precise_step_uses_ptb_peers() {
         let steps = fix_steps(SyncService::WindowsTime);
         let precise = steps.iter().find(|s| s.id == "precise_windows").unwrap();
-        assert!(precise.args.iter().any(|a| a.contains("ptbtime1.ptb.de,0x8")));
+        assert!(
+            precise
+                .args
+                .iter()
+                .any(|a| a.contains("ptbtime1.ptb.de,0x8"))
+        );
         assert!(precise.args.iter().any(|a| a.contains("RunAs")));
     }
 
