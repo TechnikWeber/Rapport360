@@ -1,0 +1,260 @@
+name: release
+
+# A tag v* builds every package and publishes a GitHub release: the command line (static, for
+# every system) and the desktop app (Tauri bundles). Started by hand, it only builds and keeps the
+# files as workflow artifacts, to test the packaging.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: v
+        name: Version from Cargo.toml, checked against the tag
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          if [[ "$GITHUB_REF" == refs/tags/v* && "${GITHUB_REF_NAME#v}" != "$version" ]]; then
+            echo "tag $GITHUB_REF_NAME does not match Cargo.toml version $version"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  cli-linux:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, target: x86_64-unknown-linux-musl, arch: x86_64 }
+          - { runner: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, arch: aarch64 }
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Tools
+        run: sudo apt-get update -q && sudo apt-get install -y -q musl-tools
+      - name: Build (static, runs on any distribution)
+        run: cargo build --release --locked -p rapport360-cli --target ${{ matrix.target }}
+      - name: Smoke test
+        run: |
+          bin=target/${{ matrix.target }}/release/rapport360
+          $bin --version
+          $bin --db /tmp/smoke.sqlite log DL1ABC --freq 14,074
+          $bin --db /tmp/smoke.sqlite export /tmp/smoke.adi
+          grep -q "<CALL:6>DL1ABC" /tmp/smoke.adi
+      - name: Package
+        run: |
+          name="rapport360-cli-$VERSION-linux-${{ matrix.arch }}"
+          mkdir -p "dist/$name" dist/out
+          cp target/${{ matrix.target }}/release/rapport360 README.md LICENSE "dist/$name/"
+          tar -C dist -czf "dist/out/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-linux-${{ matrix.arch }}
+          path: dist/out/*
+
+  cli-windows:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-pc-windows-msvc, arch: x86_64 }
+          - { target: aarch64-pc-windows-msvc, arch: arm64 }
+    runs-on: windows-latest
+    # A missing arm64 file must not hold back the release of everything else.
+    continue-on-error: ${{ matrix.arch == 'arm64' }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+      - name: Build
+        run: cargo build --release --locked -p rapport360-cli --target ${{ matrix.target }}
+      - name: Smoke test
+        if: matrix.arch == 'x86_64'
+        run: target/${{ matrix.target }}/release/rapport360.exe --version
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/out" | Out-Null
+          Copy-Item "target/${{ matrix.target }}/release/rapport360.exe" "dist/out/rapport360-cli-$env:VERSION-windows-${{ matrix.arch }}.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-windows-${{ matrix.arch }}
+          path: dist/out/*
+
+  cli-macos:
+    needs: version
+    runs-on: macos-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Build both architectures and join them
+        run: |
+          cargo build --release --locked -p rapport360-cli --target aarch64-apple-darwin
+          cargo build --release --locked -p rapport360-cli --target x86_64-apple-darwin
+          lipo -create -output rapport360 target/aarch64-apple-darwin/release/rapport360 target/x86_64-apple-darwin/release/rapport360
+          ./rapport360 --version
+      - name: Package
+        run: |
+          name="rapport360-cli-$VERSION-macos-universal"
+          mkdir -p "dist/$name" dist/out
+          cp rapport360 README.md LICENSE "dist/$name/"
+          tar -C dist -czf "dist/out/$name.tar.gz" "$name"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cli-macos-universal
+          path: dist/out/*
+
+  desktop:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Linux bundles are built on the oldest runner so that they run on older distributions too.
+          - { runner: ubuntu-22.04, platform: linux, arch: x86_64, bundles: "appimage,deb,rpm" }
+          - { runner: ubuntu-22.04-arm, platform: linux, arch: aarch64, bundles: "appimage,deb,rpm" }
+          - { runner: windows-latest, platform: windows, arch: x64, bundles: "nsis,msi" }
+          - { runner: macos-latest, platform: macos, arch: universal, bundles: "dmg", target: universal-apple-darwin }
+    runs-on: ${{ matrix.runner }}
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.platform == 'macos' && 'aarch64-apple-darwin, x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+      - name: System libraries (Linux)
+        if: matrix.platform == 'linux'
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q libwebkit2gtk-4.1-dev libxdo-dev librsvg2-dev libayatana-appindicator3-dev libssl-dev patchelf libfuse2 file
+          mkdir -p "$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          curl -fsSL -o "$HOME/.local/bin/appimagetool" "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${{ matrix.arch }}.AppImage"
+          chmod +x "$HOME/.local/bin/appimagetool"
+      - name: Command line for the deb and rpm packages (Linux)
+        if: matrix.platform == 'linux'
+        run: cargo build --release --locked -p rapport360-cli
+      - name: Front end
+        working-directory: ui
+        run: pnpm install --frozen-lockfile
+      - name: Build the bundles
+        working-directory: ui
+        shell: bash
+        run: pnpm tauri build --bundles ${{ matrix.bundles }} ${{ matrix.target && format('--target {0}', matrix.target) || '' }}
+      - name: Collect under release names
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          bundle=target/${{ matrix.target || '' }}/release/bundle
+          bundle=${bundle//\/\//\/}
+          out=dist/out
+          mkdir -p "$out"
+          name="Rapport360-Desktop-$VERSION"
+          case "${{ matrix.platform }}" in
+            linux)
+              deb_arch=$([ "${{ matrix.arch }}" = x86_64 ] && echo amd64 || echo arm64)
+              # Packed again with update information and a .zsync file, so AppImageUpdate and Gear
+              # Lever find new releases.
+              update="gh-releases-zsync|TechnikWeber|rapport360|latest|Rapport360-Desktop-*-${{ matrix.arch }}.AppImage.zsync"
+              for f in "$bundle"/appimage/*.AppImage; do
+                work=$(mktemp -d)
+                src=$(realpath "$f")
+                (cd "$work" && "$src" --appimage-extract > /dev/null)
+                chmod -R a+rX "$work/squashfs-root"
+                (cd "$out" && ARCH=${{ matrix.arch }} APPIMAGE_EXTRACT_AND_RUN=1 appimagetool -u "$update" "$work/squashfs-root" "$name-${{ matrix.arch }}.AppImage")
+                test -s "$out/$name-${{ matrix.arch }}.AppImage.zsync"
+              done
+              for f in "$bundle"/deb/*.deb; do cp "$f" "$out/rapport360-desktop_${VERSION}_${deb_arch}.deb"; done
+              for f in "$bundle"/rpm/*.rpm; do cp "$f" "$out/rapport360-desktop-$VERSION-1.${{ matrix.arch }}.rpm"; done ;;
+            windows)
+              for f in "$bundle"/nsis/*-setup.exe; do cp "$f" "$out/$name-windows-x64-setup.exe"; done
+              for f in "$bundle"/msi/*.msi; do cp "$f" "$out/$name-windows-x64.msi"; done ;;
+            macos)
+              for f in "$bundle"/dmg/*.dmg; do cp "$f" "$out/$name-macos-universal.dmg"; done ;;
+          esac
+          ls -la "$out"
+          test -n "$(ls "$out")"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: desktop-${{ matrix.platform }}-${{ matrix.arch }}
+          path: dist/out/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, cli-linux, cli-windows, cli-macos, desktop]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Checksums and notes
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          base="https://github.com/TechnikWeber/rapport360/releases/download/$GITHUB_REF_NAME"
+          {
+            echo "### Which file do I need?"
+            echo
+            echo "| System | Desktop app |"
+            echo "|---|---|"
+            echo "| Linux, any distribution | [Rapport360-Desktop-$VERSION-x86_64.AppImage]($base/Rapport360-Desktop-$VERSION-x86_64.AppImage) · [aarch64]($base/Rapport360-Desktop-$VERSION-aarch64.AppImage) |"
+            echo "| Fedora, openSUSE | [rapport360-desktop-$VERSION-1.x86_64.rpm]($base/rapport360-desktop-$VERSION-1.x86_64.rpm) · [aarch64]($base/rapport360-desktop-$VERSION-1.aarch64.rpm) |"
+            echo "| Debian, Ubuntu, Raspberry Pi OS | [rapport360-desktop_${VERSION}_amd64.deb]($base/rapport360-desktop_${VERSION}_amd64.deb) · [arm64]($base/rapport360-desktop_${VERSION}_arm64.deb) |"
+            echo "| Windows | [Rapport360-Desktop-$VERSION-windows-x64-setup.exe]($base/Rapport360-Desktop-$VERSION-windows-x64-setup.exe) · [msi]($base/Rapport360-Desktop-$VERSION-windows-x64.msi) |"
+            echo "| macOS | [Rapport360-Desktop-$VERSION-macos-universal.dmg]($base/Rapport360-Desktop-$VERSION-macos-universal.dmg) |"
+            echo
+            echo "The command line \`rapport360\` comes with the deb and rpm packages. On its own (servers, a Raspberry Pi without a desktop, scripts) it is in the \`rapport360-cli-…\` files below."
+            echo
+            awk -v v="$VERSION" '$0 ~ "^## "v" " {on=1; next} /^## / {on=0} on' CHANGELOG.md
+          } > notes.md
+      - name: Publish
+        run: |
+          # Only versions with a suffix (1.0.0-rc.1) are pre-releases: the newest 0.x release has to
+          # be GitHub's "latest", or update tools (Gear Lever, AppImageUpdate) find nothing.
+          flags=()
+          [[ "$VERSION" == *-* ]] && flags+=(--prerelease)
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Rapport360 $VERSION" --notes-file notes.md "${flags[@]}"

@@ -1,12 +1,18 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Rapport360",
-  "version": "0.1.0",
-  "identifier": "de.rapport360.app",
+  "version": "0.2.0",
+  "identifier": "io.github.technikweber.rapport360",
   "build": {
-    "beforeDevCommand": { "script": "pnpm dev", "cwd": "../ui" },
+    "beforeDevCommand": {
+      "script": "pnpm dev",
+      "cwd": "../ui"
+    },
     "devUrl": "http://127.0.0.1:5173",
-    "beforeBuildCommand": { "script": "pnpm build", "cwd": "../ui" },
+    "beforeBuildCommand": {
+      "script": "pnpm build",
+      "cwd": "../ui"
+    },
     "frontendDist": "../ui/dist"
   },
   "app": {
@@ -17,7 +23,8 @@
         "width": 1280,
         "height": 860,
         "minWidth": 380,
-        "minHeight": 560
+        "minHeight": 560,
+        "center": true
       }
     ],
     "security": {
@@ -29,8 +36,30 @@
     "targets": "all",
     "category": "Utility",
     "shortDescription": "Amateur radio logbook with Rufzeichen-360",
-    "longDescription": "Minimalist, offline-first amateur radio logbook: logging, callsign intelligence (Rufzeichen-360), world map, clock guard and integrations.",
+    "longDescription": "Calm, offline-first amateur radio logbook: logging with prefilled reports and callsign suggestions, Rufzeichen-360 (everything about the other station), uploads to LoTW, eQSL, QRZ.com, Club Log and DCL, rig control via Hamlib or flrig, WSJT-X logging, world map and clock guard. Includes the rapport360 command line on Linux.",
     "license": "MPL-2.0",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
-  }
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "publisher": "TechnikWeber",
+    "copyright": "Copyright (c) 2026 TechnikWeber",
+    "homepage": "https://github.com/TechnikWeber/rapport360",
+    "linux": {
+      "deb": {
+        "files": {
+          "/usr/bin/rapport360": "../target/release/rapport360"
+        }
+      },
+      "rpm": {
+        "files": {
+          "/usr/bin/rapport360": "../target/release/rapport360"
+        }
+      }
+    }
+  },
+  "mainBinaryName": "rapport360-desktop"
 }
