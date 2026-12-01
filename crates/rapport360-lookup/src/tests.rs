@@ -147,8 +147,10 @@ fn assemble_prefers_callbooks_and_sorts_timeline() {
 
 // --- engine behaviour with a fake source and an in-memory cache
 
+type CacheEntry = (String, DateTime<Utc>, DateTime<Utc>);
+
 #[derive(Default)]
-struct MemCache(Mutex<HashMap<(String, String), (String, DateTime<Utc>, DateTime<Utc>)>>);
+struct MemCache(Mutex<HashMap<(String, String), CacheEntry>>);
 
 impl Cache for MemCache {
     fn get(&self, source: &str, key: &str, allow_stale: bool) -> Option<(String, DateTime<Utc>)> {

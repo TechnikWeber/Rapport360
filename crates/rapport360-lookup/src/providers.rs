@@ -243,7 +243,7 @@ pub(crate) fn parse_pskreporter(xml: &str) -> Option<SourceResult> {
     if reports.is_empty() {
         return None;
     }
-    reports.sort_by(|a, b| b.at.cmp(&a.at));
+    reports.sort_by_key(|a| std::cmp::Reverse(a.at));
     reports.truncate(50);
     Some(result(
         Source::PskReporter,
@@ -497,7 +497,7 @@ impl Provider for HamQth {
                 .text()
                 .await?;
             match parse_hamqth(&xml) {
-                HamQthAnswer::Found(r) => return Ok(Some(r)),
+                HamQthAnswer::Found(r) => return Ok(Some(*r)),
                 HamQthAnswer::NotFound => return Ok(None),
                 HamQthAnswer::SessionExpired if attempt == 0 => {
                     *self.session.lock().await = None;
@@ -513,7 +513,7 @@ impl Provider for HamQth {
 }
 
 pub(crate) enum HamQthAnswer {
-    Found(SourceResult),
+    Found(Box<SourceResult>),
     NotFound,
     SessionExpired,
     Error(String),
@@ -570,7 +570,7 @@ pub(crate) fn parse_hamqth(xml: &str) -> HamQthAnswer {
         paper_qsl: yes(t("qsl")),
         ..Default::default()
     };
-    HamQthAnswer::Found(result(Source::HamQth, profile, Vec::new()))
+    HamQthAnswer::Found(Box::new(result(Source::HamQth, profile, Vec::new())))
 }
 
 // ------------------------------------------------------------------ QRZ
@@ -643,7 +643,7 @@ impl Provider for Qrz {
                 .text()
                 .await?;
             match parse_qrz(&xml) {
-                QrzAnswer::Found(r) => return Ok(Some(r)),
+                QrzAnswer::Found(r) => return Ok(Some(*r)),
                 QrzAnswer::NotFound => return Ok(None),
                 QrzAnswer::SessionExpired if attempt == 0 => {
                     *self.session.lock().await = None;
@@ -659,7 +659,7 @@ impl Provider for Qrz {
 }
 
 pub(crate) enum QrzAnswer {
-    Found(SourceResult),
+    Found(Box<SourceResult>),
     NotFound,
     SessionExpired,
     Error(String),
@@ -726,5 +726,5 @@ pub(crate) fn parse_qrz(xml: &str) -> QrzAnswer {
             .unwrap_or_default(),
         ..Default::default()
     };
-    QrzAnswer::Found(result(Source::Qrz, profile, Vec::new()))
+    QrzAnswer::Found(Box::new(result(Source::Qrz, profile, Vec::new())))
 }

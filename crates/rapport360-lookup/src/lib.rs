@@ -195,7 +195,7 @@ impl Callsign360 {
     /// Adds activities (e.g. QSOs from the own log) and keeps the order.
     pub fn add_activities(&mut self, mut activities: Vec<Activity>) {
         self.timeline.append(&mut activities);
-        self.timeline.sort_by(|a, b| b.at.cmp(&a.at));
+        self.timeline.sort_by_key(|a| std::cmp::Reverse(a.at));
     }
 }
 
@@ -504,7 +504,7 @@ pub fn assemble(
         }
         timeline.extend(r.activities.iter().cloned());
     }
-    timeline.sort_by(|a, b| b.at.cmp(&a.at));
+    timeline.sort_by_key(|a| std::cmp::Reverse(a.at));
 
     let mut sources = sources;
     sources.sort_by_key(|s| s.source);
