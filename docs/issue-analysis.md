@@ -43,4 +43,4 @@ QSL card images and email QSLs (Cloudlog #343, #346, #1424), DARC QSL shop / DCL
 CW club memberships (Wavelog #2326, QLog #60), band plan per region (KLog #636), alerts for
 unconfirmed entities (QLog #913), common log for several operators (Cloudlog #1659),
 satellite QSOs (QLog #291), Markdown notes (Wavelog #936), antennas per location (Wavelog #530).
-They are on the [roadmap](../ROADMAP.md).
+They are on the [roadmap](ROADMAP.md).
