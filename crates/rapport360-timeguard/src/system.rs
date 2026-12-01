@@ -48,9 +48,11 @@ fn which(program: &str) -> bool {
         .is_some_and(|paths| std::env::split_paths(&paths).any(|dir| dir.join(program).is_file()))
 }
 
-/// True inside a Flatpak sandbox: host tools must be called via `flatpak-spawn --host`.
+/// True inside a Flatpak sandbox or a Toolbx container: system tools (systemctl,
+/// pkexec, timedatectl) must then run on the host via `flatpak-spawn --host`.
 fn in_flatpak() -> bool {
     Path::new("/.flatpak-info").exists()
+        || (Path::new("/run/.toolboxenv").exists() && which("flatpak-spawn"))
 }
 
 fn systemd_unit_active(unit: &str) -> bool {

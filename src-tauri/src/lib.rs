@@ -22,9 +22,38 @@ const KEYRING_SERVICE: &str = "rapport360";
 /// Read once per session and cached, so the keychain is never asked repeatedly.
 /// Every keychain call runs on its own short-lived thread, so it can never
 /// collide with the async runtime of the caller.
-#[derive(Default)]
+///
+/// The keychain is only touched for services the user actually saved (listed in a
+/// small marker file without any secrets), so people without accounts never see a
+/// keychain or KWallet prompt when the app starts.
 struct KeyringCredentials {
     cache: Mutex<HashMap<String, Option<Credentials>>>,
+    marker: PathBuf,
+}
+
+impl KeyringCredentials {
+    fn new(data_dir: &std::path::Path) -> Self {
+        Self {
+            cache: Mutex::new(HashMap::new()),
+            marker: data_dir.join("keychain-services.txt"),
+        }
+    }
+
+    fn saved(&self) -> Vec<String> {
+        std::fs::read_to_string(&self.marker)
+            .map(|s| {
+                s.lines()
+                    .map(str::trim)
+                    .filter(|l| !l.is_empty())
+                    .map(str::to_string)
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    fn write_saved(&self, services: &[String]) {
+        let _ = std::fs::write(&self.marker, services.join("\n"));
+    }
 }
 
 fn on_thread<T: Send + 'static>(f: impl FnOnce() -> T + Send + 'static) -> Option<T> {
@@ -36,6 +65,10 @@ impl CredentialStore for KeyringCredentials {
         let mut cache = self.cache.lock().ok()?;
         if let Some(c) = cache.get(service) {
             return c.clone();
+        }
+        if !self.saved().iter().any(|s| s == service) {
+            cache.insert(service.to_string(), None);
+            return None;
         }
         let svc = service.to_string();
         let loaded = on_thread(move || {
@@ -60,6 +93,11 @@ impl CredentialStore for KeyringCredentials {
             .lock()
             .map_err(|e| e.to_string())?
             .insert(service.to_string(), Some(credentials.clone()));
+        let mut saved = self.saved();
+        if !saved.iter().any(|s| s == service) {
+            saved.push(service.to_string());
+            self.write_saved(&saved);
+        }
         Ok(())
     }
 
@@ -74,6 +112,8 @@ impl CredentialStore for KeyringCredentials {
             .lock()
             .map_err(|e| e.to_string())?
             .insert(service.to_string(), None);
+        let saved: Vec<String> = self.saved().into_iter().filter(|s| s != service).collect();
+        self.write_saved(&saved);
         Ok(())
     }
 }
@@ -250,7 +290,8 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
-            let core = Core::open(data_dir(), Arc::new(KeyringCredentials::default()))
+            let dir = data_dir();
+            let core = Core::open(dir.clone(), Arc::new(KeyringCredentials::new(&dir)))
                 .map_err(|e| Box::<dyn std::error::Error>::from(e.message))?;
             app.manage(AppState {
                 core,
