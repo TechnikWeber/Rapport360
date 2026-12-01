@@ -470,6 +470,7 @@ impl Core {
                 &Credentials {
                     username: username.trim().to_string(),
                     password: password.to_string(),
+                    ..Default::default()
                 },
             )
             .map_err(CmdError::msg)?;

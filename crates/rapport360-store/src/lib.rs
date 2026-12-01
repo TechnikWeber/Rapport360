@@ -5,7 +5,10 @@
 //! * QSOs are never physically deleted by the UI: deletes are soft and undoable.
 //! * WAL mode and `VACUUM INTO` backups keep the log safe even if the app crashes.
 
+mod queue;
 mod schema;
+
+pub use queue::{QueueCounts, QueueFailure, QueueState, WorkedCall, backoff};
 
 use std::path::Path;
 

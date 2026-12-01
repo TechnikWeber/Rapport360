@@ -133,6 +133,7 @@ fn creds(prefix: &str) -> Option<Credentials> {
     Some(Credentials {
         username: std::env::var(format!("RAPPORT360_{prefix}_USER")).ok()?,
         password: std::env::var(format!("RAPPORT360_{prefix}_PASSWORD")).ok()?,
+        ..Default::default()
     })
 }
 

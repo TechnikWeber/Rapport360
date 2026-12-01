@@ -20,6 +20,7 @@ tokio.workspace = true
 reqwest.workspace = true
 async-trait.workspace = true
 futures.workspace = true
+pdf-extract = "0.10"
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

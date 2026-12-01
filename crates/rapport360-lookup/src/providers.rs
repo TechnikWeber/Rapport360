@@ -19,6 +19,7 @@ pub fn default_providers() -> Vec<Box<dyn Provider>> {
     vec![
         Box::new(Qrz::default()),
         Box::new(HamQth::default()),
+        Box::new(Bnetza::default()),
         Box::new(Pota),
         Box::new(PskReporter),
         Box::new(Lotw::default()),
@@ -305,7 +306,7 @@ impl Provider for Lotw {
     }
 }
 
-pub(crate) fn parse_lotw_csv(bytes: &[u8]) -> HashMap<String, DateTime<Utc>> {
+pub fn parse_lotw_csv(bytes: &[u8]) -> HashMap<String, DateTime<Utc>> {
     let text = String::from_utf8_lossy(bytes);
     let mut map = HashMap::with_capacity(200_000);
     for line in text.lines() {
@@ -367,7 +368,7 @@ impl Provider for EqslAg {
     }
 }
 
-pub(crate) fn parse_eqsl_ag(bytes: &[u8]) -> HashSet<String> {
+pub fn parse_eqsl_ag(bytes: &[u8]) -> HashSet<String> {
     String::from_utf8_lossy(bytes)
         .lines()
         .skip(1) // "List of AG members as of …"
@@ -727,4 +728,68 @@ pub(crate) fn parse_qrz(xml: &str) -> QrzAnswer {
         ..Default::default()
     };
     QrzAnswer::Found(Box::new(result(Source::Qrz, profile, Vec::new())))
+}
+
+/// Loads the LoTW activity list from the data directory (if downloaded).
+pub fn load_lotw(dir: &std::path::Path) -> Option<HashMap<String, DateTime<Utc>>> {
+    std::fs::read(dir.join(LOTW_FILE.file_name))
+        .ok()
+        .map(|b| parse_lotw_csv(&b))
+}
+
+/// Loads the eQSL AG member list from the data directory (if downloaded).
+pub fn load_eqsl_ag(dir: &std::path::Path) -> Option<HashSet<String>> {
+    std::fs::read(dir.join(EQSL_AG_FILE.file_name))
+        .ok()
+        .map(|b| parse_eqsl_ag(&b))
+}
+
+// ---------------------------------------------------------------- BNetzA
+
+/// The German call list (name, licence class, address); local after download.
+#[derive(Default)]
+pub struct Bnetza {
+    loaded: Loaded<crate::bnetza::List>,
+}
+
+#[async_trait]
+impl Provider for Bnetza {
+    fn source(&self) -> Source {
+        Source::Bnetza
+    }
+    fn ttl(&self) -> Option<chrono::Duration> {
+        None
+    }
+    fn needs_network(&self) -> bool {
+        false
+    }
+    fn configured(&self, config: &LookupConfig) -> bool {
+        crate::bnetza::tsv_path(&config.data_dir).exists()
+    }
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
+        if !crate::bnetza::is_german(&call.base) {
+            return Ok(None);
+        }
+        let path = crate::bnetza::tsv_path(&ctx.config.data_dir);
+        let list = self
+            .loaded
+            .get_or_load(&path, |b| Ok(crate::bnetza::parse_tsv(b)))?;
+        Ok(list.get(&call.base).map(|e| {
+            result(
+                Source::Bnetza,
+                PartialProfile {
+                    name: Some(e.name.clone()),
+                    qth: e.city.clone(),
+                    address: e.address.clone(),
+                    license_class: Some(e.class.clone()),
+                    ..Default::default()
+                },
+                Vec::new(),
+            )
+        }))
+    }
 }

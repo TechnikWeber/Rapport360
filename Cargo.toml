@@ -22,6 +22,8 @@ rapport360-store = { path = "crates/rapport360-store" }
 rapport360-lookup = { path = "crates/rapport360-lookup" }
 rapport360-timeguard = { path = "crates/rapport360-timeguard" }
 rapport360-service = { path = "crates/rapport360-service" }
+rapport360-upload = { path = "crates/rapport360-upload" }
+rapport360-rig = { path = "crates/rapport360-rig" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
@@ -32,7 +34,7 @@ encoding_rs = "0.8"
 deunicode = "1"
 rusqlite = { version = "0.37", features = ["bundled"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "fs"] }
-reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "multipart", "json"] }
 async-trait = "0.1"
 futures = "0.3"
 clap = { version = "4", features = ["derive", "env"] }
@@ -42,3 +44,14 @@ directories = "6"
 lto = "thin"
 codegen-units = 1
 strip = "debuginfo"
+
+# Extracting the BNetzA call list from its 700-page PDF is slow without
+# optimisation; keep these dependencies fast in debug builds too.
+[profile.dev.package.pdf-extract]
+opt-level = 3
+[profile.dev.package.lopdf]
+opt-level = 3
+[profile.dev.package.flate2]
+opt-level = 3
+[profile.dev.package.miniz_oxide]
+opt-level = 3

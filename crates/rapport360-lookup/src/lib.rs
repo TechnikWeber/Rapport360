@@ -10,7 +10,9 @@
 //! * Your own log (shared history, neighbours, mutual contacts) is added by the
 //!   caller, so this crate does not depend on the database.
 
+pub mod bnetza;
 mod bulk;
+pub mod calls;
 mod providers;
 pub mod xml;
 
@@ -23,7 +25,7 @@ use chrono::{DateTime, Utc};
 use rapport360_core::callsign;
 use serde::{Deserialize, Serialize};
 
-pub use providers::default_providers;
+pub use providers::{default_providers, load_eqsl_ag, load_lotw};
 
 pub const USER_AGENT: &str = concat!(
     "Rapport360/",
@@ -37,6 +39,7 @@ pub const USER_AGENT: &str = concat!(
 pub enum Source {
     Qrz,
     HamQth,
+    Bnetza,
     Pota,
     PskReporter,
     Lotw,
@@ -50,6 +53,7 @@ impl Source {
         match self {
             Source::Qrz => "qrz",
             Source::HamQth => "hamqth",
+            Source::Bnetza => "bnetza",
             Source::Pota => "pota",
             Source::PskReporter => "pskreporter",
             Source::Lotw => "lotw",
@@ -200,10 +204,13 @@ impl Callsign360 {
 }
 
 /// Account data for a source that needs a login.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Credentials {
     pub username: String,
     pub password: String,
+    /// Service-specific extras (e.g. a Club Log API key, a certificate password).
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    pub extra: BTreeMap<String, String>,
 }
 
 #[derive(Debug, Clone)]
@@ -521,12 +528,13 @@ fn priority(source: Source) -> u8 {
     match source {
         Source::Qrz => 0,
         Source::HamQth => 1,
-        Source::Pota => 2,
-        Source::Lotw => 3,
-        Source::Eqsl => 4,
-        Source::PskReporter => 5,
-        Source::OwnLog => 6,
-        Source::CountryFile => 7,
+        Source::Bnetza => 2,
+        Source::Pota => 3,
+        Source::Lotw => 4,
+        Source::Eqsl => 5,
+        Source::PskReporter => 6,
+        Source::OwnLog => 7,
+        Source::CountryFile => 8,
     }
 }
 

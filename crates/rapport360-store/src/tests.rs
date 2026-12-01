@@ -164,3 +164,87 @@ fn file_database_survives_reopen_and_backup() {
     assert_eq!(b.count().unwrap(), 1);
     std::fs::remove_dir_all(dir).ok();
 }
+
+#[test]
+fn upload_queue_lifecycle() {
+    let mut s = Store::open_in_memory().unwrap();
+    let a = qso("DL1ABC", "40m", "SSB", at(10, 0), None);
+    let b = qso("OK1RR", "20m", "CW", at(11, 0), None);
+    s.insert_qso(&a).unwrap();
+    s.insert_qso(&b).unwrap();
+
+    assert_eq!(s.enqueue("qrz", &[a.id]).unwrap(), 1);
+    assert_eq!(s.enqueue("qrz", &[a.id]).unwrap(), 0); // already queued
+    assert_eq!(
+        s.enqueue_backlog("qrz", "QRZCOM_QSO_UPLOAD_STATUS")
+            .unwrap(),
+        1
+    );
+    let now = Utc::now();
+    assert_eq!(s.due("qrz", now, 10).unwrap(), vec![a.id, b.id]);
+
+    s.mark_sent("qrz", a.id, None).unwrap();
+    s.mark_retry("qrz", b.id, "timeout").unwrap();
+    // b waits for its retry delay now
+    assert!(s.due("qrz", now, 10).unwrap().is_empty());
+    let c = s.queue_counts("qrz").unwrap();
+    assert_eq!((c.pending, c.retrying, c.sent, c.failed), (1, 1, 1, 0));
+    assert_eq!(c.last_error.as_deref(), Some("timeout"));
+    assert!(c.next_attempt.unwrap() > now);
+
+    s.mark_failed("qrz", b.id, "wrong API key").unwrap();
+    let f = s.queue_failures("qrz", 10).unwrap();
+    assert_eq!(
+        (f[0].call.as_str(), f[0].error.as_str()),
+        ("OK1RR", "wrong API key")
+    );
+    assert_eq!(s.retry_now("qrz").unwrap(), 1);
+    assert_eq!(s.due("qrz", Utc::now(), 10).unwrap(), vec![b.id]);
+
+    // service fields are stored but not part of undo
+    assert!(
+        s.set_service_fields(a.id, &[("QRZCOM_QSO_UPLOAD_STATUS", "Y".into())])
+            .unwrap()
+    );
+    assert_eq!(
+        s.get_qso(a.id)
+            .unwrap()
+            .unwrap()
+            .extra
+            .get("QRZCOM_QSO_UPLOAD_STATUS")
+            .map(String::as_str),
+        Some("Y")
+    );
+    assert_eq!(s.undo().unwrap().unwrap().call, "OK1RR"); // the last *user* action: insert of b
+    assert_eq!(backoff(1), Duration::minutes(1));
+    assert_eq!(backoff(9), Duration::hours(12));
+}
+
+#[test]
+fn worked_calls_and_confirmation_match() {
+    let mut s = Store::open_in_memory().unwrap();
+    let mut a = qso("DL1ABC/P", "40m", "SSB", at(10, 0), None);
+    a.name = Some("Hans".into());
+    s.insert_qso(&a).unwrap();
+    s.insert_qso(&qso("DL1ABC", "20m", "CW", at(12, 0), None))
+        .unwrap();
+    let worked = s.worked_calls().unwrap();
+    assert_eq!(worked.len(), 1);
+    assert_eq!(
+        (worked[0].call.as_str(), worked[0].qso_count),
+        ("DL1ABC", 2)
+    );
+    assert_eq!(worked[0].last, Some(at(12, 0)));
+
+    use rapport360_core::mode::ModeCategory;
+    let m = s
+        .find_confirmation_match("DL1ABC", at(10, 7), Some("40m"), ModeCategory::Phone)
+        .unwrap()
+        .unwrap();
+    assert_eq!(m.id, a.id);
+    assert!(
+        s.find_confirmation_match("DL1ABC", at(10, 7), Some("40m"), ModeCategory::Cw)
+            .unwrap()
+            .is_none()
+    );
+}
