@@ -215,8 +215,19 @@ struct LookupArgs {
     callsign: String,
 }
 
+#[derive(Deserialize)]
+struct SuggestArgs {
+    prefix: String,
+    limit: Option<usize>,
+}
+
+#[derive(Deserialize)]
+struct QsoArgs {
+    qso: rapport360_core::Qso,
+}
+
 /// Commands available over the network (an allow-list).
-pub async fn dispatch(core: &Core, command: &str, args: Value) -> CmdResult<Value> {
+pub async fn dispatch(core: &Arc<Core>, command: &str, args: Value) -> CmdResult<Value> {
     match command {
         "app_info" => json(core.app_info()?),
         "prefill" => {
@@ -235,6 +246,13 @@ pub async fn dispatch(core: &Core, command: &str, args: Value) -> CmdResult<Valu
         "lookup" => json(core.lookup(&parse::<LookupArgs>(args)?.callsign).await?),
         "time_status" => json(core.time_status().await),
         "map_data" => json(core.map_data()?),
+        "suggest_calls" => {
+            let a: SuggestArgs = parse(args)?;
+            json(core.suggest_calls(&a.prefix, a.limit.unwrap_or(8)))
+        }
+        "live_state" => json(core.live_state()),
+        "get_qso" => json(core.get_qso(parse::<IdArgs>(args)?.id)?),
+        "update_qso" => json(core.update_qso(parse::<QsoArgs>(args)?.qso)?),
         "time_fix_steps" => json(Vec::<rapport360_timeguard::FixStep>::new()),
         other => Err(CmdError::msg(format!(
             "'{other}' is only available in the desktop app"

@@ -1,5 +1,5 @@
 import { api } from './api';
-import type { AppInfo, Qso, TimeStatus } from './types';
+import type { AppInfo, LiveState, Qso, TimeStatus } from './types';
 
 export interface Toast {
   id: number;
@@ -15,6 +15,10 @@ export const app = $state({
   time: null as TimeStatus | null,
   toasts: [] as Toast[],
   tab: 'log' as 'log' | 'map' | 'book' | 'settings',
+  live: null as LiveState | null,
+  /** Settings section to scroll to when the settings screen opens. */
+  settingsSection: null as string | null,
+  setupOpen: false,
 });
 
 let toastId = 0;
@@ -82,4 +86,38 @@ export function savedTheme(): Theme {
     /* ignore */
   }
   return 'system';
+}
+
+let lastLogVersion = -1;
+
+/** Polls rig, WSJT-X and upload state about once a second; reloads lists when the log changed. */
+export function watchLive() {
+  let stopped = false;
+  const tick = async () => {
+    if (stopped) return;
+    try {
+      const live = await api.liveState();
+      app.live = live;
+      if (live.log_version !== lastLogVersion) {
+        if (lastLogVersion !== -1) {
+          refreshRecent();
+          refreshInfo();
+        }
+        lastLogVersion = live.log_version;
+      }
+    } catch {
+      /* backend busy or offline LAN page – try again */
+    }
+    if (!stopped) setTimeout(tick, document.hidden ? 5000 : 1000);
+  };
+  tick();
+  return () => {
+    stopped = true;
+  };
+}
+
+/** Opens the settings at a section (e.g. "uploads"). */
+export function openSettings(section: string) {
+  app.settingsSection = section;
+  app.tab = 'settings';
 }

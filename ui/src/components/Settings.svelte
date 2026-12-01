@@ -3,7 +3,10 @@
   import { t, i18n, type Lang } from '../lib/i18n.svelte';
   import { app, refreshInfo, refreshRecent, toast, applyTheme, savedTheme, type Theme } from '../lib/state.svelte';
   import type { LanInfo, StationProfile } from '../lib/types';
-  import { onMount } from 'svelte';
+  import { onMount, tick } from 'svelte';
+  import ServicesPanel from './ServicesPanel.svelte';
+  import RadioPanel from './RadioPanel.svelte';
+  import type { BnetzaStatus } from '../lib/types';
 
   let profile = $state<StationProfile>({
     id: '',
@@ -17,6 +20,33 @@
   let creds = $state({ qrz: { username: '', password: '' }, hamqth: { username: '', password: '' } });
   let lan = $state<LanInfo | null>(null);
   let lanBusy = $state(false);
+
+  let bnetza = $state<BnetzaStatus | null>(null);
+
+  async function loadBnetza() {
+    bnetza = await api.bnetzaStatus().catch(() => null);
+  }
+
+  async function updateBnetza() {
+    if (!bnetza) return;
+    bnetza = { ...bnetza, running: true, error: null };
+    try {
+      bnetza = await api.updateBnetza(true);
+      if (bnetza.meta) toast(t('bnetza.loaded', { n: bnetza.meta.entries.toLocaleString(), date: bnetza.meta.list_date ?? '' }), 'success');
+    } catch (e) {
+      toast(String((e as Error).message), 'error');
+      await loadBnetza();
+    }
+  }
+
+  onMount(() => {
+    loadBnetza();
+    if (app.settingsSection) {
+      const id = app.settingsSection;
+      app.settingsSection = null;
+      tick().then(() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    }
+  });
 
   onMount(async () => {
     if (transport === 'tauri') lan = await api.lanStatus().catch(() => null);
@@ -99,8 +129,35 @@
       <div class="field"><label for="s-dok">{t('settings.station.dok')}</label><input id="s-dok" class="input mono" bind:value={profile.my_dok} placeholder="D01" /></div>
       <div class="field"><label for="s-pwr">{t('settings.station.power')}</label><input id="s-pwr" class="input mono" bind:value={profile.tx_pwr} inputmode="decimal" /></div>
       <div class="field"><label for="s-name">{t('settings.station.name')}</label><input id="s-name" class="input" bind:value={profile.name} /></div>
-      <div class="field end"><button class="btn primary" type="submit">{t('settings.save')}</button></div>
+      <div class="form-actions">
+        <button class="btn primary" type="submit">{t('settings.save')}</button>
+        <button class="btn ghost" type="button" onclick={() => (app.setupOpen = true)}>{t('setup.rerun')}</button>
+      </div>
     </form>
+  </section>
+
+  <section class="card" aria-labelledby="uploads" id="uploads-section">
+    <h2 id="uploads">{t('up.title')}</h2>
+    <ServicesPanel />
+  </section>
+
+  <section class="card" aria-labelledby="radio" id="radio-section">
+    <h2 id="radio">{t('rig.title')}</h2>
+    <RadioPanel />
+  </section>
+
+  <section class="card" aria-labelledby="bn">
+    <h2 id="bn">{t('bnetza.title')}</h2>
+    <p class="muted">{t('bnetza.hint')}</p>
+    {#if bnetza}
+      <p>
+        {#if bnetza.running}{t('bnetza.running')}
+        {:else if bnetza.meta}{t('bnetza.loaded', { n: bnetza.meta.entries.toLocaleString(), date: bnetza.meta.list_date ?? '' })}
+        {:else}{t('bnetza.none')}{/if}
+        {#if bnetza.error}<span class="err"> – {bnetza.error}</span>{/if}
+      </p>
+      <div class="row"><button class="btn" onclick={updateBnetza} disabled={bnetza.running}>{t('bnetza.update')}</button></div>
+    {/if}
   </section>
 
   <section class="card" aria-labelledby="sv">
@@ -211,6 +268,13 @@
   .end {
     justify-content: flex-end;
   }
+  .form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
   .row {
     display: flex;
     gap: 0.5rem;
@@ -228,6 +292,9 @@
   }
   .small {
     font-size: 0.8rem;
+  }
+  .err {
+    color: var(--bad);
   }
   .lan {
     display: flex;

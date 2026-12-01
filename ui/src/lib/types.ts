@@ -73,6 +73,7 @@ export interface StationProfile {
   tx_pwr?: string | null;
   rig?: string | null;
   antenna?: string | null;
+  swl?: boolean;
 }
 
 export interface Prefill {
@@ -84,7 +85,7 @@ export interface Prefill {
   mode_reason: string | null;
 }
 
-export type Source = 'qrz' | 'ham_qth' | 'pota' | 'psk_reporter' | 'lotw' | 'eqsl' | 'country_file' | 'own_log';
+export type Source = 'qrz' | 'ham_qth' | 'bnetza' | 'pota' | 'psk_reporter' | 'lotw' | 'eqsl' | 'country_file' | 'own_log';
 export type ActivityKind = 'pota_activation' | 'heard' | 'lotw_upload' | 'pota_log_upload' | 'own_qso';
 export type SourceState = 'fresh' | 'cached' | 'stale' | 'not_found' | 'failed' | 'not_configured';
 
@@ -251,4 +252,187 @@ export interface LanInfo {
   port: number;
   urls: string[];
   qr_svg: string | null;
+}
+
+// ---- v0.2: suggestions, live state, uploads, rig, WSJT-X, first start
+
+export interface Suggestion {
+  call: string;
+  worked: number;
+  last_qso: string | null;
+  name: string | null;
+  qth: string | null;
+  class: string | null;
+  lotw: boolean;
+  eqsl_ag: boolean;
+}
+
+export interface Suggestions {
+  completion: string | null;
+  items: Suggestion[];
+}
+
+export interface RigState {
+  connected: boolean;
+  freq_hz: number | null;
+  mode: string | null;
+  submode: string | null;
+  radio_mode: string | null;
+  transmitting: boolean | null;
+  name: string | null;
+  error: string | null;
+  updated_at: string | null;
+}
+
+export interface WsjtxStatus {
+  id: string;
+  dial_freq_hz: number;
+  mode: string;
+  dx_call: string;
+  report: string;
+  tx_mode: string;
+  tx_enabled: boolean;
+  transmitting: boolean;
+  decoding: boolean;
+  de_call: string;
+  de_grid: string;
+  dx_grid: string;
+}
+
+export interface WsjtxLive {
+  enabled: boolean;
+  listening: boolean;
+  error: string | null;
+  program: string | null;
+  last_seen: string | null;
+  status: WsjtxStatus | null;
+  last_logged: [string, string] | null;
+}
+
+export type ServiceId = 'lotw' | 'eqsl' | 'qrz' | 'clublog' | 'dcl';
+
+export interface UploadSummary {
+  pending: number;
+  failed: number;
+  errors: [ServiceId, string][];
+}
+
+export interface LiveState {
+  rig: RigState | null;
+  wsjtx: WsjtxLive | null;
+  uploads: UploadSummary;
+  log_version: number;
+}
+
+export interface ServiceSettings {
+  enabled: boolean;
+  auto: boolean;
+  tqsl_path: string | null;
+  station_location: string | null;
+  qth_nickname: string | null;
+}
+
+export interface QueueCounts {
+  pending: number;
+  retrying: number;
+  sent: number;
+  failed: number;
+  last_error: string | null;
+  last_sent: string | null;
+  next_attempt: string | null;
+}
+
+export interface QueueFailure {
+  qso_id: string;
+  call: string;
+  start: string | null;
+  error: string;
+}
+
+export interface StationLocation {
+  name: string;
+  call: string | null;
+  grid: string | null;
+}
+
+export interface ServiceStatus {
+  service: ServiceId;
+  settings: ServiceSettings;
+  counts: QueueCounts;
+  failures: QueueFailure[];
+  account: { configured: boolean; username: string | null; has_api_key: boolean };
+  error: string | null;
+  tqsl: { path: string | null; locations: StationLocation[] } | null;
+}
+
+export interface ServiceCredentialsForm {
+  username?: string | null;
+  password?: string | null;
+  api_key?: string | null;
+  certificate_password?: string | null;
+}
+
+export interface ConfirmationReport {
+  received: number;
+  matched: number;
+  new_confirmations: number;
+}
+
+export type RigBackend = 'none' | 'rigctld' | 'flrig';
+
+export interface RigSettings {
+  backend: RigBackend;
+  host: string;
+  port: number;
+  start_rigctld: boolean;
+  model: number | null;
+  device: string | null;
+  baud: number | null;
+  poll_ms: number;
+}
+
+export interface WsjtxSettings {
+  enabled: boolean;
+  address: string;
+  port: number;
+  auto_log: boolean;
+}
+
+export interface BnetzaStatus {
+  meta: { entries: number; list_date: string | null; updated_at: string | null } | null;
+  running: boolean;
+  error: string | null;
+}
+
+export interface LocatorSuggestion {
+  locator: string;
+  source: string;
+  label: string;
+  approximate: boolean;
+}
+
+export interface StationSuggestions {
+  call: string;
+  name: string | null;
+  city: string | null;
+  class: string | null;
+  country: string | null;
+  german: boolean;
+  bnetza_loaded: boolean;
+  locators: LocatorSuggestion[];
+}
+
+export interface LocationGuess {
+  lat: number;
+  lon: number;
+  locator: string;
+  city: string | null;
+  country: string | null;
+}
+
+export interface Place {
+  label: string;
+  lat: number;
+  lon: number;
+  locator: string;
 }

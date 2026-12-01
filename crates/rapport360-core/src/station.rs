@@ -32,6 +32,9 @@ pub struct StationProfile {
     pub rig: Option<String>,
     #[serde(default)]
     pub antenna: Option<String>,
+    /// Shortwave listener: no own callsign; QSOs are logged as SWL reports.
+    #[serde(default)]
+    pub swl: bool,
 }
 
 impl StationProfile {
@@ -50,6 +53,7 @@ impl StationProfile {
             tx_pwr: None,
             rig: None,
             antenna: None,
+            swl: false,
         }
     }
 
@@ -70,6 +74,9 @@ impl StationProfile {
         fill(&mut qso.my_sota_ref, &self.my_sota_ref);
         fill(&mut qso.my_wwff_ref, &self.my_wwff_ref);
         fill(&mut qso.tx_pwr, &self.tx_pwr);
+        if self.swl {
+            qso.extra.insert("SWL".into(), "Y".into());
+        }
         qso.station_profile_id = Some(self.id);
     }
 }

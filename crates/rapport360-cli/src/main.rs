@@ -74,6 +74,14 @@ enum Command {
     },
     /// Undo the last change
     Undo,
+    /// Download (or update) the BNetzA call list for names and suggestions
+    Bnetza {
+        /// Download even if the list did not change
+        #[arg(long)]
+        force: bool,
+    },
+    /// Callsign suggestions for a prefix, as while typing in the app
+    Suggest { prefix: String },
     /// Set your station (used for new QSOs, distances and the map)
     Station {
         call: String,
@@ -129,6 +137,14 @@ impl Cache for StoreCache {
     }
 }
 
+fn reqwest_client() -> Result<reqwest::Client, String> {
+    reqwest::Client::builder()
+        .user_agent(rapport360_lookup::USER_AGENT)
+        .timeout(Duration::from_secs(300))
+        .build()
+        .map_err(|e| e.to_string())
+}
+
 fn creds(prefix: &str) -> Option<Credentials> {
     Some(Credentials {
         username: std::env::var(format!("RAPPORT360_{prefix}_USER")).ok()?,
@@ -137,12 +153,34 @@ fn creds(prefix: &str) -> Option<Credentials> {
     })
 }
 
+/// German output when the system language is German (`LC_ALL`, `LC_MESSAGES`, `LANG`), English
+/// otherwise; `RAPPORT360_LANG=de` or `en` decides instead.
+fn german() -> bool {
+    static GERMAN: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    *GERMAN.get_or_init(|| {
+        ["RAPPORT360_LANG", "LC_ALL", "LC_MESSAGES", "LANG"]
+            .iter()
+            .filter_map(|k| std::env::var(k).ok())
+            .find(|v| !v.is_empty())
+            .is_some_and(|v| v.to_ascii_lowercase().starts_with("de"))
+    })
+}
+
+/// Picks the German or the English text.
+fn tr<'a>(de: &'a str, en: &'a str) -> &'a str {
+    if german() { de } else { en }
+}
+
+fn date_fmt() -> &'static str {
+    tr("%d.%m.%Y", "%Y-%m-%d")
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     match run(cli) {
         Ok(()) => ExitCode::SUCCESS,
         Err(e) => {
-            eprintln!("Fehler / error: {e}");
+            eprintln!("{}: {e}", tr("Fehler", "Error"));
             ExitCode::FAILURE
         }
     }
@@ -250,11 +288,15 @@ fn run(cli: Cli) -> Result<(), String> {
                 return Ok(());
             }
             println!(
-                "{} Datensätze: {} importiert, {} Duplikate übersprungen, {} abgelehnt",
-                report.records,
-                report.imported,
-                report.duplicates,
-                report.rejected.len()
+                "{}",
+                tr(
+                    "{records} Datensätze: {imported} importiert, {duplicates} Duplikate übersprungen, {rejected} abgelehnt",
+                    "{records} records: {imported} imported, {duplicates} duplicates skipped, {rejected} rejected"
+                )
+                .replace("{records}", &report.records.to_string())
+                .replace("{imported}", &report.imported.to_string())
+                .replace("{duplicates}", &report.duplicates.to_string())
+                .replace("{rejected}", &report.rejected.len().to_string())
             );
             for w in report.file_warnings.iter().take(20) {
                 println!("  ⚠ {w}");
@@ -287,12 +329,112 @@ fn run(cli: Cli) -> Result<(), String> {
         Command::Undo => {
             let mut store = open_store(&cli.db)?;
             match store.undo().map_err(|e| e.to_string())? {
-                Some(u) => println!("↶ {} ({}) rückgängig gemacht", u.call, u.op),
-                None => println!("Nichts rückgängig zu machen."),
+                Some(u) => println!(
+                    "↶ {} ({}) {}",
+                    u.call,
+                    u.op,
+                    tr("rückgängig gemacht", "undone")
+                ),
+                None => println!("{}", tr("Nichts rückgängig zu machen.", "Nothing to undo.")),
             }
             Ok(())
         }
         Command::Time { fix } => time(fix, cli.json),
+        Command::Bnetza { force } => {
+            let dir = data_dir().join("lists");
+            let http = reqwest_client()?;
+            let rt = tokio::runtime::Runtime::new().map_err(|e| e.to_string())?;
+            let started = std::time::Instant::now();
+            match rt.block_on(rapport360_lookup::bnetza::update(&http, &dir, force)) {
+                Ok(Some(meta)) => println!(
+                    "✓ {} {} {} ({:.1} s)",
+                    meta.entries,
+                    tr("Rufzeichen, Stand", "callsigns, as of"),
+                    meta.list_date.unwrap_or_default(),
+                    started.elapsed().as_secs_f32()
+                ),
+                Ok(None) => println!(
+                    "{}",
+                    tr("Die Liste ist aktuell.", "The list is up to date.")
+                ),
+                Err(e) => return Err(e.to_string()),
+            }
+            Ok(())
+        }
+        Command::Suggest { prefix } => {
+            let store = open_store(&cli.db)?;
+            let dir = data_dir().join("lists");
+            let bnetza_list = std::fs::read(rapport360_lookup::bnetza::tsv_path(&dir))
+                .ok()
+                .map(|b| rapport360_lookup::bnetza::parse_tsv(&b));
+            let lotw = rapport360_lookup::load_lotw(&dir);
+            let eqsl = rapport360_lookup::load_eqsl_ag(&dir);
+            let worked = store
+                .worked_calls()
+                .map_err(|e| e.to_string())?
+                .into_iter()
+                .map(|w| {
+                    (
+                        w.call,
+                        rapport360_lookup::calls::Worked {
+                            qso_count: w.qso_count,
+                            last: w.last,
+                            name: w.name,
+                            qth: w.qth,
+                        },
+                    )
+                })
+                .collect();
+            let built = std::time::Instant::now();
+            let index =
+                rapport360_lookup::calls::CallIndex::build(rapport360_lookup::calls::Sources {
+                    bnetza: bnetza_list.as_ref(),
+                    lotw: lotw.as_ref(),
+                    eqsl_ag: eqsl.as_ref(),
+                    worked,
+                });
+            let build_time = built.elapsed();
+            let asked = std::time::Instant::now();
+            let s = index.suggest(&prefix, 10);
+            let query_time = asked.elapsed();
+            if cli.json {
+                println!(
+                    "{}",
+                    serde_json::to_string_pretty(&s).map_err(|e| e.to_string())?
+                );
+                return Ok(());
+            }
+            for item in &s.items {
+                println!(
+                    "{:<10} {:<28} {:<18} {}{}{}",
+                    item.call,
+                    item.name.as_deref().unwrap_or(""),
+                    item.qth.as_deref().unwrap_or(""),
+                    item.class
+                        .as_deref()
+                        .map(|c| format!("{} {c} ", tr("Klasse", "class")))
+                        .unwrap_or_default(),
+                    if item.lotw { "LoTW " } else { "" },
+                    if item.worked > 0 {
+                        format!("{}× {}", item.worked, tr("gearbeitet", "worked"))
+                    } else {
+                        String::new()
+                    }
+                );
+            }
+            eprintln!(
+                "({} {} {:.0} ms, {} {:.2} ms)",
+                index.len(),
+                tr(
+                    "Rufzeichen im Index, aufgebaut in",
+                    "callsigns in the index, built in"
+                ),
+                build_time.as_secs_f64() * 1000.0,
+                tr("Abfrage", "query"),
+                query_time.as_secs_f64() * 1000.0
+            );
+            Ok(())
+        }
         Command::Station {
             call,
             grid,
@@ -370,7 +512,7 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     }
     let mut qsl = Vec::new();
     if let Some(at) = p.lotw_last_upload {
-        qsl.push(format!("LoTW ✓ (Upload {})", at.format("%d.%m.%Y")));
+        qsl.push(format!("LoTW ✓ (Upload {})", at.format(date_fmt())));
     }
     if p.eqsl_ag == Some(true) {
         qsl.push("eQSL AG ✓".into());
@@ -383,37 +525,46 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     }
     match r.last_activity() {
         Some(a) => println!(
-            "  Zuletzt aktiv: {} – {}",
+            "  {}: {} – {}",
+            tr("Zuletzt aktiv", "Last active"),
             if a.date_only {
-                a.at.format("%d.%m.%Y").to_string()
+                a.at.format(date_fmt()).to_string()
             } else {
-                a.at.format("%d.%m.%Y %H:%M UTC").to_string()
+                format!("{} {} UTC", a.at.format(date_fmt()), a.at.format("%H:%M"))
             },
             a.title
         ),
-        None => println!("  Keine Aktivität bekannt"),
+        None => println!("  {}", tr("Keine Aktivität bekannt", "No activity known")),
     }
     if history.qso_count > 0 {
         println!(
-            "  Gemeinsame Geschichte: {} QSO(s), zuletzt {} · {}",
+            "  {}: {} QSO(s), {} {} · {}",
+            tr("Gemeinsame Geschichte", "Shared history"),
             history.qso_count,
+            tr("zuletzt", "last"),
             history
                 .last
-                .map(|t| t.format("%d.%m.%Y").to_string())
+                .map(|t| t.format(date_fmt()).to_string())
                 .unwrap_or_default(),
             history.slots.join(", ")
         );
     } else {
-        println!("  Noch kein QSO mit dieser Station");
+        println!(
+            "  {}",
+            tr(
+                "Noch kein QSO mit dieser Station",
+                "No QSO with this station yet"
+            )
+        );
     }
     println!();
     for a in r.timeline.iter().take(3) {
         println!(
             "  {:<16} {:<12} {}",
             if a.date_only {
-                a.at.format("%d.%m.%Y").to_string()
+                a.at.format(date_fmt()).to_string()
             } else {
-                a.at.format("%d.%m.%Y %H:%M").to_string()
+                format!("{} {}", a.at.format(date_fmt()), a.at.format("%H:%M"))
             },
             a.source.id(),
             a.title
@@ -437,7 +588,11 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
         })
         .collect();
     if !failed.is_empty() {
-        println!("\n  nicht erreichbar/veraltet: {}", failed.join(", "));
+        println!(
+            "\n  {}: {}",
+            tr("nicht erreichbar/veraltet", "unreachable/outdated"),
+            failed.join(", ")
+        );
     }
     println!();
     Ok(())
@@ -455,31 +610,58 @@ fn time(fix: bool, json: bool) -> Result<(), String> {
         );
     } else {
         match status.offset_ms {
-            Some(ms) => println!(
-                "Ihre Uhr geht {:.0} ms {} ({:?}) – {} Server geantwortet",
+            Some(ms) if german() => println!(
+                "Deine Uhr geht {:.0} ms {} ({:?}) – {} Server haben geantwortet",
                 ms.abs(),
                 if ms > 0.0 { "nach" } else { "vor" },
                 status.level,
                 status.samples.len()
             ),
-            None => println!("Kein Zeitserver erreichbar (offline?)"),
+            Some(ms) => println!(
+                "Your clock is {:.0} ms {} ({:?}) – {} servers answered",
+                ms.abs(),
+                if ms > 0.0 { "behind" } else { "ahead" },
+                status.level,
+                status.samples.len()
+            ),
+            None => println!(
+                "{}",
+                tr(
+                    "Kein Zeitserver erreichbar (offline?)",
+                    "No time server reachable (offline?)"
+                )
+            ),
         }
     }
     if fix {
         let service = rapport360_timeguard::detect_service();
         let steps = rapport360_timeguard::fix_steps(service);
         let Some(step) = steps.first() else {
-            return Err(format!("keine Korrektur für {service:?} bekannt"));
+            return Err(format!(
+                "{} {service:?}",
+                tr("keine Korrektur bekannt für", "no fix known for")
+            ));
         };
-        println!(
-            "Führe aus: {} (das System fragt nach dem Passwort)",
-            step.title_de
-        );
+        if german() {
+            println!(
+                "Führe aus: {} (das System fragt nach dem Passwort)",
+                step.title_de
+            );
+        } else {
+            println!(
+                "Running: {} (the system asks for your password)",
+                step.title_en
+            );
+        }
         let out = rapport360_timeguard::run_fix(step).map_err(|e| e.to_string())?;
         if out.success {
-            println!("✓ erledigt");
+            println!("✓ {}", tr("erledigt", "done"));
         } else {
-            return Err(format!("fehlgeschlagen: {}", out.stderr.trim()));
+            return Err(format!(
+                "{}: {}",
+                tr("fehlgeschlagen", "failed"),
+                out.stderr.trim()
+            ));
         }
     }
     Ok(())

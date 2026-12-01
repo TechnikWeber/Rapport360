@@ -99,29 +99,43 @@ pub fn list_models() -> Vec<(u32, String, String)> {
 }
 
 pub fn parse_model_list(text: &str) -> Vec<(u32, String, String)> {
+    // The columns have a fixed width and names may contain spaces ("Dummy No VFO"), so the
+    // header gives where each column starts: " Rig #  Mfg  Model  Version  Status  Macro".
+    let columns = text
+        .lines()
+        .find(|l| l.contains("Mfg") && l.contains("Model"))
+        .and_then(|h| Some((h.find("Mfg")?, h.find("Model")?, h.find("Version")?)));
     text.lines()
         .filter_map(|l| {
-            let mut cols = l.split_whitespace();
-            let num: u32 = cols.next()?.parse().ok()?;
-            let rest: Vec<&str> = cols.collect();
-            // " 3073  Icom  IC-7300  20240709.0  Stable  RIG_MODEL_IC7300"
-            let maker = rest.first()?.to_string();
-            let model = rest.get(1)?.to_string();
-            Some((num, maker, model))
+            let num: u32 = l.split_whitespace().next()?.parse().ok()?;
+            let (maker, model) = match columns {
+                Some((mfg, model, version)) => (
+                    l.get(mfg..model)?.trim().to_string(),
+                    l.get(model..version.min(l.len()))?.trim().to_string(),
+                ),
+                None => {
+                    let mut rest = l.split_whitespace().skip(1);
+                    (rest.next()?.to_string(), rest.next()?.to_string())
+                }
+            };
+            (!maker.is_empty() && !model.is_empty()).then_some((num, maker, model))
         })
         .collect()
 }
 
-/// Starts `rigctld` for a radio on a serial port. The child stops with the app.
+/// Starts `rigctld` for a radio on a serial port (no port for Hamlib's dummy and network
+/// radios). The child stops with the app.
 pub fn spawn(
     model: u32,
-    device: &str,
+    device: Option<&str>,
     baud: Option<u32>,
     port: u16,
 ) -> std::io::Result<tokio::process::Child> {
     let mut cmd = tokio::process::Command::new("rigctld");
     cmd.arg("-m").arg(model.to_string());
-    cmd.arg("-r").arg(device);
+    if let Some(device) = device.filter(|d| !d.trim().is_empty()) {
+        cmd.arg("-r").arg(device);
+    }
     if let Some(b) = baud {
         cmd.arg("-s").arg(b.to_string());
     }
@@ -145,14 +159,20 @@ mod tests {
         assert_eq!(parse_freq("7074000.000000").unwrap(), 7_074_000);
         assert!(parse_freq("RPRT -1").is_err());
         let models = parse_model_list(
-            " Rig #  Mfg                    Model                   Version         Status      Macro\n     1  Hamlib                 Dummy                   20221128.0      Stable      RIG_MODEL_DUMMY\n  3073  Icom                   IC-7300                 20240709.0      Stable      RIG_MODEL_IC7300\n",
+            " Rig #  Mfg                    Model                   Version         Status      Macro\n     1  Hamlib                 Dummy                   20221128.0      Stable      RIG_MODEL_DUMMY\n     6  Hamlib                 Dummy No VFO            20240409.0      Stable      RIG_MODEL_DUMMY_NOVFO\n  3073  Icom                   IC-7300                 20240709.0      Stable      RIG_MODEL_IC7300\n",
         );
         assert_eq!(
             models,
             vec![
                 (1, "Hamlib".into(), "Dummy".into()),
+                (6, "Hamlib".into(), "Dummy No VFO".into()),
                 (3073, "Icom".into(), "IC-7300".into())
             ]
+        );
+        // without a header, the first two words
+        assert_eq!(
+            parse_model_list("  3073  Icom  IC-7300  20240709.0  Stable\n"),
+            vec![(3073, "Icom".into(), "IC-7300".into())]
         );
     }
 

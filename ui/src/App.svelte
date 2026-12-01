@@ -1,14 +1,15 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { t, i18n } from './lib/i18n.svelte';
-  import { app, refreshInfo, refreshRecent, refreshTime, watchOnline, applyTheme, savedTheme } from './lib/state.svelte';
-  import { fmtTimeUtc } from './lib/format';
+  import { app, refreshInfo, refreshRecent, refreshTime, watchOnline, watchLive, applyTheme, savedTheme, openSettings } from './lib/state.svelte';
+  import { fmtTimeUtc, fmtFreq } from './lib/format';
   import LogScreen from './components/LogScreen.svelte';
   import MapView from './components/MapView.svelte';
   import Logbook from './components/Logbook.svelte';
   import Settings from './components/Settings.svelte';
   import TimeGuard from './components/TimeGuard.svelte';
   import Toasts from './components/Toasts.svelte';
+  import FirstRun from './components/FirstRun.svelte';
 
   let now = $state(new Date());
 
@@ -20,11 +21,23 @@
   });
 
   onMount(() => {
-    applyTheme(savedTheme());
+    const params = new URLSearchParams(location.search);
+    const forcedTheme = params.get('theme');
+    if (params.get('section')) app.settingsSection = params.get('section');
+    applyTheme(forcedTheme === 'dark' || forcedTheme === 'light' || forcedTheme === 'contrast' ? forcedTheme : savedTheme());
     document.documentElement.lang = i18n.lang;
-    refreshInfo();
+    refreshInfo().then(() => {
+      let skipped = false;
+      try {
+        skipped = localStorage.getItem('r360-setup-skipped') === '1';
+      } catch {
+        /* ignore */
+      }
+      if (app.info && !app.info.station && (!skipped || params.has('setup'))) app.setupOpen = true;
+    });
     refreshRecent();
     refreshTime();
+    const stopLive = watchLive();
     const clock = setInterval(() => (now = new Date()), 1000);
     const timeCheck = setInterval(refreshTime, 15 * 60 * 1000);
     const stopOnline = watchOnline();
@@ -32,6 +45,7 @@
       clearInterval(clock);
       clearInterval(timeCheck);
       stopOnline();
+      stopLive();
     };
   });
 
@@ -72,6 +86,25 @@
   {#if !app.online}
     <span class="chip warm" role="status">{t('status.offline')}</span>
   {/if}
+  {#if app.live?.rig}
+    <button class="pill" class:bad={!app.live.rig.connected} onclick={() => openSettings('radio-section')} title={app.live.rig.error ?? ''}>
+      <span class="dot" class:good={app.live.rig.connected}></span>
+      {#if app.live.rig.connected}<span class="mono">{fmtFreq(app.live.rig.freq_hz)}</span> <span class="hide-sm">{app.live.rig.submode ?? app.live.rig.mode ?? app.live.rig.radio_mode ?? ''}</span>{:else}<span class="hide-sm">{t('rig.disconnected')}</span>{/if}
+    </button>
+  {/if}
+  {#if app.live?.wsjtx}
+    <button class="pill hide-sm" onclick={() => openSettings('radio-section')} title={app.live.wsjtx.error ?? ''}>
+      <span class="dot" class:good={!!app.live.wsjtx.program && !app.live.wsjtx.error}></span>
+      {app.live.wsjtx.program ?? 'WSJT-X'}{#if app.live.wsjtx.status?.dx_call}&nbsp;→ <span class="mono">{app.live.wsjtx.status.dx_call}</span>{/if}
+    </button>
+  {/if}
+  {#if app.live && (app.live.uploads.pending || app.live.uploads.failed || app.live.uploads.errors.length)}
+    <button class="pill" class:bad={app.live.uploads.failed > 0 || app.live.uploads.errors.length > 0} onclick={() => openSettings('uploads-section')}>
+      <span aria-hidden="true">⇡</span>
+      {#if app.live.uploads.failed || app.live.uploads.errors.length}<span class="hide-sm">{t('up.chip.failed')}</span>{:else}<span>{app.live.uploads.pending}</span>{/if}
+      <span class="sr-only">{t('up.chip.pending', { n: app.live.uploads.pending })}</span>
+    </button>
+  {/if}
   <TimeGuard />
   <time class="utc mono" datetime={now.toISOString()} aria-label="UTC">
     {fmtTimeUtc(now)}<small>&nbsp;UTC</small>
@@ -106,6 +139,10 @@
 
 <Toasts />
 
+{#if app.setupOpen}
+  <FirstRun />
+{/if}
+
 <style>
   .topbar {
     position: sticky;
@@ -131,6 +168,32 @@
   }
   .spacer {
     flex: 1;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 0.2rem 0.65rem;
+    font-size: 0.8rem;
+    cursor: pointer;
+    min-height: 2rem;
+    white-space: nowrap;
+  }
+  .pill.bad {
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .pill .dot {
+    width: 0.55rem;
+    height: 0.55rem;
+    border-radius: 50%;
+    background: var(--text-muted);
+  }
+  .pill .dot.good {
+    background: var(--good);
   }
   .utc {
     font-size: 1.05rem;
@@ -183,7 +246,8 @@
 
   /* Phones (e.g. the LAN logging page): tabs become a bottom bar for thumbs. */
   @media (max-width: 640px) {
-    .station {
+    .station,
+    .hide-sm {
       display: none;
     }
     .tabs {

@@ -4,11 +4,16 @@
   import { t } from '../lib/i18n.svelte';
   import { app, refreshRecent, refreshInfo, toast } from '../lib/state.svelte';
   import RecentList from './RecentList.svelte';
+  import QsoEditor from './QsoEditor.svelte';
   import type { Qso } from '../lib/types';
 
   let filter = $state('');
+  let editing = $state<Qso | null>(null);
 
-  onMount(refreshRecent);
+  onMount(async () => {
+    await refreshRecent();
+    if (new URLSearchParams(location.search).has('edit') && app.recent[0]) editing = app.recent[0];
+  });
 
   const shown = $derived(
     filter.trim()
@@ -39,7 +44,19 @@
     <span class="muted">{app.info?.qso_count ?? 0} QSOs</span>
     <input class="input filter" type="search" bind:value={filter} placeholder="🔍" aria-label="Filter" />
   </div>
-  <RecentList qsos={shown} ondelete={remove} />
+  <RecentList qsos={shown} ondelete={remove} onselect={(q) => (editing = q)} />
+  {#if editing}
+    <QsoEditor
+      qso={editing}
+      onclose={(changed) => {
+        editing = null;
+        if (changed) {
+          refreshRecent();
+          refreshInfo();
+        }
+      }}
+    />
+  {/if}
 </section>
 
 <style>

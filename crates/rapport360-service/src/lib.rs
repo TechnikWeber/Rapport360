@@ -3,7 +3,16 @@
 //!
 //! All operations of the UI live here once; front ends only translate calls.
 
+mod calls;
 pub mod http;
+mod radio;
+mod setup;
+mod uploads;
+
+pub use calls::BnetzaStatus;
+pub use radio::{LiveState, WsjtxLive};
+pub use setup::{LocationGuess, LocatorSuggestion, Place, StationSuggestions};
+pub use uploads::{ConfirmationReport, ServiceCredentialsForm, ServiceStatus, UploadSummary};
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -159,6 +168,13 @@ pub struct Core {
     credentials: Arc<dyn CredentialStore>,
     data_dir: PathBuf,
     cty: Mutex<Option<(SystemTime, Arc<CtyDb>)>>,
+    http: reqwest::Client,
+    calls: RwLock<rapport360_lookup::calls::CallIndex>,
+    bnetza_job: Mutex<calls::JobState>,
+    upload_wake: tokio::sync::Notify,
+    upload_errors: Mutex<std::collections::HashMap<rapport360_upload::Service, String>>,
+    radio: Mutex<radio::RadioRuntime>,
+    log_version: std::sync::atomic::AtomicU64,
 }
 
 struct StoreCache(Arc<Mutex<Store>>);
@@ -185,12 +201,20 @@ impl Core {
         std::fs::create_dir_all(&data_dir)?;
         let store = Arc::new(Mutex::new(Store::open(&data_dir.join("log.sqlite"))?));
         let engine = build_engine(&data_dir, &store, credentials.as_ref())?;
+        let http = rapport360_upload::http_client().map_err(|e| CmdError::msg(e.to_string()))?;
         let core = Arc::new(Self {
             store,
             engine: RwLock::new(Arc::new(engine)),
             credentials,
             data_dir,
             cty: Mutex::new(None),
+            http,
+            calls: RwLock::new(Default::default()),
+            bnetza_job: Mutex::new(Default::default()),
+            upload_wake: tokio::sync::Notify::new(),
+            upload_errors: Mutex::new(Default::default()),
+            radio: Mutex::new(Default::default()),
+            log_version: std::sync::atomic::AtomicU64::new(0),
         });
         if let Err(e) = core.backup_if_due(Duration::from_secs(24 * 3600), 14) {
             eprintln!("backup failed: {e}");
@@ -211,6 +235,41 @@ impl Core {
             .read()
             .unwrap_or_else(|e| e.into_inner())
             .clone()
+    }
+
+    /// Reads a JSON setting (default if missing or unreadable).
+    fn json_setting<T: serde::de::DeserializeOwned + Default>(&self, key: &str) -> T {
+        self.store()
+            .setting(key)
+            .ok()
+            .flatten()
+            .and_then(|v| serde_json::from_str(&v).ok())
+            .unwrap_or_default()
+    }
+
+    fn save_json_setting<T: Serialize>(&self, key: &str, value: &T) -> CmdResult<()> {
+        let text = serde_json::to_string(value).map_err(|e| CmdError::msg(e.to_string()))?;
+        self.store().set_setting(key, &text)?;
+        Ok(())
+    }
+
+    /// Something in the log changed: the UI reloads, suggestions learn.
+    fn log_changed(&self) {
+        self.log_version
+            .fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+    }
+
+    /// Starts everything that runs in the background: upload worker, rig
+    /// control, WSJT-X listener, the suggestion index and list updates.
+    pub fn start_background(self: &Arc<Self>) {
+        let me = self.clone();
+        tokio::spawn(async move { me.upload_worker().await });
+        let me = self.clone();
+        tokio::task::spawn_blocking(move || me.rebuild_call_index());
+        self.restart_rig();
+        self.restart_wsjtx();
+        let me = self.clone();
+        tokio::spawn(async move { me.refresh_bnetza_if_old().await });
     }
 
     pub fn app_info(&self) -> CmdResult<AppInfo> {
@@ -299,6 +358,8 @@ impl Core {
             ));
         }
         store.insert_qso(&qso)?;
+        drop(store);
+        self.after_new_qso(&qso);
         Ok(LogResult { qso, issues })
     }
 
@@ -307,17 +368,57 @@ impl Core {
     }
 
     pub fn delete_qso(&self, id: Uuid) -> CmdResult<()> {
-        Ok(self.store().delete_qso(id)?)
+        self.store().delete_qso(id)?;
+        self.refresh_worked_calls();
+        Ok(())
     }
 
     pub fn undo(&self) -> CmdResult<Option<Undone>> {
-        Ok(self.store().undo()?)
+        let undone = self.store().undo()?;
+        self.refresh_worked_calls();
+        Ok(undone)
+    }
+
+    /// Saves an edited QSO (undoable). Services that already have the QSO are
+    /// not changed automatically.
+    pub fn update_qso(&self, mut qso: Qso) -> CmdResult<Qso> {
+        qso.call = callsign::normalize(&qso.call);
+        if qso.call.is_empty() {
+            return Err(CmdError {
+                message: "invalid".into(),
+                issues: vec![Issue::error(IssueCode::MissingCall, Some("CALL"), "")],
+            });
+        }
+        if let Some(b) = qso.band.as_deref() {
+            match band::canonical_band(b) {
+                Some(c) => qso.band = Some(c.to_string()),
+                None => {
+                    return Err(CmdError {
+                        message: "invalid".into(),
+                        issues: vec![Issue::error(IssueCode::UnknownBand, Some("BAND"), b)],
+                    });
+                }
+            }
+        }
+        if let Some(n) = mode::normalize(&qso.mode, qso.submode.as_deref()) {
+            qso.mode = n.mode;
+            qso.submode = n.submode;
+        }
+        self.store().update_qso(&qso)?;
+        self.refresh_worked_calls();
+        Ok(qso)
+    }
+
+    pub fn get_qso(&self, id: Uuid) -> CmdResult<Option<Qso>> {
+        Ok(self.store().get_qso(id)?)
     }
 
     /// Rufzeichen-360° plus everything from the own log.
-    pub async fn lookup(&self, call: &str) -> CmdResult<LookupView> {
+    pub async fn lookup(self: &Arc<Self>, call: &str) -> CmdResult<LookupView> {
         let engine = self.engine();
         let mut r360 = engine.lookup(call).await;
+        // A lookup may have downloaded a list (LoTW, eQSL): refresh the suggestions.
+        self.rebuild_index_if_lists_changed();
         let (history, station) = {
             let store = self.store();
             (store.history(call, 10)?, store.default_station()?)
@@ -492,13 +593,16 @@ impl Core {
         let bytes = std::fs::read(path)?;
         let mut store = self.store();
         let station = store.default_station()?;
-        Ok(store.import_adif(
+        let report = store.import_adif(
             &bytes,
             &ImportOptions {
                 station,
                 skip_duplicates: true,
             },
-        )?)
+        )?;
+        drop(store);
+        self.refresh_worked_calls();
+        Ok(report)
     }
 
     pub fn export_adif(&self, path: &Path, charset: &str) -> CmdResult<u64> {

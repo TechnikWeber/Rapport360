@@ -106,8 +106,13 @@ pub fn start(settings: RigSettings) -> RigHandle {
     let task = tokio::spawn(async move {
         let mut _child = None;
         if settings.backend == Backend::Rigctld && settings.start_rigctld {
-            if let (Some(model), Some(device)) = (settings.model, settings.device.as_deref()) {
-                match rigctld::spawn(model, device, settings.baud, settings.port) {
+            if let Some(model) = settings.model {
+                match rigctld::spawn(
+                    model,
+                    settings.device.as_deref(),
+                    settings.baud,
+                    settings.port,
+                ) {
                     Ok(c) => {
                         _child = Some(c);
                         tokio::time::sleep(Duration::from_millis(800)).await;
@@ -203,8 +208,7 @@ mod tests {
                 let (mut s, _) = listener.accept().await.unwrap();
                 let mut buf = [0u8; 64];
                 let mut answered = 0;
-                loop {
-                    let Ok(n) = s.read(&mut buf).await else { break };
+                while let Ok(n) = s.read(&mut buf).await {
                     if n == 0 {
                         break;
                     }

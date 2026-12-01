@@ -6,12 +6,18 @@ use std::sync::{Arc, Mutex};
 
 use rapport360_core::{Qso, QsoDraft, StationProfile};
 use rapport360_lookup::Credentials;
+use rapport360_lookup::calls::Suggestions;
+use rapport360_rig::wsjtx::WsjtxSettings;
+use rapport360_rig::{RigSettings, RigState};
 use rapport360_service::http::{self, AssetFn, LanInfo, LanServer};
 use rapport360_service::{
-    AppInfo, CmdError, CmdResult, Core, CredentialStore, LogResult, LookupView, MapData, Prefill,
+    AppInfo, BnetzaStatus, CmdError, CmdResult, Core, CredentialStore, LiveState, LocationGuess,
+    LogResult, LookupView, MapData, Place, Prefill, ServiceCredentialsForm, ServiceStatus,
+    StationSuggestions,
 };
 use rapport360_store::{ImportReport, Undone};
 use rapport360_timeguard::{FixOutcome, FixStep, TimeStatus};
+use rapport360_upload::{Service, ServiceSettings};
 use tauri::{AppHandle, Manager, State};
 use uuid::Uuid;
 
@@ -228,6 +234,163 @@ fn export_adif(state: State<'_, AppState>, path: PathBuf, charset: String) -> Cm
     state.core.export_adif(&path, &charset)
 }
 
+#[tauri::command]
+fn suggest_calls(state: State<'_, AppState>, prefix: String, limit: Option<usize>) -> Suggestions {
+    state.core.suggest_calls(&prefix, limit.unwrap_or(8))
+}
+
+#[tauri::command]
+fn get_qso(state: State<'_, AppState>, id: Uuid) -> CmdResult<Option<Qso>> {
+    state.core.get_qso(id)
+}
+
+#[tauri::command]
+fn update_qso(state: State<'_, AppState>, qso: Qso) -> CmdResult<Qso> {
+    state.core.update_qso(qso)
+}
+
+#[tauri::command]
+fn live_state(state: State<'_, AppState>) -> LiveState {
+    state.core.live_state()
+}
+
+#[tauri::command]
+fn bnetza_status(state: State<'_, AppState>) -> BnetzaStatus {
+    state.core.bnetza_status()
+}
+
+#[tauri::command]
+async fn update_bnetza(state: State<'_, AppState>, force: Option<bool>) -> CmdResult<BnetzaStatus> {
+    let core = state.core.clone();
+    core.update_bnetza(force.unwrap_or(false)).await
+}
+
+#[tauri::command]
+async fn station_suggestions(
+    state: State<'_, AppState>,
+    callsign: String,
+) -> CmdResult<StationSuggestions> {
+    let core = state.core.clone();
+    core.station_suggestions(&callsign).await
+}
+
+#[tauri::command]
+async fn geolocate_ip(state: State<'_, AppState>) -> CmdResult<LocationGuess> {
+    let core = state.core.clone();
+    core.geolocate_ip().await
+}
+
+#[tauri::command]
+async fn geocode(state: State<'_, AppState>, query: String) -> CmdResult<Vec<Place>> {
+    let core = state.core.clone();
+    core.geocode(&query).await
+}
+
+#[tauri::command]
+fn upload_status(state: State<'_, AppState>) -> CmdResult<Vec<ServiceStatus>> {
+    state.core.upload_status()
+}
+
+#[tauri::command]
+fn save_service_settings(
+    state: State<'_, AppState>,
+    service: Service,
+    settings: ServiceSettings,
+) -> CmdResult<()> {
+    state.core.save_service_settings(service, settings)
+}
+
+#[tauri::command]
+fn set_service_credentials(
+    state: State<'_, AppState>,
+    service: Service,
+    form: ServiceCredentialsForm,
+) -> CmdResult<()> {
+    state.core.set_service_credentials(service, form)
+}
+
+#[tauri::command]
+fn clear_service_credentials(state: State<'_, AppState>, service: Service) -> CmdResult<()> {
+    state.core.clear_service_credentials(service)
+}
+
+#[tauri::command]
+fn upload_backlog(state: State<'_, AppState>, service: Service) -> CmdResult<usize> {
+    state.core.upload_backlog(service)
+}
+
+#[tauri::command]
+fn retry_uploads(state: State<'_, AppState>, service: Service) -> CmdResult<usize> {
+    state.core.retry_uploads(service)
+}
+
+#[tauri::command]
+async fn upload_now(state: State<'_, AppState>, service: Service) -> CmdResult<Vec<ServiceStatus>> {
+    let core = state.core.clone();
+    core.upload_now(service).await
+}
+
+#[tauri::command]
+async fn lotw_download_confirmations(
+    state: State<'_, AppState>,
+) -> CmdResult<rapport360_service::ConfirmationReport> {
+    let core = state.core.clone();
+    core.lotw_download_confirmations().await
+}
+
+#[tauri::command]
+async fn dcl_connect(state: State<'_, AppState>) -> CmdResult<String> {
+    let core = state.core.clone();
+    core.dcl_connect().await
+}
+
+#[tauri::command]
+async fn dcl_check(state: State<'_, AppState>) -> CmdResult<rapport360_upload::dcl::TokenInfo> {
+    let core = state.core.clone();
+    core.dcl_check().await
+}
+
+#[tauri::command]
+async fn qrz_check(state: State<'_, AppState>) -> CmdResult<String> {
+    let core = state.core.clone();
+    core.qrz_check().await
+}
+
+#[tauri::command]
+fn rig_settings(state: State<'_, AppState>) -> RigSettings {
+    state.core.rig_settings()
+}
+
+#[tauri::command]
+async fn save_rig_settings(state: State<'_, AppState>, settings: RigSettings) -> CmdResult<()> {
+    let core = state.core.clone();
+    core.save_rig_settings(settings)
+}
+
+#[tauri::command]
+fn rig_state(state: State<'_, AppState>) -> Option<RigState> {
+    state.core.rig_state()
+}
+
+#[tauri::command]
+async fn rig_models(state: State<'_, AppState>) -> CmdResult<Vec<(u32, String, String)>> {
+    let core = state.core.clone();
+    tokio::task::spawn_blocking(move || core.rig_models())
+        .await
+        .map_err(|e| CmdError::msg(e.to_string()))
+}
+
+#[tauri::command]
+fn wsjtx_settings(state: State<'_, AppState>) -> WsjtxSettings {
+    state.core.wsjtx_settings()
+}
+
+#[tauri::command]
+async fn save_wsjtx_settings(state: State<'_, AppState>, settings: WsjtxSettings) -> CmdResult<()> {
+    let core = state.core.clone();
+    core.save_wsjtx_settings(settings)
+}
+
 /// UI files for the LAN page: the app's embedded assets, or `ui/dist` in development.
 fn assets(app: &AppHandle) -> AssetFn {
     let handle = app.clone();
@@ -289,10 +452,13 @@ fn lan_status(state: State<'_, AppState>) -> CmdResult<Option<LanInfo>> {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_opener::init())
         .setup(|app| {
             let dir = data_dir();
             let core = Core::open(dir.clone(), Arc::new(KeyringCredentials::new(&dir)))
                 .map_err(|e| Box::<dyn std::error::Error>::from(e.message))?;
+            let background = core.clone();
+            tauri::async_runtime::spawn(async move { background.start_background() });
             app.manage(AppState {
                 core,
                 lan: Mutex::new(None),
@@ -319,6 +485,32 @@ pub fn run() {
             lan_start,
             lan_stop,
             lan_status,
+            suggest_calls,
+            get_qso,
+            update_qso,
+            live_state,
+            bnetza_status,
+            update_bnetza,
+            station_suggestions,
+            geolocate_ip,
+            geocode,
+            upload_status,
+            save_service_settings,
+            set_service_credentials,
+            clear_service_credentials,
+            upload_backlog,
+            retry_uploads,
+            upload_now,
+            lotw_download_confirmations,
+            dcl_connect,
+            dcl_check,
+            qrz_check,
+            rig_settings,
+            save_rig_settings,
+            rig_state,
+            rig_models,
+            wsjtx_settings,
+            save_wsjtx_settings,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Rapport360");

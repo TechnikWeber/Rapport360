@@ -4,9 +4,11 @@
   import { t, hasKey } from '../lib/i18n.svelte';
   import { app, toast, refreshRecent, refreshInfo } from '../lib/state.svelte';
   import { fmtFreq, sourceName } from '../lib/format';
+  import { i18n } from '../lib/i18n.svelte';
   import type { Issue, LookupView, QsoDraft } from '../lib/types';
   import OmCard from './OmCard.svelte';
   import RecentList from './RecentList.svelte';
+  import CallField from './CallField.svelte';
 
   const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', '2m', '70cm'];
   const MODES: { label: string; mode: string; submode: string | null }[] = [
@@ -208,6 +210,11 @@
     manualTime = false;
     clearTimeout(lookupTimer);
     lookupSeq++;
+    // A frequency typed by hand counted for that QSO only; follow the radio again.
+    if (!followRig) {
+      lastRigFreq = 0;
+      followRig = true;
+    }
     tick().then(() => callInput?.focus());
   }
 
@@ -272,6 +279,41 @@
     }
   }
 
+  // Follow the radio: frequency, band and (for voice/CW) mode come from the rig, until a
+  // frequency is typed by hand (for this QSO).
+  let followRig = $state(true);
+  let lastRigFreq = 0;
+  $effect(() => {
+    const rig = app.live?.rig;
+    if (!followRig || !rig?.connected || !rig.freq_hz || rig.freq_hz === lastRigFreq) return;
+    lastRigFreq = rig.freq_hz;
+    const mhz = (rig.freq_hz / 1e6).toFixed(rig.freq_hz % 1000 === 0 ? 3 : 4);
+    freq = i18n.lang === 'de' ? mhz.replace('.', ',') : mhz;
+    if (rig.mode) {
+      mode = rig.mode;
+      submode = rig.submode;
+      modeHint = null;
+    }
+    updatePrefill();
+  });
+
+  // WSJT-X: show the station being worked while the form is empty, report new logs.
+  let lastWsjtxCall = '';
+  let lastLoggedAt = '';
+  $effect(() => {
+    const w = app.live?.wsjtx;
+    const dx = w?.status?.dx_call ?? '';
+    if (dx && dx !== lastWsjtxCall && !call) {
+      lastWsjtxCall = dx;
+      runLookup(dx);
+    }
+    const logged = w?.last_logged;
+    if (logged && logged[1] !== lastLoggedAt) {
+      if (lastLoggedAt) toast(t('wsjtx.logged', { program: w?.program ?? 'WSJT-X', call: logged[0] }), 'success');
+      lastLoggedAt = logged[1];
+    }
+  });
+
   function issueFor(field: string) {
     return issues.find((i) => i.field === field);
   }
@@ -293,18 +335,12 @@
       <div class="call-row">
         <div class="field call-field">
           <label for="call">{t('form.call')}</label>
-          <input
-            id="call"
-            bind:this={callInput}
-            class="input call mono"
+          <CallField
             bind:value={call}
+            bind:input={callInput}
+            invalid={!!issueFor('CALL')}
+            describedby="call-hint call-error"
             oninput={onCallInput}
-            autocomplete="off"
-            autocapitalize="characters"
-            spellcheck="false"
-            aria-describedby="call-hint call-error"
-            aria-invalid={issueFor('CALL') ? 'true' : undefined}
-            placeholder="DL1ABC"
           />
           <span id="call-hint" class="hint muted">{t('form.call.hint')}</span>
           {#if issueFor('CALL')}<span id="call-error" class="error" role="alert">{issueText(issueFor('CALL')!)}</span>{/if}
@@ -321,8 +357,8 @@
 
       <div class="op-row">
         <div class="field freq">
-          <label for="freq">{t('form.freq')}</label>
-          <input id="freq" class="input mono" bind:value={freq} onchange={updatePrefill} placeholder={t('form.freq.placeholder')} inputmode="decimal" aria-invalid={issueFor('FREQ') ? 'true' : undefined} />
+          <label for="freq">{t('form.freq')}{#if app.live?.rig?.connected}<button type="button" class="rig-follow" aria-pressed={followRig} onclick={() => (followRig = !followRig)} title={t('rig.follow')}><svg viewBox="0 0 24 24" aria-hidden="true" class="ico"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3M18 3v4h-4M6 21v-4h4" /></svg>{app.live.rig.name ?? 'Rig'}</button>{/if}</label>
+          <input id="freq" class="input mono" bind:value={freq} onchange={updatePrefill} oninput={() => (followRig = false)} placeholder={t('form.freq.placeholder')} inputmode="decimal" aria-invalid={issueFor('FREQ') ? 'true' : undefined} />
         </div>
         <div class="field grow">
           <span class="field-label" id="band-label">{t('form.band')}</span>
@@ -446,13 +482,6 @@
     gap: 0.75rem;
     align-items: start;
   }
-  .call {
-    font-size: 2rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    min-height: 3.4rem;
-    text-transform: uppercase;
-  }
   .rst input {
     font-size: 1.35rem;
     min-height: 3.4rem;
@@ -474,6 +503,32 @@
   }
   .span3 {
     grid-column: 1 / -1;
+  }
+  .rig-follow {
+    margin-left: 0.4rem;
+    font-size: 0.7rem;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface);
+    padding: 0 0.4rem;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+  .rig-follow .ico {
+    width: 0.8rem;
+    height: 0.8rem;
+    vertical-align: -0.1rem;
+    margin-right: 0.2rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .rig-follow[aria-pressed='true'] {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+    border-color: transparent;
   }
   .from {
     margin-left: 0.4rem;
@@ -541,9 +596,6 @@
     .call-row {
       grid-template-columns: minmax(0, 1fr) 4.5rem 4.5rem;
       gap: 0.5rem;
-    }
-    .call {
-      font-size: 1.6rem;
     }
     .op-row,
     .grid3 {

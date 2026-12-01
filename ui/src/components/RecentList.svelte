@@ -3,7 +3,12 @@
   import { fmtDateTime } from '../lib/format';
   import type { Qso } from '../lib/types';
 
-  let { qsos, compact = false, ondelete }: { qsos: Qso[]; compact?: boolean; ondelete?: (q: Qso) => void } = $props();
+  let {
+    qsos,
+    compact = false,
+    ondelete,
+    onselect,
+  }: { qsos: Qso[]; compact?: boolean; ondelete?: (q: Qso) => void; onselect?: (q: Qso) => void } = $props();
 </script>
 
 {#if qsos.length === 0}
@@ -27,7 +32,9 @@
         {#each qsos as q (q.id)}
           <tr>
             <td class="mono muted">{fmtDateTime(q.start)}</td>
-            <td class="mono call">{q.call}</td>
+            <td class="mono call">
+              {#if onselect}<button class="call-btn mono" onclick={() => onselect(q)}>{q.call}</button>{:else}{q.call}{/if}
+            </td>
             <td class="mono">{q.band ?? ''}</td>
             <td class="mono">{q.submode ?? q.mode}</td>
             <td class="mono">{q.rst_sent ?? ''}/{q.rst_rcvd ?? ''}</td>
@@ -77,6 +84,17 @@
   }
   .call {
     font-weight: 700;
+  }
+  .call-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    font-weight: 700;
+    color: var(--accent-strong);
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+    text-underline-offset: 3px;
   }
   .compact td,
   .compact th {

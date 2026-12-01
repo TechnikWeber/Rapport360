@@ -69,12 +69,14 @@ export function sourceName(s: string): string {
     {
       qrz: 'QRZ.com',
       ham_qth: 'HamQTH',
+      bnetza: 'BNetzA',
       pota: 'POTA',
       psk_reporter: 'PSK Reporter',
       lotw: 'LoTW',
       eqsl: 'eQSL',
-      country_file: 'Länderdatei',
-      own_log: 'Logbuch',
+      country_file: i18n.lang === 'de' ? 'Länderdatei' : 'Country file',
+      own_log: i18n.lang === 'de' ? 'Logbuch' : 'Log',
+      lotw_site: 'LoTW',
     } as Record<string, string>
   )[s] ?? s;
 }
