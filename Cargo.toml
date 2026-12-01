@@ -1,0 +1,44 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# `cargo test` / `cargo build` without -p only touch the pure-Rust crates;
+# the Tauri shell needs WebKitGTK and is built explicitly (see CONTRIBUTING.md).
+default-members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MPL-2.0"
+repository = "https://github.com/TechnikWeber/rapport360"
+homepage = "https://github.com/TechnikWeber/rapport360"
+authors = ["Rapport360 contributors"]
+
+[workspace.dependencies]
+rapport360-adif = { path = "crates/rapport360-adif" }
+rapport360-core = { path = "crates/rapport360-core" }
+rapport360-geo = { path = "crates/rapport360-geo" }
+rapport360-dxcc = { path = "crates/rapport360-dxcc" }
+rapport360-store = { path = "crates/rapport360-store" }
+rapport360-lookup = { path = "crates/rapport360-lookup" }
+rapport360-timeguard = { path = "crates/rapport360-timeguard" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+uuid = { version = "1", features = ["v7", "serde"] }
+encoding_rs = "0.8"
+deunicode = "1"
+rusqlite = { version = "0.37", features = ["bundled"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip"] }
+async-trait = "0.1"
+futures = "0.3"
+clap = { version = "4", features = ["derive", "env"] }
+directories = "6"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "debuginfo"

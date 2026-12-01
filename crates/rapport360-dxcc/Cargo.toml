@@ -1,0 +1,14 @@
+[package]
+name = "rapport360-dxcc"
+description = "DXCC entity, zone and continent resolution from AD1C country files (cty.csv)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+rapport360-core.workspace = true
+serde.workspace = true
+thiserror.workspace = true

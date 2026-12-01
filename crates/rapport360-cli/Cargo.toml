@@ -1,0 +1,26 @@
+[package]
+name = "rapport360-cli"
+description = "Rapport360 on the command line: callsign lookup, logging, ADIF import/export, clock check"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[[bin]]
+name = "rapport360"
+path = "src/main.rs"
+
+[dependencies]
+rapport360-adif.workspace = true
+rapport360-core.workspace = true
+rapport360-geo.workspace = true
+rapport360-store.workspace = true
+rapport360-lookup.workspace = true
+rapport360-timeguard.workspace = true
+clap.workspace = true
+chrono.workspace = true
+tokio.workspace = true
+directories.workspace = true
+serde_json.workspace = true

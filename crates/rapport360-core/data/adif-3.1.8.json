@@ -1,0 +1,5941 @@
+{
+ "_source": "Derived from the ADIF 3.1.8 specification, https://adif.org/318/ADIF_318.htm",
+ "adif_version": "3.1.8",
+ "bands": [
+  {
+   "name": "2190m",
+   "lower_mhz": ".1357",
+   "upper_mhz": ".1378"
+  },
+  {
+   "name": "630m",
+   "lower_mhz": ".472",
+   "upper_mhz": ".479"
+  },
+  {
+   "name": "560m",
+   "lower_mhz": ".501",
+   "upper_mhz": ".504"
+  },
+  {
+   "name": "160m",
+   "lower_mhz": "1.8",
+   "upper_mhz": "2.0"
+  },
+  {
+   "name": "80m",
+   "lower_mhz": "3.5",
+   "upper_mhz": "4.0"
+  },
+  {
+   "name": "60m",
+   "lower_mhz": "5.06",
+   "upper_mhz": "5.45"
+  },
+  {
+   "name": "40m",
+   "lower_mhz": "7.0",
+   "upper_mhz": "7.3"
+  },
+  {
+   "name": "30m",
+   "lower_mhz": "10.1",
+   "upper_mhz": "10.15"
+  },
+  {
+   "name": "20m",
+   "lower_mhz": "14.0",
+   "upper_mhz": "14.35"
+  },
+  {
+   "name": "17m",
+   "lower_mhz": "18.068",
+   "upper_mhz": "18.168"
+  },
+  {
+   "name": "15m",
+   "lower_mhz": "21.0",
+   "upper_mhz": "21.45"
+  },
+  {
+   "name": "12m",
+   "lower_mhz": "24.890",
+   "upper_mhz": "24.99"
+  },
+  {
+   "name": "10m",
+   "lower_mhz": "28.0",
+   "upper_mhz": "29.7"
+  },
+  {
+   "name": "8m",
+   "lower_mhz": "40",
+   "upper_mhz": "45"
+  },
+  {
+   "name": "6m",
+   "lower_mhz": "50",
+   "upper_mhz": "54"
+  },
+  {
+   "name": "5m",
+   "lower_mhz": "54.000001",
+   "upper_mhz": "69.9"
+  },
+  {
+   "name": "4m",
+   "lower_mhz": "70",
+   "upper_mhz": "71"
+  },
+  {
+   "name": "2m",
+   "lower_mhz": "144",
+   "upper_mhz": "148"
+  },
+  {
+   "name": "1.25m",
+   "lower_mhz": "222",
+   "upper_mhz": "225"
+  },
+  {
+   "name": "70cm",
+   "lower_mhz": "420",
+   "upper_mhz": "450"
+  },
+  {
+   "name": "33cm",
+   "lower_mhz": "902",
+   "upper_mhz": "928"
+  },
+  {
+   "name": "23cm",
+   "lower_mhz": "1240",
+   "upper_mhz": "1300"
+  },
+  {
+   "name": "13cm",
+   "lower_mhz": "2300",
+   "upper_mhz": "2450"
+  },
+  {
+   "name": "9cm",
+   "lower_mhz": "3300",
+   "upper_mhz": "3500"
+  },
+  {
+   "name": "6cm",
+   "lower_mhz": "5650",
+   "upper_mhz": "5925"
+  },
+  {
+   "name": "3cm",
+   "lower_mhz": "10000",
+   "upper_mhz": "10500"
+  },
+  {
+   "name": "1.25cm",
+   "lower_mhz": "24000",
+   "upper_mhz": "24250"
+  },
+  {
+   "name": "6mm",
+   "lower_mhz": "47000",
+   "upper_mhz": "47200"
+  },
+  {
+   "name": "4mm",
+   "lower_mhz": "75500",
+   "upper_mhz": "81000"
+  },
+  {
+   "name": "2.5mm",
+   "lower_mhz": "119980",
+   "upper_mhz": "123000"
+  },
+  {
+   "name": "2mm",
+   "lower_mhz": "134000",
+   "upper_mhz": "149000"
+  },
+  {
+   "name": "1mm",
+   "lower_mhz": "241000",
+   "upper_mhz": "250000"
+  },
+  {
+   "name": "submm",
+   "lower_mhz": "300000",
+   "upper_mhz": "7500000"
+  }
+ ],
+ "modes": [
+  {
+   "name": "AM",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "ARDOP",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "ATV",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "CHIP",
+   "submodes": [
+    "CHIP64",
+    "CHIP128"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "CLO",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "CONTESTI",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "CW",
+   "submodes": [
+    "PCW"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "DIGITALVOICE",
+   "submodes": [
+    "C4FM",
+    "DMR",
+    "DSTAR",
+    "FREEDV",
+    "M17"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "DOMINO",
+   "submodes": [
+    "DOM-M",
+    "DOM4",
+    "DOM5",
+    "DOM8",
+    "DOM11",
+    "DOM16",
+    "DOM22",
+    "DOM44",
+    "DOM88",
+    "DOMINOEX",
+    "DOMINOF"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "DYNAMIC",
+   "submodes": [
+    "FREEDATA",
+    "VARA HF",
+    "VARA SATELLITE",
+    "VARA FM 1200",
+    "VARA FM 9600"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "FAX",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "FM",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "FSK441",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "FSK",
+   "submodes": [
+    "SCAMP_FAST",
+    "SCAMP_SLOW",
+    "SCAMP_VSLOW"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "FT8",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "HELL",
+   "submodes": [
+    "FMHELL",
+    "FSKH105",
+    "FSKH245",
+    "FSKHELL",
+    "HELL80",
+    "HELLX5",
+    "HELLX9",
+    "HFSK",
+    "PSKHELL",
+    "SLOWHELL"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "ISCAT",
+   "submodes": [
+    "ISCAT-A",
+    "ISCAT-B"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "JT4",
+   "submodes": [
+    "JT4A",
+    "JT4B",
+    "JT4C",
+    "JT4D",
+    "JT4E",
+    "JT4F",
+    "JT4G"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "JT6M",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "JT9",
+   "submodes": [
+    "JT9-1",
+    "JT9-2",
+    "JT9-5",
+    "JT9-10",
+    "JT9-30",
+    "JT9A",
+    "JT9B",
+    "JT9C",
+    "JT9D",
+    "JT9E",
+    "JT9E FAST",
+    "JT9F",
+    "JT9F FAST",
+    "JT9G",
+    "JT9G FAST",
+    "JT9H",
+    "JT9H FAST"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "JT44",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "JT65",
+   "submodes": [
+    "JT65A",
+    "JT65B",
+    "JT65B2",
+    "JT65C",
+    "JT65C2"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "MFSK",
+   "submodes": [
+    "FSQCALL",
+    "FST4",
+    "FST4W",
+    "FT2",
+    "FT4",
+    "JS8",
+    "JTMS",
+    "JTTY",
+    "MFSK4",
+    "MFSK8",
+    "MFSK11",
+    "MFSK16",
+    "MFSK22",
+    "MFSK31",
+    "MFSK32",
+    "MFSK64",
+    "MFSK64L",
+    "MFSK128",
+    "MFSK128L",
+    "Q65"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "MSK144",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "MTONE",
+   "submodes": [
+    "SCAMP_OO",
+    "SCAMP_OO_SLW"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "MT63",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "OFDM",
+   "submodes": [
+    "RIBBIT_PIX",
+    "RIBBIT_SMS"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "OLIVIA",
+   "submodes": [
+    "OLIVIA 4/125",
+    "OLIVIA 4/250",
+    "OLIVIA 8/250",
+    "OLIVIA 8/500",
+    "OLIVIA 16/500",
+    "OLIVIA 16/1000",
+    "OLIVIA 32/1000"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "OPERA",
+   "submodes": [
+    "OPERA-BEACON",
+    "OPERA-QSO"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "PAC",
+   "submodes": [
+    "PAC2",
+    "PAC3",
+    "PAC4"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "PAX",
+   "submodes": [
+    "PAX2"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "PKT",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "PSK",
+   "submodes": [
+    "8PSK125",
+    "8PSK125F",
+    "8PSK125FL",
+    "8PSK250",
+    "8PSK250F",
+    "8PSK250FL",
+    "8PSK500",
+    "8PSK500F",
+    "8PSK1000",
+    "8PSK1000F",
+    "8PSK1200F",
+    "FSK31",
+    "PSK10",
+    "PSK31",
+    "PSK63",
+    "PSK63F",
+    "PSK63RC4",
+    "PSK63RC5",
+    "PSK63RC10",
+    "PSK63RC20",
+    "PSK63RC32",
+    "PSK125",
+    "PSK125C12",
+    "PSK125R",
+    "PSK125RC10",
+    "PSK125RC12",
+    "PSK125RC16",
+    "PSK125RC4",
+    "PSK125RC5",
+    "PSK250",
+    "PSK250C6",
+    "PSK250R",
+    "PSK250RC2",
+    "PSK250RC3",
+    "PSK250RC5",
+    "PSK250RC6",
+    "PSK250RC7",
+    "PSK500",
+    "PSK500C2",
+    "PSK500C4",
+    "PSK500R",
+    "PSK500RC2",
+    "PSK500RC3",
+    "PSK500RC4",
+    "PSK800C2",
+    "PSK800RC2",
+    "PSK1000",
+    "PSK1000C2",
+    "PSK1000R",
+    "PSK1000RC2",
+    "PSKAM10",
+    "PSKAM31",
+    "PSKAM50",
+    "PSKFEC31",
+    "QPSK31",
+    "QPSK63",
+    "QPSK125",
+    "QPSK250",
+    "QPSK500",
+    "SIM31"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "PSK2K",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "Q15",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "QRA64",
+   "submodes": [
+    "QRA64A",
+    "QRA64B",
+    "QRA64C",
+    "QRA64D",
+    "QRA64E"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "ROS",
+   "submodes": [
+    "ROS-EME",
+    "ROS-HF",
+    "ROS-MF"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "RTTY",
+   "submodes": [
+    "ASCI"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "RTTYM",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "SSB",
+   "submodes": [
+    "LSB",
+    "USB"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "SSTV",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "T10",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "THOR",
+   "submodes": [
+    "THOR-M",
+    "THOR4",
+    "THOR5",
+    "THOR8",
+    "THOR11",
+    "THOR16",
+    "THOR22",
+    "THOR25X4",
+    "THOR50X1",
+    "THOR50X2",
+    "THOR100"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "THRB",
+   "submodes": [
+    "THRBX",
+    "THRBX1",
+    "THRBX2",
+    "THRBX4",
+    "THROB1",
+    "THROB2",
+    "THROB4"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "TOR",
+   "submodes": [
+    "AMTORFEC",
+    "GTOR",
+    "NAVTEX",
+    "SITORB"
+   ],
+   "import_only": false
+  },
+  {
+   "name": "V4",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "VOI",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "WINMOR",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "WSPR",
+   "submodes": [],
+   "import_only": false
+  },
+  {
+   "name": "AMTORFEC",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "ASCI",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "C4FM",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "CHIP64",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "CHIP128",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "DOMINOF",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "DSTAR",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "FMHELL",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "FSK31",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "GTOR",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "HELL80",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "HFSK",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4A",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4B",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4C",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4D",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4E",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4F",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT4G",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT65A",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT65B",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "JT65C",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "MFSK8",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "MFSK16",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PAC2",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PAC3",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PAX2",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PCW",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSK10",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSK31",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSK63",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSK63F",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSK125",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSKAM10",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSKAM31",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSKAM50",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSKFEC31",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "PSKHELL",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "QPSK31",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "QPSK63",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "QPSK125",
+   "submodes": [],
+   "import_only": true
+  },
+  {
+   "name": "THRBX",
+   "submodes": [],
+   "import_only": true
+  }
+ ],
+ "submodes": [
+  {
+   "name": "8PSK125",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK125F",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK125FL",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK250",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK250F",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK250FL",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK500",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK500F",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK1000",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK1000F",
+   "mode": "PSK"
+  },
+  {
+   "name": "8PSK1200F",
+   "mode": "PSK"
+  },
+  {
+   "name": "AMTORFEC",
+   "mode": "TOR"
+  },
+  {
+   "name": "ASCI",
+   "mode": "RTTY"
+  },
+  {
+   "name": "C4FM",
+   "mode": "DIGITALVOICE"
+  },
+  {
+   "name": "CHIP64",
+   "mode": "CHIP"
+  },
+  {
+   "name": "CHIP128",
+   "mode": "CHIP"
+  },
+  {
+   "name": "DMR",
+   "mode": "DIGITALVOICE"
+  },
+  {
+   "name": "DOM-M",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM4",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM5",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM8",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM11",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM16",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM22",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM44",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOM88",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOMINOEX",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DOMINOF",
+   "mode": "DOMINO"
+  },
+  {
+   "name": "DSTAR",
+   "mode": "DIGITALVOICE"
+  },
+  {
+   "name": "FMHELL",
+   "mode": "HELL"
+  },
+  {
+   "name": "FREEDATA",
+   "mode": "DYNAMIC"
+  },
+  {
+   "name": "FREEDV",
+   "mode": "DIGITALVOICE"
+  },
+  {
+   "name": "FSK31",
+   "mode": "PSK"
+  },
+  {
+   "name": "FSKH105",
+   "mode": "HELL"
+  },
+  {
+   "name": "FSKH245",
+   "mode": "HELL"
+  },
+  {
+   "name": "FSKHELL",
+   "mode": "HELL"
+  },
+  {
+   "name": "FSQCALL",
+   "mode": "MFSK"
+  },
+  {
+   "name": "FST4",
+   "mode": "MFSK"
+  },
+  {
+   "name": "FST4W",
+   "mode": "MFSK"
+  },
+  {
+   "name": "FT2",
+   "mode": "MFSK"
+  },
+  {
+   "name": "FT4",
+   "mode": "MFSK"
+  },
+  {
+   "name": "GTOR",
+   "mode": "TOR"
+  },
+  {
+   "name": "HELL80",
+   "mode": "HELL"
+  },
+  {
+   "name": "HELLX5",
+   "mode": "HELL"
+  },
+  {
+   "name": "HELLX9",
+   "mode": "HELL"
+  },
+  {
+   "name": "HFSK",
+   "mode": "HELL"
+  },
+  {
+   "name": "ISCAT-A",
+   "mode": "ISCAT"
+  },
+  {
+   "name": "ISCAT-B",
+   "mode": "ISCAT"
+  },
+  {
+   "name": "JS8",
+   "mode": "MFSK"
+  },
+  {
+   "name": "JT4A",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4B",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4C",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4D",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4E",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4F",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT4G",
+   "mode": "JT4"
+  },
+  {
+   "name": "JT9-1",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9-2",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9-5",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9-10",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9-30",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9A",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9B",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9C",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9D",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9E",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9E FAST",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9F",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9F FAST",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9G",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9G FAST",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9H",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT9H FAST",
+   "mode": "JT9"
+  },
+  {
+   "name": "JT65A",
+   "mode": "JT65"
+  },
+  {
+   "name": "JT65B",
+   "mode": "JT65"
+  },
+  {
+   "name": "JT65B2",
+   "mode": "JT65"
+  },
+  {
+   "name": "JT65C",
+   "mode": "JT65"
+  },
+  {
+   "name": "JT65C2",
+   "mode": "JT65"
+  },
+  {
+   "name": "JTMS",
+   "mode": "MFSK"
+  },
+  {
+   "name": "JTTY",
+   "mode": "MFSK"
+  },
+  {
+   "name": "LSB",
+   "mode": "SSB"
+  },
+  {
+   "name": "M17",
+   "mode": "DIGITALVOICE"
+  },
+  {
+   "name": "MFSK4",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK8",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK11",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK16",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK22",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK31",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK32",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK64",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK64L",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK128",
+   "mode": "MFSK"
+  },
+  {
+   "name": "MFSK128L",
+   "mode": "MFSK"
+  },
+  {
+   "name": "NAVTEX",
+   "mode": "TOR"
+  },
+  {
+   "name": "OLIVIA 4/125",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 4/250",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 8/250",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 8/500",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 16/500",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 16/1000",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OLIVIA 32/1000",
+   "mode": "OLIVIA"
+  },
+  {
+   "name": "OPERA-BEACON",
+   "mode": "OPERA"
+  },
+  {
+   "name": "OPERA-QSO",
+   "mode": "OPERA"
+  },
+  {
+   "name": "PAC2",
+   "mode": "PAC"
+  },
+  {
+   "name": "PAC3",
+   "mode": "PAC"
+  },
+  {
+   "name": "PAC4",
+   "mode": "PAC"
+  },
+  {
+   "name": "PAX2",
+   "mode": "PAX"
+  },
+  {
+   "name": "PCW",
+   "mode": "CW"
+  },
+  {
+   "name": "PSK10",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK31",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63F",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63RC10",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63RC20",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63RC32",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63RC4",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK63RC5",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125RC10",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125RC12",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125RC16",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125RC4",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125RC5",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250RC2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250RC3",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250RC5",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250RC6",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250RC7",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500RC2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500RC3",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500RC4",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK800RC2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK1000",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK1000RC2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSKAM10",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSKAM31",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSKAM50",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSKFEC31",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSKHELL",
+   "mode": "HELL"
+  },
+  {
+   "name": "QPSK31",
+   "mode": "PSK"
+  },
+  {
+   "name": "Q65",
+   "mode": "MFSK"
+  },
+  {
+   "name": "QPSK63",
+   "mode": "PSK"
+  },
+  {
+   "name": "QPSK125",
+   "mode": "PSK"
+  },
+  {
+   "name": "QPSK250",
+   "mode": "PSK"
+  },
+  {
+   "name": "QPSK500",
+   "mode": "PSK"
+  },
+  {
+   "name": "QRA64A",
+   "mode": "QRA64"
+  },
+  {
+   "name": "QRA64B",
+   "mode": "QRA64"
+  },
+  {
+   "name": "QRA64C",
+   "mode": "QRA64"
+  },
+  {
+   "name": "QRA64D",
+   "mode": "QRA64"
+  },
+  {
+   "name": "QRA64E",
+   "mode": "QRA64"
+  },
+  {
+   "name": "RIBBIT_PIX",
+   "mode": "OFDM"
+  },
+  {
+   "name": "RIBBIT_SMS",
+   "mode": "OFDM"
+  },
+  {
+   "name": "ROS-EME",
+   "mode": "ROS"
+  },
+  {
+   "name": "ROS-HF",
+   "mode": "ROS"
+  },
+  {
+   "name": "ROS-MF",
+   "mode": "ROS"
+  },
+  {
+   "name": "SCAMP_FAST",
+   "mode": "FSK"
+  },
+  {
+   "name": "SCAMP_OO",
+   "mode": "MTONE"
+  },
+  {
+   "name": "SCAMP_OO_SLW",
+   "mode": "MTONE"
+  },
+  {
+   "name": "SCAMP_SLOW",
+   "mode": "FSK"
+  },
+  {
+   "name": "SCAMP_VSLOW",
+   "mode": "FSK"
+  },
+  {
+   "name": "SIM31",
+   "mode": "PSK"
+  },
+  {
+   "name": "SITORB",
+   "mode": "TOR"
+  },
+  {
+   "name": "SLOWHELL",
+   "mode": "HELL"
+  },
+  {
+   "name": "THOR-M",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR4",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR5",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR8",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR11",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR16",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR22",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR25X4",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR50X1",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR50X2",
+   "mode": "THOR"
+  },
+  {
+   "name": "THOR100",
+   "mode": "THOR"
+  },
+  {
+   "name": "THRBX",
+   "mode": "THRB"
+  },
+  {
+   "name": "THRBX1",
+   "mode": "THRB"
+  },
+  {
+   "name": "THRBX2",
+   "mode": "THRB"
+  },
+  {
+   "name": "THRBX4",
+   "mode": "THRB"
+  },
+  {
+   "name": "THROB1",
+   "mode": "THRB"
+  },
+  {
+   "name": "THROB2",
+   "mode": "THRB"
+  },
+  {
+   "name": "THROB4",
+   "mode": "THRB"
+  },
+  {
+   "name": "USB",
+   "mode": "SSB"
+  },
+  {
+   "name": "VARA HF",
+   "mode": "DYNAMIC"
+  },
+  {
+   "name": "VARA SATELLITE",
+   "mode": "DYNAMIC"
+  },
+  {
+   "name": "VARA FM 1200",
+   "mode": "DYNAMIC"
+  },
+  {
+   "name": "VARA FM 9600",
+   "mode": "DYNAMIC"
+  },
+  {
+   "name": "PSK125C12",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK125R",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250C6",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK250R",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500C2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500C4",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK500R",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK800C2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK1000C2",
+   "mode": "PSK"
+  },
+  {
+   "name": "PSK1000R",
+   "mode": "PSK"
+  }
+ ],
+ "fields": [
+  {
+   "name": "ADDRESS",
+   "data_type": "MultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ADDRESS_INTL",
+   "data_type": "IntlMultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "AGE",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ALTITUDE",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ANT_AZ",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ANT_EL",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ANT_PATH",
+   "data_type": "Enumeration",
+   "enumeration": "Ant Path",
+   "import_only": false
+  },
+  {
+   "name": "ARRL_SECT",
+   "data_type": "Enumeration",
+   "enumeration": "ARRL Section",
+   "import_only": false
+  },
+  {
+   "name": "AWARD_SUBMITTED",
+   "data_type": "SponsoredAwardList",
+   "enumeration": "Sponsored Award",
+   "import_only": false
+  },
+  {
+   "name": "AWARD_GRANTED",
+   "data_type": "SponsoredAwardList",
+   "enumeration": "Sponsored Award",
+   "import_only": false
+  },
+  {
+   "name": "A_INDEX",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "BAND",
+   "data_type": "Enumeration",
+   "enumeration": "Band",
+   "import_only": false
+  },
+  {
+   "name": "BAND_RX",
+   "data_type": "Enumeration",
+   "enumeration": "Band",
+   "import_only": false
+  },
+  {
+   "name": "CALL",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CHECK",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CLASS",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CLUBLOG_QSO_UPLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CLUBLOG_QSO_UPLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Upload Status",
+   "import_only": false
+  },
+  {
+   "name": "CNTY",
+   "data_type": "Enumeration",
+   "enumeration": "(Secondary Administrative Subdivision, function of DXCC field's value)",
+   "import_only": false
+  },
+  {
+   "name": "CNTY_ALT",
+   "data_type": "Secondary Administrative SubdivisionListAlt",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "COMMENT",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "COMMENT_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CONT",
+   "data_type": "Enumeration",
+   "enumeration": "Continent",
+   "import_only": false
+  },
+  {
+   "name": "CONTACTED_OP",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CONTEST_ID",
+   "data_type": "String",
+   "enumeration": "Contest ID",
+   "import_only": false
+  },
+  {
+   "name": "COUNTRY",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "COUNTRY_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CQZ",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "CREDIT_SUBMITTED",
+   "data_type": "CreditList AwardList (import-only)",
+   "enumeration": "Credit Award (import-only)",
+   "import_only": false
+  },
+  {
+   "name": "CREDIT_GRANTED",
+   "data_type": "CreditList AwardList (import-only)",
+   "enumeration": "Credit Award (import-only)",
+   "import_only": false
+  },
+  {
+   "name": "DARC_DOK",
+   "data_type": "Enumeration",
+   "enumeration": "(DOKs and Special DOKs listed on the DARC website)",
+   "import_only": false
+  },
+  {
+   "name": "DCL_QSLRDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "DCL_QSLSDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "DCL_QSL_RCVD",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Rcvd",
+   "import_only": false
+  },
+  {
+   "name": "DCL_QSL_SENT",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Sent",
+   "import_only": false
+  },
+  {
+   "name": "DISTANCE",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "DXCC",
+   "data_type": "Enumeration",
+   "enumeration": "DXCC Entity Code",
+   "import_only": false
+  },
+  {
+   "name": "EMAIL",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "EQ_CALL",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "EQSL_AG",
+   "data_type": "Enumeration",
+   "enumeration": "EQSL_AG",
+   "import_only": false
+  },
+  {
+   "name": "EQSL_QSLRDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "EQSL_QSLSDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "EQSL_QSL_RCVD",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Rcvd",
+   "import_only": false
+  },
+  {
+   "name": "EQSL_QSL_SENT",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Sent",
+   "import_only": false
+  },
+  {
+   "name": "FISTS",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "FISTS_CC",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "FORCE_INIT",
+   "data_type": "Boolean",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "FREQ",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "FREQ_RX",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "GRIDSQUARE",
+   "data_type": "GridSquare",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "GRIDSQUARE_EXT",
+   "data_type": "GridSquareExt",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "GUEST_OP",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "HAMLOGEU_QSO_UPLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "HAMLOGEU_QSO_UPLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Upload Status",
+   "import_only": false
+  },
+  {
+   "name": "HAMQTH_QSO_UPLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "HAMQTH_QSO_UPLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Upload Status",
+   "import_only": false
+  },
+  {
+   "name": "HRDLOG_QSO_UPLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "HRDLOG_QSO_UPLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Upload Status",
+   "import_only": false
+  },
+  {
+   "name": "IOTA",
+   "data_type": "IOTARefNo",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "IOTA_ISLAND_ID",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "ITUZ",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "K_INDEX",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "LAT",
+   "data_type": "Location",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "LON",
+   "data_type": "Location",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "LOTW_QSLRDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "LOTW_QSLSDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "LOTW_QSL_RCVD",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Rcvd",
+   "import_only": false
+  },
+  {
+   "name": "LOTW_QSL_SENT",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Sent",
+   "import_only": false
+  },
+  {
+   "name": "MAX_BURSTS",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MODE",
+   "data_type": "Enumeration",
+   "enumeration": "Mode",
+   "import_only": false
+  },
+  {
+   "name": "MORSE_KEY_INFO",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MORSE_KEY_TYPE",
+   "data_type": "Enumeration",
+   "enumeration": "Morse Key Type",
+   "import_only": false
+  },
+  {
+   "name": "MS_SHOWER",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_ALTITUDE",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_ANTENNA",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_ANTENNA_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_ARRL_SECT",
+   "data_type": "Enumeration",
+   "enumeration": "ARRL Section",
+   "import_only": false
+  },
+  {
+   "name": "MY_CITY",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_CITY_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_CNTY",
+   "data_type": "Enumeration",
+   "enumeration": "(Secondary Administrative Subdivision, function of MY_DXCC field's value)",
+   "import_only": false
+  },
+  {
+   "name": "MY_CNTY_ALT",
+   "data_type": "Secondary Administrative SubdivisionListAlt",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_COUNTRY",
+   "data_type": "String",
+   "enumeration": "Country",
+   "import_only": false
+  },
+  {
+   "name": "MY_COUNTRY_INTL",
+   "data_type": "IntlString",
+   "enumeration": "Country",
+   "import_only": false
+  },
+  {
+   "name": "MY_CQ_ZONE",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_DARC_DOK",
+   "data_type": "Enumeration",
+   "enumeration": "(DOKs and Special DOKs listed on the DARC website)",
+   "import_only": false
+  },
+  {
+   "name": "MY_DXCC",
+   "data_type": "Enumeration",
+   "enumeration": "DXCC Entity Code",
+   "import_only": false
+  },
+  {
+   "name": "MY_FISTS",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_GRIDSQUARE",
+   "data_type": "GridSquare",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_GRIDSQUARE_EXT",
+   "data_type": "GridSquareExt",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_IOTA",
+   "data_type": "IOTARefNo",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_IOTA_ISLAND_ID",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_ITU_ZONE",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_LAT",
+   "data_type": "Location",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_LON",
+   "data_type": "Location",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_MORSE_KEY_INFO",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_MORSE_KEY_TYPE",
+   "data_type": "Enumeration",
+   "enumeration": "Morse Key Type",
+   "import_only": false
+  },
+  {
+   "name": "MY_NAME",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_NAME_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_POSTAL_CODE",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_POSTAL_CODE_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_POTA_REF",
+   "data_type": "POTARefList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_RIG",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_RIG_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_SIG",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_SIG_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_SIG_INFO",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_SIG_INFO_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_SOTA_REF",
+   "data_type": "SOTARef",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_STATE",
+   "data_type": "Enumeration",
+   "enumeration": "(Primary Administrative Subdivision, function of MY_DXCC field's value)",
+   "import_only": false
+  },
+  {
+   "name": "MY_STREET",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_STREET_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_USACA_COUNTIES",
+   "data_type": "SecondarySubdivisionList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_VUCC_GRIDS",
+   "data_type": "GridSquareList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "MY_WWFF_REF",
+   "data_type": "WWFFRef",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NAME",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NAME_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NOTES",
+   "data_type": "MultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NOTES_INTL",
+   "data_type": "IntlMultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NR_BURSTS",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "NR_PINGS",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "OPERATOR",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "OWNER_CALLSIGN",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "PFX",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "POTA_REF",
+   "data_type": "POTARefList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "PRECEDENCE",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "PROP_MODE",
+   "data_type": "Enumeration",
+   "enumeration": "Propagation Mode",
+   "import_only": false
+  },
+  {
+   "name": "PUBLIC_KEY",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QRZCOM_QSO_DOWNLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QRZCOM_QSO_DOWNLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Download Status",
+   "import_only": false
+  },
+  {
+   "name": "QRZCOM_QSO_UPLOAD_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QRZCOM_QSO_UPLOAD_STATUS",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Upload Status",
+   "import_only": false
+  },
+  {
+   "name": "QSLMSG",
+   "data_type": "MultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSLMSG_INTL",
+   "data_type": "IntlMultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSLMSG_RCVD",
+   "data_type": "MultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSLRDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSLSDATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSL_RCVD",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Rcvd",
+   "import_only": false
+  },
+  {
+   "name": "QSL_RCVD_VIA",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Via",
+   "import_only": false
+  },
+  {
+   "name": "QSL_SENT",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Sent",
+   "import_only": false
+  },
+  {
+   "name": "QSL_SENT_VIA",
+   "data_type": "Enumeration",
+   "enumeration": "QSL Via",
+   "import_only": false
+  },
+  {
+   "name": "QSL_VIA",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSO_COMPLETE",
+   "data_type": "Enumeration",
+   "enumeration": "QSO Complete",
+   "import_only": false
+  },
+  {
+   "name": "QSO_DATE",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSO_DATE_OFF",
+   "data_type": "Date",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QSO_RANDOM",
+   "data_type": "Boolean",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QTH",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "QTH_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "REGION",
+   "data_type": "Enumeration",
+   "enumeration": "Region",
+   "import_only": false
+  },
+  {
+   "name": "RIG",
+   "data_type": "MultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "RIG_INTL",
+   "data_type": "IntlMultilineString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "RST_RCVD",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "RST_SENT",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "RX_PWR",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SAT_MODE",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SAT_NAME",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SFI",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SIG",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SIG_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SIG_INFO",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SIG_INFO_INTL",
+   "data_type": "IntlString",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SILENT_KEY",
+   "data_type": "Boolean",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SKCC",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SOTA_REF",
+   "data_type": "SOTARef",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SRX",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SRX_STRING",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "STATE",
+   "data_type": "Enumeration",
+   "enumeration": "(Primary Administrative Subdivision, function of DXCC field's value)",
+   "import_only": false
+  },
+  {
+   "name": "STATION_CALLSIGN",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "STX",
+   "data_type": "Integer",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "STX_STRING",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "SUBMODE",
+   "data_type": "String",
+   "enumeration": "Submode (function of MODE field's value)",
+   "import_only": false
+  },
+  {
+   "name": "SWL",
+   "data_type": "Boolean",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "TEN_TEN",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "TIME_OFF",
+   "data_type": "Time",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "TIME_ON",
+   "data_type": "Time",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "TX_PWR",
+   "data_type": "Number",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "UKSMG",
+   "data_type": "PositiveInteger",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "USACA_COUNTIES",
+   "data_type": "SecondarySubdivisionList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "VE_PROV",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "VUCC_GRIDS",
+   "data_type": "GridSquareList",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "WEB",
+   "data_type": "String",
+   "enumeration": "",
+   "import_only": false
+  },
+  {
+   "name": "WWFF_REF",
+   "data_type": "WWFFRef",
+   "enumeration": "",
+   "import_only": false
+  }
+ ],
+ "dxcc": [
+  {
+   "code": 0,
+   "name": "None (the contacted station is known to not be within a DXCC entity)",
+   "deleted": false
+  },
+  {
+   "code": 1,
+   "name": "CANADA",
+   "deleted": false
+  },
+  {
+   "code": 2,
+   "name": "ABU AIL IS.",
+   "deleted": true
+  },
+  {
+   "code": 3,
+   "name": "AFGHANISTAN",
+   "deleted": false
+  },
+  {
+   "code": 4,
+   "name": "AGALEGA & ST. BRANDON IS.",
+   "deleted": false
+  },
+  {
+   "code": 5,
+   "name": "ALAND IS.",
+   "deleted": false
+  },
+  {
+   "code": 6,
+   "name": "ALASKA",
+   "deleted": false
+  },
+  {
+   "code": 7,
+   "name": "ALBANIA",
+   "deleted": false
+  },
+  {
+   "code": 8,
+   "name": "ALDABRA",
+   "deleted": true
+  },
+  {
+   "code": 9,
+   "name": "AMERICAN SAMOA",
+   "deleted": false
+  },
+  {
+   "code": 10,
+   "name": "AMSTERDAM & ST. PAUL IS.",
+   "deleted": false
+  },
+  {
+   "code": 11,
+   "name": "ANDAMAN & NICOBAR IS.",
+   "deleted": false
+  },
+  {
+   "code": 12,
+   "name": "ANGUILLA",
+   "deleted": false
+  },
+  {
+   "code": 13,
+   "name": "ANTARCTICA",
+   "deleted": false
+  },
+  {
+   "code": 14,
+   "name": "ARMENIA",
+   "deleted": false
+  },
+  {
+   "code": 15,
+   "name": "ASIATIC RUSSIA",
+   "deleted": false
+  },
+  {
+   "code": 16,
+   "name": "NEW ZEALAND SUBANTARCTIC ISLANDS",
+   "deleted": false
+  },
+  {
+   "code": 17,
+   "name": "AVES I.",
+   "deleted": false
+  },
+  {
+   "code": 18,
+   "name": "AZERBAIJAN",
+   "deleted": false
+  },
+  {
+   "code": 19,
+   "name": "BAJO NUEVO",
+   "deleted": true
+  },
+  {
+   "code": 20,
+   "name": "BAKER & HOWLAND IS.",
+   "deleted": false
+  },
+  {
+   "code": 21,
+   "name": "BALEARIC IS.",
+   "deleted": false
+  },
+  {
+   "code": 22,
+   "name": "PALAU",
+   "deleted": false
+  },
+  {
+   "code": 23,
+   "name": "BLENHEIM REEF",
+   "deleted": true
+  },
+  {
+   "code": 24,
+   "name": "BOUVET",
+   "deleted": false
+  },
+  {
+   "code": 25,
+   "name": "BRITISH NORTH BORNEO",
+   "deleted": true
+  },
+  {
+   "code": 26,
+   "name": "BRITISH SOMALILAND",
+   "deleted": true
+  },
+  {
+   "code": 27,
+   "name": "BELARUS",
+   "deleted": false
+  },
+  {
+   "code": 28,
+   "name": "CANAL ZONE",
+   "deleted": true
+  },
+  {
+   "code": 29,
+   "name": "CANARY IS.",
+   "deleted": false
+  },
+  {
+   "code": 30,
+   "name": "CELEBE & MOLUCCA IS.",
+   "deleted": true
+  },
+  {
+   "code": 31,
+   "name": "C. KIRIBATI (BRITISH PHOENIX IS.)",
+   "deleted": false
+  },
+  {
+   "code": 32,
+   "name": "CEUTA & MELILLA",
+   "deleted": false
+  },
+  {
+   "code": 33,
+   "name": "CHAGOS IS.",
+   "deleted": false
+  },
+  {
+   "code": 34,
+   "name": "CHATHAM IS.",
+   "deleted": false
+  },
+  {
+   "code": 35,
+   "name": "CHRISTMAS I.",
+   "deleted": false
+  },
+  {
+   "code": 36,
+   "name": "CLIPPERTON I.",
+   "deleted": false
+  },
+  {
+   "code": 37,
+   "name": "COCOS I.",
+   "deleted": false
+  },
+  {
+   "code": 38,
+   "name": "COCOS (KEELING) IS.",
+   "deleted": false
+  },
+  {
+   "code": 39,
+   "name": "COMOROS",
+   "deleted": true
+  },
+  {
+   "code": 40,
+   "name": "CRETE",
+   "deleted": false
+  },
+  {
+   "code": 41,
+   "name": "CROZET I.",
+   "deleted": false
+  },
+  {
+   "code": 42,
+   "name": "DAMAO, DIU",
+   "deleted": true
+  },
+  {
+   "code": 43,
+   "name": "DESECHEO I.",
+   "deleted": false
+  },
+  {
+   "code": 44,
+   "name": "DESROCHES",
+   "deleted": true
+  },
+  {
+   "code": 45,
+   "name": "DODECANESE",
+   "deleted": false
+  },
+  {
+   "code": 46,
+   "name": "EAST MALAYSIA",
+   "deleted": false
+  },
+  {
+   "code": 47,
+   "name": "EASTER I.",
+   "deleted": false
+  },
+  {
+   "code": 48,
+   "name": "E. KIRIBATI (LINE IS.)",
+   "deleted": false
+  },
+  {
+   "code": 49,
+   "name": "EQUATORIAL GUINEA",
+   "deleted": false
+  },
+  {
+   "code": 50,
+   "name": "MEXICO",
+   "deleted": false
+  },
+  {
+   "code": 51,
+   "name": "ERITREA",
+   "deleted": false
+  },
+  {
+   "code": 52,
+   "name": "ESTONIA",
+   "deleted": false
+  },
+  {
+   "code": 53,
+   "name": "ETHIOPIA",
+   "deleted": false
+  },
+  {
+   "code": 54,
+   "name": "EUROPEAN RUSSIA",
+   "deleted": false
+  },
+  {
+   "code": 55,
+   "name": "FARQUHAR",
+   "deleted": true
+  },
+  {
+   "code": 56,
+   "name": "FERNANDO DE NORONHA",
+   "deleted": false
+  },
+  {
+   "code": 57,
+   "name": "FRENCH EQUATORIAL AFRICA",
+   "deleted": true
+  },
+  {
+   "code": 58,
+   "name": "FRENCH INDO-CHINA",
+   "deleted": true
+  },
+  {
+   "code": 59,
+   "name": "FRENCH WEST AFRICA",
+   "deleted": true
+  },
+  {
+   "code": 60,
+   "name": "BAHAMAS",
+   "deleted": false
+  },
+  {
+   "code": 61,
+   "name": "FRANZ JOSEF LAND",
+   "deleted": false
+  },
+  {
+   "code": 62,
+   "name": "BARBADOS",
+   "deleted": false
+  },
+  {
+   "code": 63,
+   "name": "FRENCH GUIANA",
+   "deleted": false
+  },
+  {
+   "code": 64,
+   "name": "BERMUDA",
+   "deleted": false
+  },
+  {
+   "code": 65,
+   "name": "BRITISH VIRGIN IS.",
+   "deleted": false
+  },
+  {
+   "code": 66,
+   "name": "BELIZE",
+   "deleted": false
+  },
+  {
+   "code": 67,
+   "name": "FRENCH INDIA",
+   "deleted": true
+  },
+  {
+   "code": 68,
+   "name": "KUWAIT/SAUDI ARABIA NEUTRAL ZONE",
+   "deleted": true
+  },
+  {
+   "code": 69,
+   "name": "CAYMAN IS.",
+   "deleted": false
+  },
+  {
+   "code": 70,
+   "name": "CUBA",
+   "deleted": false
+  },
+  {
+   "code": 71,
+   "name": "GALAPAGOS IS.",
+   "deleted": false
+  },
+  {
+   "code": 72,
+   "name": "DOMINICAN REPUBLIC",
+   "deleted": false
+  },
+  {
+   "code": 74,
+   "name": "EL SALVADOR",
+   "deleted": false
+  },
+  {
+   "code": 75,
+   "name": "GEORGIA",
+   "deleted": false
+  },
+  {
+   "code": 76,
+   "name": "GUATEMALA",
+   "deleted": false
+  },
+  {
+   "code": 77,
+   "name": "GRENADA",
+   "deleted": false
+  },
+  {
+   "code": 78,
+   "name": "HAITI",
+   "deleted": false
+  },
+  {
+   "code": 79,
+   "name": "GUADELOUPE",
+   "deleted": false
+  },
+  {
+   "code": 80,
+   "name": "HONDURAS",
+   "deleted": false
+  },
+  {
+   "code": 81,
+   "name": "GERMANY",
+   "deleted": true
+  },
+  {
+   "code": 82,
+   "name": "JAMAICA",
+   "deleted": false
+  },
+  {
+   "code": 84,
+   "name": "MARTINIQUE",
+   "deleted": false
+  },
+  {
+   "code": 85,
+   "name": "BONAIRE, CURACAO",
+   "deleted": true
+  },
+  {
+   "code": 86,
+   "name": "NICARAGUA",
+   "deleted": false
+  },
+  {
+   "code": 88,
+   "name": "PANAMA",
+   "deleted": false
+  },
+  {
+   "code": 89,
+   "name": "TURKS & CAICOS IS.",
+   "deleted": false
+  },
+  {
+   "code": 90,
+   "name": "TRINIDAD & TOBAGO",
+   "deleted": false
+  },
+  {
+   "code": 91,
+   "name": "ARUBA",
+   "deleted": false
+  },
+  {
+   "code": 93,
+   "name": "GEYSER REEF",
+   "deleted": true
+  },
+  {
+   "code": 94,
+   "name": "ANTIGUA & BARBUDA",
+   "deleted": false
+  },
+  {
+   "code": 95,
+   "name": "DOMINICA",
+   "deleted": false
+  },
+  {
+   "code": 96,
+   "name": "MONTSERRAT",
+   "deleted": false
+  },
+  {
+   "code": 97,
+   "name": "ST. LUCIA",
+   "deleted": false
+  },
+  {
+   "code": 98,
+   "name": "ST. VINCENT",
+   "deleted": false
+  },
+  {
+   "code": 99,
+   "name": "GLORIOSO IS.",
+   "deleted": false
+  },
+  {
+   "code": 100,
+   "name": "ARGENTINA",
+   "deleted": false
+  },
+  {
+   "code": 101,
+   "name": "GOA",
+   "deleted": true
+  },
+  {
+   "code": 102,
+   "name": "GOLD COAST, TOGOLAND",
+   "deleted": true
+  },
+  {
+   "code": 103,
+   "name": "GUAM",
+   "deleted": false
+  },
+  {
+   "code": 104,
+   "name": "BOLIVIA",
+   "deleted": false
+  },
+  {
+   "code": 105,
+   "name": "GUANTANAMO BAY",
+   "deleted": false
+  },
+  {
+   "code": 106,
+   "name": "GUERNSEY",
+   "deleted": false
+  },
+  {
+   "code": 107,
+   "name": "GUINEA",
+   "deleted": false
+  },
+  {
+   "code": 108,
+   "name": "BRAZIL",
+   "deleted": false
+  },
+  {
+   "code": 109,
+   "name": "GUINEA-BISSAU",
+   "deleted": false
+  },
+  {
+   "code": 110,
+   "name": "HAWAII",
+   "deleted": false
+  },
+  {
+   "code": 111,
+   "name": "HEARD I.",
+   "deleted": false
+  },
+  {
+   "code": 112,
+   "name": "CHILE",
+   "deleted": false
+  },
+  {
+   "code": 113,
+   "name": "IFNI",
+   "deleted": true
+  },
+  {
+   "code": 114,
+   "name": "ISLE OF MAN",
+   "deleted": false
+  },
+  {
+   "code": 115,
+   "name": "ITALIAN SOMALILAND",
+   "deleted": true
+  },
+  {
+   "code": 116,
+   "name": "COLOMBIA",
+   "deleted": false
+  },
+  {
+   "code": 117,
+   "name": "ITU HQ",
+   "deleted": false
+  },
+  {
+   "code": 118,
+   "name": "JAN MAYEN",
+   "deleted": false
+  },
+  {
+   "code": 119,
+   "name": "JAVA",
+   "deleted": true
+  },
+  {
+   "code": 120,
+   "name": "ECUADOR",
+   "deleted": false
+  },
+  {
+   "code": 122,
+   "name": "JERSEY",
+   "deleted": false
+  },
+  {
+   "code": 123,
+   "name": "JOHNSTON I.",
+   "deleted": false
+  },
+  {
+   "code": 124,
+   "name": "JUAN DE NOVA, EUROPA",
+   "deleted": false
+  },
+  {
+   "code": 125,
+   "name": "JUAN FERNANDEZ IS.",
+   "deleted": false
+  },
+  {
+   "code": 126,
+   "name": "KALININGRAD",
+   "deleted": false
+  },
+  {
+   "code": 127,
+   "name": "KAMARAN IS.",
+   "deleted": true
+  },
+  {
+   "code": 128,
+   "name": "KARELO-FINNISH REPUBLIC",
+   "deleted": true
+  },
+  {
+   "code": 129,
+   "name": "GUYANA",
+   "deleted": false
+  },
+  {
+   "code": 130,
+   "name": "KAZAKHSTAN",
+   "deleted": false
+  },
+  {
+   "code": 131,
+   "name": "KERGUELEN IS.",
+   "deleted": false
+  },
+  {
+   "code": 132,
+   "name": "PARAGUAY",
+   "deleted": false
+  },
+  {
+   "code": 133,
+   "name": "KERMADEC IS.",
+   "deleted": false
+  },
+  {
+   "code": 134,
+   "name": "KINGMAN REEF",
+   "deleted": true
+  },
+  {
+   "code": 135,
+   "name": "KYRGYZSTAN",
+   "deleted": false
+  },
+  {
+   "code": 136,
+   "name": "PERU",
+   "deleted": false
+  },
+  {
+   "code": 137,
+   "name": "REPUBLIC OF KOREA",
+   "deleted": false
+  },
+  {
+   "code": 138,
+   "name": "KURE I.",
+   "deleted": false
+  },
+  {
+   "code": 139,
+   "name": "KURIA MURIA I.",
+   "deleted": true
+  },
+  {
+   "code": 140,
+   "name": "SURINAME",
+   "deleted": false
+  },
+  {
+   "code": 141,
+   "name": "FALKLAND IS.",
+   "deleted": false
+  },
+  {
+   "code": 142,
+   "name": "LAKSHADWEEP IS.",
+   "deleted": false
+  },
+  {
+   "code": 143,
+   "name": "LAOS",
+   "deleted": false
+  },
+  {
+   "code": 144,
+   "name": "URUGUAY",
+   "deleted": false
+  },
+  {
+   "code": 145,
+   "name": "LATVIA",
+   "deleted": false
+  },
+  {
+   "code": 146,
+   "name": "LITHUANIA",
+   "deleted": false
+  },
+  {
+   "code": 147,
+   "name": "LORD HOWE I.",
+   "deleted": false
+  },
+  {
+   "code": 148,
+   "name": "VENEZUELA",
+   "deleted": false
+  },
+  {
+   "code": 149,
+   "name": "AZORES",
+   "deleted": false
+  },
+  {
+   "code": 150,
+   "name": "AUSTRALIA",
+   "deleted": false
+  },
+  {
+   "code": 151,
+   "name": "MALYJ VYSOTSKIJ I.",
+   "deleted": true
+  },
+  {
+   "code": 152,
+   "name": "MACAO",
+   "deleted": false
+  },
+  {
+   "code": 153,
+   "name": "MACQUARIE I.",
+   "deleted": false
+  },
+  {
+   "code": 154,
+   "name": "YEMEN ARAB REPUBLIC",
+   "deleted": true
+  },
+  {
+   "code": 155,
+   "name": "MALAYA",
+   "deleted": true
+  },
+  {
+   "code": 157,
+   "name": "NAURU",
+   "deleted": false
+  },
+  {
+   "code": 158,
+   "name": "VANUATU",
+   "deleted": false
+  },
+  {
+   "code": 159,
+   "name": "MALDIVES",
+   "deleted": false
+  },
+  {
+   "code": 160,
+   "name": "TONGA",
+   "deleted": false
+  },
+  {
+   "code": 161,
+   "name": "MALPELO I.",
+   "deleted": false
+  },
+  {
+   "code": 162,
+   "name": "NEW CALEDONIA",
+   "deleted": false
+  },
+  {
+   "code": 163,
+   "name": "PAPUA NEW GUINEA",
+   "deleted": false
+  },
+  {
+   "code": 164,
+   "name": "MANCHURIA",
+   "deleted": true
+  },
+  {
+   "code": 165,
+   "name": "MAURITIUS",
+   "deleted": false
+  },
+  {
+   "code": 166,
+   "name": "MARIANA IS.",
+   "deleted": false
+  },
+  {
+   "code": 167,
+   "name": "MARKET REEF",
+   "deleted": false
+  },
+  {
+   "code": 168,
+   "name": "MARSHALL IS.",
+   "deleted": false
+  },
+  {
+   "code": 169,
+   "name": "MAYOTTE",
+   "deleted": false
+  },
+  {
+   "code": 170,
+   "name": "NEW ZEALAND",
+   "deleted": false
+  },
+  {
+   "code": 171,
+   "name": "MELLISH REEF",
+   "deleted": false
+  },
+  {
+   "code": 172,
+   "name": "PITCAIRN I.",
+   "deleted": false
+  },
+  {
+   "code": 173,
+   "name": "MICRONESIA",
+   "deleted": false
+  },
+  {
+   "code": 174,
+   "name": "MIDWAY I.",
+   "deleted": false
+  },
+  {
+   "code": 175,
+   "name": "FRENCH POLYNESIA",
+   "deleted": false
+  },
+  {
+   "code": 176,
+   "name": "FIJI",
+   "deleted": false
+  },
+  {
+   "code": 177,
+   "name": "MINAMI TORISHIMA",
+   "deleted": false
+  },
+  {
+   "code": 178,
+   "name": "MINERVA REEF",
+   "deleted": true
+  },
+  {
+   "code": 179,
+   "name": "MOLDOVA",
+   "deleted": false
+  },
+  {
+   "code": 180,
+   "name": "MOUNT ATHOS",
+   "deleted": false
+  },
+  {
+   "code": 181,
+   "name": "MOZAMBIQUE",
+   "deleted": false
+  },
+  {
+   "code": 182,
+   "name": "NAVASSA I.",
+   "deleted": false
+  },
+  {
+   "code": 183,
+   "name": "NETHERLANDS BORNEO",
+   "deleted": true
+  },
+  {
+   "code": 184,
+   "name": "NETHERLANDS NEW GUINEA",
+   "deleted": true
+  },
+  {
+   "code": 185,
+   "name": "SOLOMON IS.",
+   "deleted": false
+  },
+  {
+   "code": 186,
+   "name": "NEWFOUNDLAND, LABRADOR",
+   "deleted": true
+  },
+  {
+   "code": 187,
+   "name": "NIGER",
+   "deleted": false
+  },
+  {
+   "code": 188,
+   "name": "NIUE",
+   "deleted": false
+  },
+  {
+   "code": 189,
+   "name": "NORFOLK I.",
+   "deleted": false
+  },
+  {
+   "code": 190,
+   "name": "SAMOA",
+   "deleted": false
+  },
+  {
+   "code": 191,
+   "name": "NORTH COOK IS.",
+   "deleted": false
+  },
+  {
+   "code": 192,
+   "name": "OGASAWARA",
+   "deleted": false
+  },
+  {
+   "code": 193,
+   "name": "OKINAWA (RYUKYU IS.)",
+   "deleted": true
+  },
+  {
+   "code": 194,
+   "name": "OKINO TORI-SHIMA",
+   "deleted": true
+  },
+  {
+   "code": 195,
+   "name": "ANNOBON I.",
+   "deleted": false
+  },
+  {
+   "code": 196,
+   "name": "PALESTINE",
+   "deleted": true
+  },
+  {
+   "code": 197,
+   "name": "PALMYRA & JARVIS IS.",
+   "deleted": false
+  },
+  {
+   "code": 198,
+   "name": "PAPUA TERRITORY",
+   "deleted": true
+  },
+  {
+   "code": 199,
+   "name": "PETER 1 I.",
+   "deleted": false
+  },
+  {
+   "code": 200,
+   "name": "PORTUGUESE TIMOR",
+   "deleted": true
+  },
+  {
+   "code": 201,
+   "name": "PRINCE EDWARD & MARION IS.",
+   "deleted": false
+  },
+  {
+   "code": 202,
+   "name": "PUERTO RICO",
+   "deleted": false
+  },
+  {
+   "code": 203,
+   "name": "ANDORRA",
+   "deleted": false
+  },
+  {
+   "code": 204,
+   "name": "REVILLAGIGEDO",
+   "deleted": false
+  },
+  {
+   "code": 205,
+   "name": "ASCENSION I.",
+   "deleted": false
+  },
+  {
+   "code": 206,
+   "name": "AUSTRIA",
+   "deleted": false
+  },
+  {
+   "code": 207,
+   "name": "RODRIGUES I.",
+   "deleted": false
+  },
+  {
+   "code": 208,
+   "name": "RUANDA-URUNDI",
+   "deleted": true
+  },
+  {
+   "code": 209,
+   "name": "BELGIUM",
+   "deleted": false
+  },
+  {
+   "code": 210,
+   "name": "SAAR",
+   "deleted": true
+  },
+  {
+   "code": 211,
+   "name": "SABLE I.",
+   "deleted": false
+  },
+  {
+   "code": 212,
+   "name": "BULGARIA",
+   "deleted": false
+  },
+  {
+   "code": 213,
+   "name": "SAINT MARTIN",
+   "deleted": false
+  },
+  {
+   "code": 214,
+   "name": "CORSICA",
+   "deleted": false
+  },
+  {
+   "code": 215,
+   "name": "CYPRUS",
+   "deleted": false
+  },
+  {
+   "code": 216,
+   "name": "SAN ANDRES & PROVIDENCIA",
+   "deleted": false
+  },
+  {
+   "code": 217,
+   "name": "SAN FELIX & SAN AMBROSIO",
+   "deleted": false
+  },
+  {
+   "code": 218,
+   "name": "CZECHOSLOVAKIA",
+   "deleted": true
+  },
+  {
+   "code": 219,
+   "name": "SAO TOME & PRINCIPE",
+   "deleted": false
+  },
+  {
+   "code": 220,
+   "name": "SARAWAK",
+   "deleted": true
+  },
+  {
+   "code": 221,
+   "name": "DENMARK",
+   "deleted": false
+  },
+  {
+   "code": 222,
+   "name": "FAROE IS.",
+   "deleted": false
+  },
+  {
+   "code": 223,
+   "name": "ENGLAND",
+   "deleted": false
+  },
+  {
+   "code": 224,
+   "name": "FINLAND",
+   "deleted": false
+  },
+  {
+   "code": 225,
+   "name": "SARDINIA",
+   "deleted": false
+  },
+  {
+   "code": 226,
+   "name": "SAUDI ARABIA/IRAQ NEUTRAL ZONE",
+   "deleted": true
+  },
+  {
+   "code": 227,
+   "name": "FRANCE",
+   "deleted": false
+  },
+  {
+   "code": 228,
+   "name": "SERRANA BANK & RONCADOR CAY",
+   "deleted": true
+  },
+  {
+   "code": 229,
+   "name": "GERMAN DEMOCRATIC REPUBLIC",
+   "deleted": true
+  },
+  {
+   "code": 230,
+   "name": "FEDERAL REPUBLIC OF GERMANY",
+   "deleted": false
+  },
+  {
+   "code": 231,
+   "name": "SIKKIM",
+   "deleted": true
+  },
+  {
+   "code": 232,
+   "name": "SOMALIA",
+   "deleted": false
+  },
+  {
+   "code": 233,
+   "name": "GIBRALTAR",
+   "deleted": false
+  },
+  {
+   "code": 234,
+   "name": "SOUTH COOK IS.",
+   "deleted": false
+  },
+  {
+   "code": 235,
+   "name": "SOUTH GEORGIA I.",
+   "deleted": false
+  },
+  {
+   "code": 236,
+   "name": "GREECE",
+   "deleted": false
+  },
+  {
+   "code": 237,
+   "name": "GREENLAND",
+   "deleted": false
+  },
+  {
+   "code": 238,
+   "name": "SOUTH ORKNEY IS.",
+   "deleted": false
+  },
+  {
+   "code": 239,
+   "name": "HUNGARY",
+   "deleted": false
+  },
+  {
+   "code": 240,
+   "name": "SOUTH SANDWICH IS.",
+   "deleted": false
+  },
+  {
+   "code": 241,
+   "name": "SOUTH SHETLAND IS.",
+   "deleted": false
+  },
+  {
+   "code": 242,
+   "name": "ICELAND",
+   "deleted": false
+  },
+  {
+   "code": 243,
+   "name": "PEOPLE'S DEMOCRATIC REP. OF YEMEN",
+   "deleted": true
+  },
+  {
+   "code": 244,
+   "name": "SOUTHERN SUDAN",
+   "deleted": true
+  },
+  {
+   "code": 245,
+   "name": "IRELAND",
+   "deleted": false
+  },
+  {
+   "code": 246,
+   "name": "SOVEREIGN MILITARY ORDER OF MALTA",
+   "deleted": false
+  },
+  {
+   "code": 247,
+   "name": "SPRATLY IS.",
+   "deleted": false
+  },
+  {
+   "code": 248,
+   "name": "ITALY",
+   "deleted": false
+  },
+  {
+   "code": 249,
+   "name": "ST. KITTS & NEVIS",
+   "deleted": false
+  },
+  {
+   "code": 250,
+   "name": "ST. HELENA",
+   "deleted": false
+  },
+  {
+   "code": 251,
+   "name": "LIECHTENSTEIN",
+   "deleted": false
+  },
+  {
+   "code": 252,
+   "name": "ST. PAUL I.",
+   "deleted": false
+  },
+  {
+   "code": 253,
+   "name": "ST. PETER & ST. PAUL ROCKS",
+   "deleted": false
+  },
+  {
+   "code": 254,
+   "name": "LUXEMBOURG",
+   "deleted": false
+  },
+  {
+   "code": 255,
+   "name": "ST. MAARTEN, SABA, ST. EUSTATIUS",
+   "deleted": true
+  },
+  {
+   "code": 256,
+   "name": "MADEIRA IS.",
+   "deleted": false
+  },
+  {
+   "code": 257,
+   "name": "MALTA",
+   "deleted": false
+  },
+  {
+   "code": 258,
+   "name": "SUMATRA",
+   "deleted": true
+  },
+  {
+   "code": 259,
+   "name": "SVALBARD",
+   "deleted": false
+  },
+  {
+   "code": 260,
+   "name": "MONACO",
+   "deleted": false
+  },
+  {
+   "code": 261,
+   "name": "SWAN IS.",
+   "deleted": true
+  },
+  {
+   "code": 262,
+   "name": "TAJIKISTAN",
+   "deleted": false
+  },
+  {
+   "code": 263,
+   "name": "NETHERLANDS",
+   "deleted": false
+  },
+  {
+   "code": 264,
+   "name": "TANGIER",
+   "deleted": true
+  },
+  {
+   "code": 265,
+   "name": "NORTHERN IRELAND",
+   "deleted": false
+  },
+  {
+   "code": 266,
+   "name": "NORWAY",
+   "deleted": false
+  },
+  {
+   "code": 267,
+   "name": "TERRITORY OF NEW GUINEA",
+   "deleted": true
+  },
+  {
+   "code": 268,
+   "name": "TIBET",
+   "deleted": true
+  },
+  {
+   "code": 269,
+   "name": "POLAND",
+   "deleted": false
+  },
+  {
+   "code": 270,
+   "name": "TOKELAU IS.",
+   "deleted": false
+  },
+  {
+   "code": 271,
+   "name": "TRIESTE",
+   "deleted": true
+  },
+  {
+   "code": 272,
+   "name": "PORTUGAL",
+   "deleted": false
+  },
+  {
+   "code": 273,
+   "name": "TRINDADE & MARTIM VAZ IS.",
+   "deleted": false
+  },
+  {
+   "code": 274,
+   "name": "TRISTAN DA CUNHA & GOUGH I.",
+   "deleted": false
+  },
+  {
+   "code": 275,
+   "name": "ROMANIA",
+   "deleted": false
+  },
+  {
+   "code": 276,
+   "name": "TROMELIN I.",
+   "deleted": false
+  },
+  {
+   "code": 277,
+   "name": "ST. PIERRE & MIQUELON",
+   "deleted": false
+  },
+  {
+   "code": 278,
+   "name": "SAN MARINO",
+   "deleted": false
+  },
+  {
+   "code": 279,
+   "name": "SCOTLAND",
+   "deleted": false
+  },
+  {
+   "code": 280,
+   "name": "TURKMENISTAN",
+   "deleted": false
+  },
+  {
+   "code": 281,
+   "name": "SPAIN",
+   "deleted": false
+  },
+  {
+   "code": 282,
+   "name": "TUVALU",
+   "deleted": false
+  },
+  {
+   "code": 283,
+   "name": "UK SOVEREIGN BASE AREAS ON CYPRUS",
+   "deleted": false
+  },
+  {
+   "code": 284,
+   "name": "SWEDEN",
+   "deleted": false
+  },
+  {
+   "code": 285,
+   "name": "VIRGIN IS.",
+   "deleted": false
+  },
+  {
+   "code": 286,
+   "name": "UGANDA",
+   "deleted": false
+  },
+  {
+   "code": 287,
+   "name": "SWITZERLAND",
+   "deleted": false
+  },
+  {
+   "code": 288,
+   "name": "UKRAINE",
+   "deleted": false
+  },
+  {
+   "code": 289,
+   "name": "UNITED NATIONS HQ",
+   "deleted": false
+  },
+  {
+   "code": 291,
+   "name": "UNITED STATES OF AMERICA",
+   "deleted": false
+  },
+  {
+   "code": 292,
+   "name": "UZBEKISTAN",
+   "deleted": false
+  },
+  {
+   "code": 293,
+   "name": "VIET NAM",
+   "deleted": false
+  },
+  {
+   "code": 294,
+   "name": "WALES",
+   "deleted": false
+  },
+  {
+   "code": 295,
+   "name": "VATICAN",
+   "deleted": false
+  },
+  {
+   "code": 296,
+   "name": "SERBIA",
+   "deleted": false
+  },
+  {
+   "code": 297,
+   "name": "WAKE I.",
+   "deleted": false
+  },
+  {
+   "code": 298,
+   "name": "WALLIS & FUTUNA IS.",
+   "deleted": false
+  },
+  {
+   "code": 299,
+   "name": "WEST MALAYSIA",
+   "deleted": false
+  },
+  {
+   "code": 301,
+   "name": "W. KIRIBATI (GILBERT IS. )",
+   "deleted": false
+  },
+  {
+   "code": 302,
+   "name": "WESTERN SAHARA",
+   "deleted": false
+  },
+  {
+   "code": 303,
+   "name": "WILLIS I.",
+   "deleted": false
+  },
+  {
+   "code": 304,
+   "name": "BAHRAIN",
+   "deleted": false
+  },
+  {
+   "code": 305,
+   "name": "BANGLADESH",
+   "deleted": false
+  },
+  {
+   "code": 306,
+   "name": "BHUTAN",
+   "deleted": false
+  },
+  {
+   "code": 307,
+   "name": "ZANZIBAR",
+   "deleted": true
+  },
+  {
+   "code": 308,
+   "name": "COSTA RICA",
+   "deleted": false
+  },
+  {
+   "code": 309,
+   "name": "MYANMAR",
+   "deleted": false
+  },
+  {
+   "code": 312,
+   "name": "CAMBODIA",
+   "deleted": false
+  },
+  {
+   "code": 315,
+   "name": "SRI LANKA",
+   "deleted": false
+  },
+  {
+   "code": 318,
+   "name": "CHINA",
+   "deleted": false
+  },
+  {
+   "code": 321,
+   "name": "HONG KONG",
+   "deleted": false
+  },
+  {
+   "code": 324,
+   "name": "INDIA",
+   "deleted": false
+  },
+  {
+   "code": 327,
+   "name": "INDONESIA",
+   "deleted": false
+  },
+  {
+   "code": 330,
+   "name": "IRAN",
+   "deleted": false
+  },
+  {
+   "code": 333,
+   "name": "IRAQ",
+   "deleted": false
+  },
+  {
+   "code": 336,
+   "name": "ISRAEL",
+   "deleted": false
+  },
+  {
+   "code": 339,
+   "name": "JAPAN",
+   "deleted": false
+  },
+  {
+   "code": 342,
+   "name": "JORDAN",
+   "deleted": false
+  },
+  {
+   "code": 344,
+   "name": "DEMOCRATIC PEOPLE'S REP. OF KOREA",
+   "deleted": false
+  },
+  {
+   "code": 345,
+   "name": "BRUNEI DARUSSALAM",
+   "deleted": false
+  },
+  {
+   "code": 348,
+   "name": "KUWAIT",
+   "deleted": false
+  },
+  {
+   "code": 354,
+   "name": "LEBANON",
+   "deleted": false
+  },
+  {
+   "code": 363,
+   "name": "MONGOLIA",
+   "deleted": false
+  },
+  {
+   "code": 369,
+   "name": "NEPAL",
+   "deleted": false
+  },
+  {
+   "code": 370,
+   "name": "OMAN",
+   "deleted": false
+  },
+  {
+   "code": 372,
+   "name": "PAKISTAN",
+   "deleted": false
+  },
+  {
+   "code": 375,
+   "name": "PHILIPPINES",
+   "deleted": false
+  },
+  {
+   "code": 376,
+   "name": "QATAR",
+   "deleted": false
+  },
+  {
+   "code": 378,
+   "name": "SAUDI ARABIA",
+   "deleted": false
+  },
+  {
+   "code": 379,
+   "name": "SEYCHELLES",
+   "deleted": false
+  },
+  {
+   "code": 381,
+   "name": "SINGAPORE",
+   "deleted": false
+  },
+  {
+   "code": 382,
+   "name": "DJIBOUTI",
+   "deleted": false
+  },
+  {
+   "code": 384,
+   "name": "SYRIA",
+   "deleted": false
+  },
+  {
+   "code": 386,
+   "name": "TAIWAN",
+   "deleted": false
+  },
+  {
+   "code": 387,
+   "name": "THAILAND",
+   "deleted": false
+  },
+  {
+   "code": 390,
+   "name": "TURKEY",
+   "deleted": false
+  },
+  {
+   "code": 391,
+   "name": "UNITED ARAB EMIRATES",
+   "deleted": false
+  },
+  {
+   "code": 400,
+   "name": "ALGERIA",
+   "deleted": false
+  },
+  {
+   "code": 401,
+   "name": "ANGOLA",
+   "deleted": false
+  },
+  {
+   "code": 402,
+   "name": "BOTSWANA",
+   "deleted": false
+  },
+  {
+   "code": 404,
+   "name": "BURUNDI",
+   "deleted": false
+  },
+  {
+   "code": 406,
+   "name": "CAMEROON",
+   "deleted": false
+  },
+  {
+   "code": 408,
+   "name": "CENTRAL AFRICA",
+   "deleted": false
+  },
+  {
+   "code": 409,
+   "name": "CAPE VERDE",
+   "deleted": false
+  },
+  {
+   "code": 410,
+   "name": "CHAD",
+   "deleted": false
+  },
+  {
+   "code": 411,
+   "name": "COMOROS",
+   "deleted": false
+  },
+  {
+   "code": 412,
+   "name": "REPUBLIC OF THE CONGO",
+   "deleted": false
+  },
+  {
+   "code": 414,
+   "name": "DEMOCRATIC REPUBLIC OF THE CONGO",
+   "deleted": false
+  },
+  {
+   "code": 416,
+   "name": "BENIN",
+   "deleted": false
+  },
+  {
+   "code": 420,
+   "name": "GABON",
+   "deleted": false
+  },
+  {
+   "code": 422,
+   "name": "THE GAMBIA",
+   "deleted": false
+  },
+  {
+   "code": 424,
+   "name": "GHANA",
+   "deleted": false
+  },
+  {
+   "code": 428,
+   "name": "COTE D'IVOIRE",
+   "deleted": false
+  },
+  {
+   "code": 430,
+   "name": "KENYA",
+   "deleted": false
+  },
+  {
+   "code": 432,
+   "name": "LESOTHO",
+   "deleted": false
+  },
+  {
+   "code": 434,
+   "name": "LIBERIA",
+   "deleted": false
+  },
+  {
+   "code": 436,
+   "name": "LIBYA",
+   "deleted": false
+  },
+  {
+   "code": 438,
+   "name": "MADAGASCAR",
+   "deleted": false
+  },
+  {
+   "code": 440,
+   "name": "MALAWI",
+   "deleted": false
+  },
+  {
+   "code": 442,
+   "name": "MALI",
+   "deleted": false
+  },
+  {
+   "code": 444,
+   "name": "MAURITANIA",
+   "deleted": false
+  },
+  {
+   "code": 446,
+   "name": "MOROCCO",
+   "deleted": false
+  },
+  {
+   "code": 450,
+   "name": "NIGERIA",
+   "deleted": false
+  },
+  {
+   "code": 452,
+   "name": "ZIMBABWE",
+   "deleted": false
+  },
+  {
+   "code": 453,
+   "name": "REUNION I.",
+   "deleted": false
+  },
+  {
+   "code": 454,
+   "name": "RWANDA",
+   "deleted": false
+  },
+  {
+   "code": 456,
+   "name": "SENEGAL",
+   "deleted": false
+  },
+  {
+   "code": 458,
+   "name": "SIERRA LEONE",
+   "deleted": false
+  },
+  {
+   "code": 460,
+   "name": "ROTUMA I.",
+   "deleted": false
+  },
+  {
+   "code": 462,
+   "name": "REPUBLIC OF SOUTH AFRICA",
+   "deleted": false
+  },
+  {
+   "code": 464,
+   "name": "NAMIBIA",
+   "deleted": false
+  },
+  {
+   "code": 466,
+   "name": "SUDAN",
+   "deleted": false
+  },
+  {
+   "code": 468,
+   "name": "KINGDOM OF ESWATINI",
+   "deleted": false
+  },
+  {
+   "code": 470,
+   "name": "TANZANIA",
+   "deleted": false
+  },
+  {
+   "code": 474,
+   "name": "TUNISIA",
+   "deleted": false
+  },
+  {
+   "code": 478,
+   "name": "EGYPT",
+   "deleted": false
+  },
+  {
+   "code": 480,
+   "name": "BURKINA FASO",
+   "deleted": false
+  },
+  {
+   "code": 482,
+   "name": "ZAMBIA",
+   "deleted": false
+  },
+  {
+   "code": 483,
+   "name": "TOGO",
+   "deleted": false
+  },
+  {
+   "code": 488,
+   "name": "WALVIS BAY",
+   "deleted": true
+  },
+  {
+   "code": 489,
+   "name": "CONWAY REEF",
+   "deleted": false
+  },
+  {
+   "code": 490,
+   "name": "BANABA I. (OCEAN I.)",
+   "deleted": false
+  },
+  {
+   "code": 492,
+   "name": "YEMEN",
+   "deleted": false
+  },
+  {
+   "code": 493,
+   "name": "PENGUIN IS.",
+   "deleted": true
+  },
+  {
+   "code": 497,
+   "name": "CROATIA",
+   "deleted": false
+  },
+  {
+   "code": 499,
+   "name": "SLOVENIA",
+   "deleted": false
+  },
+  {
+   "code": 501,
+   "name": "BOSNIA-HERZEGOVINA",
+   "deleted": false
+  },
+  {
+   "code": 502,
+   "name": "NORTH MACEDONIA (REPUBLIC OF)",
+   "deleted": false
+  },
+  {
+   "code": 503,
+   "name": "CZECH REPUBLIC",
+   "deleted": false
+  },
+  {
+   "code": 504,
+   "name": "SLOVAK REPUBLIC",
+   "deleted": false
+  },
+  {
+   "code": 505,
+   "name": "PRATAS I.",
+   "deleted": false
+  },
+  {
+   "code": 506,
+   "name": "SCARBOROUGH REEF",
+   "deleted": false
+  },
+  {
+   "code": 507,
+   "name": "TEMOTU PROVINCE",
+   "deleted": false
+  },
+  {
+   "code": 508,
+   "name": "AUSTRAL I.",
+   "deleted": false
+  },
+  {
+   "code": 509,
+   "name": "MARQUESAS IS.",
+   "deleted": false
+  },
+  {
+   "code": 510,
+   "name": "PALESTINE",
+   "deleted": false
+  },
+  {
+   "code": 511,
+   "name": "TIMOR-LESTE",
+   "deleted": false
+  },
+  {
+   "code": 512,
+   "name": "CHESTERFIELD IS.",
+   "deleted": false
+  },
+  {
+   "code": 513,
+   "name": "DUCIE I.",
+   "deleted": false
+  },
+  {
+   "code": 514,
+   "name": "MONTENEGRO",
+   "deleted": false
+  },
+  {
+   "code": 515,
+   "name": "SWAINS I.",
+   "deleted": false
+  },
+  {
+   "code": 516,
+   "name": "SAINT BARTHELEMY",
+   "deleted": false
+  },
+  {
+   "code": 517,
+   "name": "CURACAO",
+   "deleted": false
+  },
+  {
+   "code": 518,
+   "name": "SINT MAARTEN",
+   "deleted": false
+  },
+  {
+   "code": 519,
+   "name": "SABA & ST. EUSTATIUS",
+   "deleted": false
+  },
+  {
+   "code": 520,
+   "name": "BONAIRE",
+   "deleted": false
+  },
+  {
+   "code": 521,
+   "name": "SOUTH SUDAN (REPUBLIC OF)",
+   "deleted": false
+  },
+  {
+   "code": 522,
+   "name": "REPUBLIC OF KOSOVO",
+   "deleted": false
+  }
+ ],
+ "propagation_modes": [
+  {
+   "code": "AS",
+   "description": "Aircraft Scatter"
+  },
+  {
+   "code": "AUE",
+   "description": "Aurora-E"
+  },
+  {
+   "code": "AUR",
+   "description": "Aurora"
+  },
+  {
+   "code": "BS",
+   "description": "Back scatter"
+  },
+  {
+   "code": "ECH",
+   "description": "EchoLink"
+  },
+  {
+   "code": "EME",
+   "description": "Earth-Moon-Earth"
+  },
+  {
+   "code": "ES",
+   "description": "Sporadic E"
+  },
+  {
+   "code": "F2",
+   "description": "F2 Reflection"
+  },
+  {
+   "code": "FAI",
+   "description": "Field Aligned Irregularities"
+  },
+  {
+   "code": "GWAVE",
+   "description": "Ground Wave"
+  },
+  {
+   "code": "INTERNET",
+   "description": "Internet-assisted"
+  },
+  {
+   "code": "ION",
+   "description": "Ionoscatter"
+  },
+  {
+   "code": "IRL",
+   "description": "IRLP"
+  },
+  {
+   "code": "LOS",
+   "description": "Line of Sight (includes transmission through obstacles such as walls)"
+  },
+  {
+   "code": "MS",
+   "description": "Meteor scatter"
+  },
+  {
+   "code": "RPT",
+   "description": "Terrestrial or atmospheric repeater or transponder"
+  },
+  {
+   "code": "RS",
+   "description": "Rain scatter"
+  },
+  {
+   "code": "SAT",
+   "description": "Satellite"
+  },
+  {
+   "code": "TEP",
+   "description": "Trans-equatorial"
+  },
+  {
+   "code": "TR",
+   "description": "Tropospheric ducting"
+  }
+ ],
+ "contest_ids": [
+  {
+   "id": "070-160M-SPRINT",
+   "description": "PODXS Great Pumpkin Sprint"
+  },
+  {
+   "id": "070-3-DAY",
+   "description": "PODXS Three Day Weekend"
+  },
+  {
+   "id": "070-31-FLAVORS",
+   "description": "PODXS 31 Flavors"
+  },
+  {
+   "id": "070-40M-SPRINT",
+   "description": "PODXS 40m Firecracker Sprint"
+  },
+  {
+   "id": "070-80M-SPRINT",
+   "description": "PODXS 80m Jay Hudak Memorial Sprint"
+  },
+  {
+   "id": "070-PSKFEST",
+   "description": "PODXS PSKFest"
+  },
+  {
+   "id": "070-ST-PATS-DAY",
+   "description": "PODXS St. Patricks Day"
+  },
+  {
+   "id": "070-VALENTINE-SPRINT",
+   "description": "PODXS Valentine Sprint"
+  },
+  {
+   "id": "10-RTTY",
+   "description": "Ten-Meter RTTY Contest (2011 onwards)"
+  },
+  {
+   "id": "1010-OPEN-SEASON",
+   "description": "Open Season Ten Meter QSO Party"
+  },
+  {
+   "id": "7QP",
+   "description": "7th-Area QSO Party"
+  },
+  {
+   "id": "AL-QSO-PARTY",
+   "description": "Alabama QSO Party"
+  },
+  {
+   "id": "ALL-ASIAN-DX-CW",
+   "description": "JARL All Asian DX Contest (CW)"
+  },
+  {
+   "id": "ALL-ASIAN-DX-PHONE",
+   "description": "JARL All Asian DX Contest (PHONE)"
+  },
+  {
+   "id": "ANARTS-RTTY",
+   "description": "ANARTS WW RTTY"
+  },
+  {
+   "id": "ANATOLIAN-RTTY",
+   "description": "Anatolian WW RTTY"
+  },
+  {
+   "id": "AP-SPRINT",
+   "description": "Asia - Pacific Sprint"
+  },
+  {
+   "id": "AR-QSO-PARTY",
+   "description": "Arkansas QSO Party"
+  },
+  {
+   "id": "ARI-DX",
+   "description": "ARI DX Contest"
+  },
+  {
+   "id": "ARI-EME",
+   "description": "ARI Italian EME Trophy"
+  },
+  {
+   "id": "ARI-IAC-13CM",
+   "description": "ARI Italian Activity Contest (13cm+)"
+  },
+  {
+   "id": "ARI-IAC-23CM",
+   "description": "ARI Italian Activity Contest (23cm)"
+  },
+  {
+   "id": "ARI-IAC-6M",
+   "description": "ARI Italian Activity Contest (6m)"
+  },
+  {
+   "id": "ARI-IAC-UHF",
+   "description": "ARI Italian Activity Contest (UHF)"
+  },
+  {
+   "id": "ARI-IAC-VHF",
+   "description": "ARI Italian Activity Contest (VHF)"
+  },
+  {
+   "id": "ARRL-10",
+   "description": "ARRL 10 Meter Contest"
+  },
+  {
+   "id": "ARRL-10-GHZ",
+   "description": "ARRL 10 GHz and Up Contest"
+  },
+  {
+   "id": "ARRL-160",
+   "description": "ARRL 160 Meter Contest"
+  },
+  {
+   "id": "ARRL-222",
+   "description": "ARRL 222 MHz and Up Distance Contest"
+  },
+  {
+   "id": "ARRL-DIGI",
+   "description": "ARRL International Digital Contest"
+  },
+  {
+   "id": "ARRL-DX-CW",
+   "description": "ARRL International DX Contest (CW)"
+  },
+  {
+   "id": "ARRL-DX-SSB",
+   "description": "ARRL International DX Contest (Phone)"
+  },
+  {
+   "id": "ARRL-EME",
+   "description": "ARRL EME contest"
+  },
+  {
+   "id": "ARRL-FIELD-DAY",
+   "description": "ARRL Field Day"
+  },
+  {
+   "id": "ARRL-RR-CW",
+   "description": "ARRL Rookie Roundup (CW)"
+  },
+  {
+   "id": "ARRL-RR-RTTY",
+   "description": "ARRL Rookie Roundup (RTTY)"
+  },
+  {
+   "id": "ARRL-RR-SSB",
+   "description": "ARRL Rookie Roundup (Phone)"
+  },
+  {
+   "id": "ARRL-RTTY",
+   "description": "ARRL RTTY Round-Up"
+  },
+  {
+   "id": "ARRL-SCR",
+   "description": "ARRL School Club Roundup"
+  },
+  {
+   "id": "ARRL-SS-CW",
+   "description": "ARRL November Sweepstakes (CW)"
+  },
+  {
+   "id": "ARRL-SS-SSB",
+   "description": "ARRL November Sweepstakes (Phone)"
+  },
+  {
+   "id": "ARRL-UHF-AUG",
+   "description": "ARRL August UHF Contest"
+  },
+  {
+   "id": "ARRL-VHF-JAN",
+   "description": "ARRL January VHF Sweepstakes"
+  },
+  {
+   "id": "ARRL-VHF-JUN",
+   "description": "ARRL June VHF QSO Party"
+  },
+  {
+   "id": "ARRL-VHF-SEP",
+   "description": "ARRL September VHF QSO Party"
+  },
+  {
+   "id": "AZ-QSO-PARTY",
+   "description": "Arizona QSO Party"
+  },
+  {
+   "id": "BANGGAI-DX",
+   "description": "ORARI Banggai DX Contest"
+  },
+  {
+   "id": "BARTG-RTTY",
+   "description": "BARTG Spring RTTY Contest"
+  },
+  {
+   "id": "BARTG-SPRINT",
+   "description": "BARTG Sprint Contest"
+  },
+  {
+   "id": "BC-QSO-PARTY",
+   "description": "British Columbia QSO Party"
+  },
+  {
+   "id": "BEKASI-MERDEKA-CONTEST",
+   "description": "ORARI Bekasi Merdeka Contest"
+  },
+  {
+   "id": "CA-QSO-PARTY",
+   "description": "California QSO Party"
+  },
+  {
+   "id": "CIS-DX",
+   "description": "CIS DX Contest"
+  },
+  {
+   "id": "CO-QSO-PARTY",
+   "description": "Colorado QSO Party"
+  },
+  {
+   "id": "CQ-160-CW",
+   "description": "CQ WW 160 Meter DX Contest (CW)"
+  },
+  {
+   "id": "CQ-160-SSB",
+   "description": "CQ WW 160 Meter DX Contest (SSB)"
+  },
+  {
+   "id": "CQ-M",
+   "description": "CQ-M International DX Contest"
+  },
+  {
+   "id": "CQ-VHF",
+   "description": "CQ World-Wide VHF Contest"
+  },
+  {
+   "id": "CQ-WPX-CW",
+   "description": "CQ WW WPX Contest (CW)"
+  },
+  {
+   "id": "CQ-WPX-RTTY",
+   "description": "CQ/RJ WW RTTY WPX Contest"
+  },
+  {
+   "id": "CQ-WPX-SSB",
+   "description": "CQ WW WPX Contest (SSB)"
+  },
+  {
+   "id": "CQ-WW-CW",
+   "description": "CQ WW DX Contest (CW)"
+  },
+  {
+   "id": "CQ-WW-RTTY",
+   "description": "CQ/RJ WW RTTY DX Contest"
+  },
+  {
+   "id": "CQ-WW-SSB",
+   "description": "CQ WW DX Contest (SSB)"
+  },
+  {
+   "id": "CT-QSO-PARTY",
+   "description": "Connecticut QSO Party"
+  },
+  {
+   "id": "CVA-DX-CW",
+   "description": "Concurso Verde e Amarelo DX CW Contest"
+  },
+  {
+   "id": "CVA-DX-SSB",
+   "description": "Concurso Verde e Amarelo DX CW Contest"
+  },
+  {
+   "id": "CWOPS-CW-OPEN",
+   "description": "CWops CW Open Competition"
+  },
+  {
+   "id": "CWOPS-CWT",
+   "description": "CWops Mini-CWT Test"
+  },
+  {
+   "id": "DARC-10",
+   "description": "DARC 10m Contest"
+  },
+  {
+   "id": "DARC-CWA",
+   "description": "DARC CW Trainee Contest"
+  },
+  {
+   "id": "DARC-FT4",
+   "description": "DARC FT4 Contest"
+  },
+  {
+   "id": "DARC-HELL",
+   "description": "DARC Hell Contest"
+  },
+  {
+   "id": "DARC-MICROWAVE",
+   "description": "DARC Microwave Contest"
+  },
+  {
+   "id": "DARC-TRAINEE",
+   "description": "DARC Trainee Contest"
+  },
+  {
+   "id": "DARC-UKW-SPRING",
+   "description": "DARC UKW Spring Contest"
+  },
+  {
+   "id": "DARC-UKW-FIELD-DAY",
+   "description": "DARC UKW Summer Contest"
+  },
+  {
+   "id": "DARC-VHF-UHF-MICROWAVE",
+   "description": "DARC VHF-, UHF-, Microwave Contest (May)"
+  },
+  {
+   "id": "DARC-WAEDC-CW",
+   "description": "WAE DX Contest (CW)"
+  },
+  {
+   "id": "DARC-WAEDC-RTTY",
+   "description": "WAE DX Contest (RTTY)"
+  },
+  {
+   "id": "DARC-WAEDC-SSB",
+   "description": "WAE DX Contest (SSB)"
+  },
+  {
+   "id": "DARC-WAG",
+   "description": "DARC Worked All Germany"
+  },
+  {
+   "id": "DE-QSO-PARTY",
+   "description": "Delaware QSO Party"
+  },
+  {
+   "id": "DL-DX-RTTY",
+   "description": "DL-DX RTTY Contest"
+  },
+  {
+   "id": "DMC-RTTY",
+   "description": "DMC RTTY Contest"
+  },
+  {
+   "id": "EA-CNCW",
+   "description": "Concurso Nacional de Telegrafía"
+  },
+  {
+   "id": "EA-DME",
+   "description": "Municipios Españoles"
+  },
+  {
+   "id": "EA-MAJESTAD-CW",
+   "description": "His Majesty The King of Spain CW Contest (2022 and later)"
+  },
+  {
+   "id": "EA-MAJESTAD-SSB",
+   "description": "His Majesty The King of Spain SSB Contest (2022 and later)"
+  },
+  {
+   "id": "EA-PSK63",
+   "description": "EA PSK63"
+  },
+  {
+   "id": "EA-RTTY",
+   "description": "Unión de Radioaficionados Españoles RTTY Contest"
+  },
+  {
+   "id": "EA-SMRE-CW",
+   "description": "Su Majestad El Rey de España - CW (2021 and earlier)"
+  },
+  {
+   "id": "EA-SMRE-SSB",
+   "description": "Su Majestad El Rey de España - SSB (2021 and earlier)"
+  },
+  {
+   "id": "EA-VHF-ATLANTIC",
+   "description": "Atlántico V-UHF"
+  },
+  {
+   "id": "EA-VHF-COM",
+   "description": "Combinado de V-UHF"
+  },
+  {
+   "id": "EA-VHF-COSTA-SOL",
+   "description": "Costa del Sol V-UHF"
+  },
+  {
+   "id": "EA-VHF-EA",
+   "description": "Nacional VHF"
+  },
+  {
+   "id": "EA-VHF-EA1RCS",
+   "description": "Segovia EA1RCS V-UHF"
+  },
+  {
+   "id": "EA-VHF-QSL",
+   "description": "QSL V-UHF & 50MHz"
+  },
+  {
+   "id": "EA-VHF-SADURNI",
+   "description": "Sant Sadurni V-UHF"
+  },
+  {
+   "id": "EA-WW-RTTY",
+   "description": "Unión de Radioaficionados Españoles RTTY Contest"
+  },
+  {
+   "id": "EASTER",
+   "description": "DARC Easter Contest"
+  },
+  {
+   "id": "EPC-PSK63",
+   "description": "PSK63 QSO Party"
+  },
+  {
+   "id": "EU Sprint",
+   "description": "EU Sprint"
+  },
+  {
+   "id": "EU-HF",
+   "description": "EU HF Championship"
+  },
+  {
+   "id": "EU-PSK-DX",
+   "description": "EU PSK DX Contest"
+  },
+  {
+   "id": "EUCW160M",
+   "description": "European CW Association 160m CW Party"
+  },
+  {
+   "id": "FALL SPRINT",
+   "description": "FISTS Fall Sprint"
+  },
+  {
+   "id": "FL-QSO-PARTY",
+   "description": "Florida QSO Party"
+  },
+  {
+   "id": "GA-QSO-PARTY",
+   "description": "Georgia QSO Party"
+  },
+  {
+   "id": "HA-DX",
+   "description": "Hungarian DX Contest"
+  },
+  {
+   "id": "HELVETIA",
+   "description": "Helvetia Contest"
+  },
+  {
+   "id": "HI-QSO-PARTY",
+   "description": "Hawaiian QSO Party"
+  },
+  {
+   "id": "HOLYLAND",
+   "description": "IARC Holyland Contest"
+  },
+  {
+   "id": "IA-QSO-PARTY",
+   "description": "Iowa QSO Party"
+  },
+  {
+   "id": "IARU-FIELD-DAY",
+   "description": "DARC IARU Region 1 Field Day"
+  },
+  {
+   "id": "IARU-HF",
+   "description": "IARU HF World Championship"
+  },
+  {
+   "id": "ICWC-MST",
+   "description": "ICWC Medium Speed Test"
+  },
+  {
+   "id": "ID-QSO-PARTY",
+   "description": "Idaho QSO Party"
+  },
+  {
+   "id": "IL QSO Party",
+   "description": "Illinois QSO Party"
+  },
+  {
+   "id": "IN-QSO-PARTY",
+   "description": "Indiana QSO Party"
+  },
+  {
+   "id": "JARTS-WW-RTTY",
+   "description": "JARTS WW RTTY"
+  },
+  {
+   "id": "JIDX-CW",
+   "description": "Japan International DX Contest (CW)"
+  },
+  {
+   "id": "JIDX-SSB",
+   "description": "Japan International DX Contest (SSB)"
+  },
+  {
+   "id": "JT-DX-RTTY",
+   "description": "Mongolian RTTY DX Contest"
+  },
+  {
+   "id": "K1USN-SSO",
+   "description": "K1USN Slow Speed Open"
+  },
+  {
+   "id": "K1USN-SST",
+   "description": "K1USN Slow Speed Test"
+  },
+  {
+   "id": "KS-QSO-PARTY",
+   "description": "Kansas QSO Party"
+  },
+  {
+   "id": "KY-QSO-PARTY",
+   "description": "Kentucky QSO Party"
+  },
+  {
+   "id": "LA-QSO-PARTY",
+   "description": "Louisiana QSO Party"
+  },
+  {
+   "id": "LDC-RTTY",
+   "description": "DRCG Long Distance Contest (RTTY)"
+  },
+  {
+   "id": "LZ DX",
+   "description": "LZ DX Contest"
+  },
+  {
+   "id": "MAR-QSO-PARTY",
+   "description": "Maritimes QSO Party"
+  },
+  {
+   "id": "MD-QSO-PARTY",
+   "description": "Maryland QSO Party"
+  },
+  {
+   "id": "ME-QSO-PARTY",
+   "description": "Maine QSO Party"
+  },
+  {
+   "id": "MI-QSO-PARTY",
+   "description": "Michigan QSO Party"
+  },
+  {
+   "id": "MIDATLANTIC-QSO-PARTY",
+   "description": "Mid-Atlantic QSO Party"
+  },
+  {
+   "id": "MN-QSO-PARTY",
+   "description": "Minnesota QSO Party"
+  },
+  {
+   "id": "MO-QSO-PARTY",
+   "description": "Missouri QSO Party"
+  },
+  {
+   "id": "MS-QSO-PARTY",
+   "description": "Mississippi QSO Party"
+  },
+  {
+   "id": "MT-QSO-PARTY",
+   "description": "Montana QSO Party"
+  },
+  {
+   "id": "NA-SPRINT-CW",
+   "description": "North America Sprint (CW)"
+  },
+  {
+   "id": "NA-SPRINT-RTTY",
+   "description": "North America Sprint (RTTY)"
+  },
+  {
+   "id": "NA-SPRINT-SSB",
+   "description": "North America Sprint (Phone)"
+  },
+  {
+   "id": "NAQP-CW",
+   "description": "North America QSO Party (CW)"
+  },
+  {
+   "id": "NAQP-RTTY",
+   "description": "North America QSO Party (RTTY)"
+  },
+  {
+   "id": "NAQP-SSB",
+   "description": "North America QSO Party (Phone)"
+  },
+  {
+   "id": "NAVAL",
+   "description": "International Naval Contest (INC)"
+  },
+  {
+   "id": "NC-QSO-PARTY",
+   "description": "North Carolina QSO Party"
+  },
+  {
+   "id": "ND-QSO-PARTY",
+   "description": "North Dakota QSO Party"
+  },
+  {
+   "id": "NE-QSO-PARTY",
+   "description": "Nebraska QSO Party"
+  },
+  {
+   "id": "NEQP",
+   "description": "New England QSO Party"
+  },
+  {
+   "id": "NH-QSO-PARTY",
+   "description": "New Hampshire QSO Party"
+  },
+  {
+   "id": "NJ-QSO-PARTY",
+   "description": "New Jersey QSO Party"
+  },
+  {
+   "id": "NM-QSO-PARTY",
+   "description": "New Mexico QSO Party"
+  },
+  {
+   "id": "NRAU-BALTIC-CW",
+   "description": "NRAU-Baltic Contest (CW)"
+  },
+  {
+   "id": "NRAU-BALTIC-SSB",
+   "description": "NRAU-Baltic Contest (SSB)"
+  },
+  {
+   "id": "NV-QSO-PARTY",
+   "description": "Nevada QSO Party"
+  },
+  {
+   "id": "NY-QSO-PARTY",
+   "description": "New York QSO Party"
+  },
+  {
+   "id": "OCEANIA-DX-CW",
+   "description": "Oceania DX Contest (CW)"
+  },
+  {
+   "id": "OCEANIA-DX-SSB",
+   "description": "Oceania DX Contest (SSB)"
+  },
+  {
+   "id": "OH-QSO-PARTY",
+   "description": "Ohio QSO Party"
+  },
+  {
+   "id": "OK-DX-RTTY",
+   "description": "Czech Radio Club OK DX Contest"
+  },
+  {
+   "id": "OK-OM-DX",
+   "description": "Czech Radio Club OK-OM DX Contest"
+  },
+  {
+   "id": "OK-QSO-PARTY",
+   "description": "Oklahoma QSO Party"
+  },
+  {
+   "id": "OMISS-QSO-PARTY",
+   "description": "Old Man International Sideband Society QSO Party"
+  },
+  {
+   "id": "ON-QSO-PARTY",
+   "description": "Ontario QSO Party"
+  },
+  {
+   "id": "OR-QSO-PARTY",
+   "description": "Oregon QSO Party"
+  },
+  {
+   "id": "ORARI-DX",
+   "description": "ORARI DX Contest"
+  },
+  {
+   "id": "PA-QSO-PARTY",
+   "description": "Pennsylvania QSO Party"
+  },
+  {
+   "id": "PACC",
+   "description": "Dutch PACC Contest"
+  },
+  {
+   "id": "PCC",
+   "description": "PCCPro CW Contest"
+  },
+  {
+   "id": "PSK-DEATHMATCH",
+   "description": "MDXA PSK DeathMatch (2005-2010)"
+  },
+  {
+   "id": "QC-QSO-PARTY",
+   "description": "Quebec QSO Party"
+  },
+  {
+   "id": "RAC",
+   "description": "Canadian Amateur Radio Society Contest"
+  },
+  {
+   "id": "RAC-CANADA-DAY",
+   "description": "RAC Canada Day Contest"
+  },
+  {
+   "id": "RAC-CANADA-WINTER",
+   "description": "RAC Canada Winter Contest"
+  },
+  {
+   "id": "RDAC",
+   "description": "Russian District Award Contest"
+  },
+  {
+   "id": "RDXC",
+   "description": "Russian DX Contest"
+  },
+  {
+   "id": "REF-160M",
+   "description": "Reseau des Emetteurs Francais 160m Contest"
+  },
+  {
+   "id": "REF-CW",
+   "description": "Reseau des Emetteurs Francais Contest (CW)"
+  },
+  {
+   "id": "REF-SSB",
+   "description": "Reseau des Emetteurs Francais Contest (SSB)"
+  },
+  {
+   "id": "REP-PORTUGAL-DAY-HF",
+   "description": "Rede dos Emissores Portugueses Portugal Day HF Contest"
+  },
+  {
+   "id": "RI-QSO-PARTY",
+   "description": "Rhode Island QSO Party"
+  },
+  {
+   "id": "RSGB-160",
+   "description": "1.8MHz Contest"
+  },
+  {
+   "id": "RSGB-21/28-CW",
+   "description": "21/28 MHz Contest (CW)"
+  },
+  {
+   "id": "RSGB-21/28-SSB",
+   "description": "21/28 MHz Contest (SSB)"
+  },
+  {
+   "id": "RSGB-80M-CC",
+   "description": "80m Club Championships"
+  },
+  {
+   "id": "RSGB-AFS-CW",
+   "description": "Affiliated Societies Team Contest (CW)"
+  },
+  {
+   "id": "RSGB-AFS-SSB",
+   "description": "Affiliated Societies Team Contest (SSB)"
+  },
+  {
+   "id": "RSGB-CLUB-CALLS",
+   "description": "Club Calls"
+  },
+  {
+   "id": "RSGB-COMMONWEALTH",
+   "description": "Commonwealth Contest"
+  },
+  {
+   "id": "RSGB-IOTA",
+   "description": "IOTA Contest"
+  },
+  {
+   "id": "RSGB-LOW-POWER",
+   "description": "Low Power Field Day"
+  },
+  {
+   "id": "RSGB-NFD",
+   "description": "National Field Day"
+  },
+  {
+   "id": "RSGB-ROPOCO",
+   "description": "RoPoCo"
+  },
+  {
+   "id": "RSGB-SSB-FD",
+   "description": "SSB Field Day"
+  },
+  {
+   "id": "RUSSIAN-RTTY",
+   "description": "Russian Radio RTTY Worldwide Contest"
+  },
+  {
+   "id": "SAC-CW",
+   "description": "Scandinavian Activity Contest (CW)"
+  },
+  {
+   "id": "SAC-SSB",
+   "description": "Scandinavian Activity Contest (SSB)"
+  },
+  {
+   "id": "SARTG-RTTY",
+   "description": "SARTG WW RTTY"
+  },
+  {
+   "id": "SC-QSO-PARTY",
+   "description": "South Carolina QSO Party"
+  },
+  {
+   "id": "SCC-RTTY",
+   "description": "SCC RTTY Championship"
+  },
+  {
+   "id": "SD-QSO-PARTY",
+   "description": "South Dakota QSO Party"
+  },
+  {
+   "id": "ShortRY",
+   "description": "DARC RTTY Short Contest"
+  },
+  {
+   "id": "SKCC-SKS",
+   "description": "SKCC Straight Key Sprint"
+  },
+  {
+   "id": "SKCC-SKSA",
+   "description": "SKCC Straight Key Sprint Asia"
+  },
+  {
+   "id": "SKCC-SKSE",
+   "description": "SKCC Straight Key Sprint Europe"
+  },
+  {
+   "id": "SKCC-WES",
+   "description": "SKCC Weekend Sprintathon"
+  },
+  {
+   "id": "SMP-AUG",
+   "description": "SSA Portabeltest"
+  },
+  {
+   "id": "SMP-MAY",
+   "description": "SSA Portabeltest"
+  },
+  {
+   "id": "SP-DX-RTTY",
+   "description": "PRC SPDX Contest (RTTY)"
+  },
+  {
+   "id": "SPAR-WINTER-FD",
+   "description": "SPAR Winter Field Day(2016 and earlier)"
+  },
+  {
+   "id": "SPDXContest",
+   "description": "SP DX Contest"
+  },
+  {
+   "id": "SPRING SPRINT",
+   "description": "FISTS Spring Sprint"
+  },
+  {
+   "id": "SR-MARATHON",
+   "description": "Scottish-Russian Marathon"
+  },
+  {
+   "id": "STEW-PERRY",
+   "description": "Stew Perry Topband Distance Challenge"
+  },
+  {
+   "id": "SUMMER SPRINT",
+   "description": "FISTS Summer Sprint"
+  },
+  {
+   "id": "TARA-GRID-DIP",
+   "description": "TARA Grid Dip PSK-RTTY Shindig"
+  },
+  {
+   "id": "TARA-RTTY",
+   "description": "TARA RTTY Mêlée"
+  },
+  {
+   "id": "TARA-RUMBLE",
+   "description": "TARA Rumble PSK Contest"
+  },
+  {
+   "id": "TARA-SKIRMISH",
+   "description": "TARA Skirmish Digital Prefix Contest"
+  },
+  {
+   "id": "TEN-RTTY",
+   "description": "Ten-Meter RTTY Contest (before 2011)"
+  },
+  {
+   "id": "TMC-RTTY",
+   "description": "The Makrothen Contest"
+  },
+  {
+   "id": "TN-QSO-PARTY",
+   "description": "Tennessee QSO Party"
+  },
+  {
+   "id": "TX-QSO-PARTY",
+   "description": "Texas QSO Party"
+  },
+  {
+   "id": "UBA-DX-CW",
+   "description": "UBA Contest (CW)"
+  },
+  {
+   "id": "UBA-DX-SSB",
+   "description": "UBA Contest (SSB)"
+  },
+  {
+   "id": "UK-DX-BPSK63",
+   "description": "European PSK Club BPSK63 Contest"
+  },
+  {
+   "id": "UK-DX-RTTY",
+   "description": "UK DX RTTY Contest"
+  },
+  {
+   "id": "UKR-CHAMP-RTTY",
+   "description": "Open Ukraine RTTY Championship"
+  },
+  {
+   "id": "UKRAINIAN DX",
+   "description": "Ukrainian DX"
+  },
+  {
+   "id": "UKSMG-6M-MARATHON",
+   "description": "UKSMG 6m Marathon"
+  },
+  {
+   "id": "UKSMG-SUMMER-ES",
+   "description": "UKSMG Summer Es Contest"
+  },
+  {
+   "id": "URE-DX",
+   "description": "Ukrainian DX Contest"
+  },
+  {
+   "id": "US-COUNTIES-QSO",
+   "description": "Mobile Amateur Awards Club"
+  },
+  {
+   "id": "UT-QSO-PARTY",
+   "description": "Utah QSO Party"
+  },
+  {
+   "id": "VA-QSO-PARTY",
+   "description": "Virginia QSO Party"
+  },
+  {
+   "id": "VENEZ-IND-DAY",
+   "description": "RCV Venezuelan Independence Day Contest"
+  },
+  {
+   "id": "VIRGINIA QSO PARTY",
+   "description": "Virginia QSO Party"
+  },
+  {
+   "id": "VOLTA-RTTY",
+   "description": "Alessandro Volta RTTY DX Contest"
+  },
+  {
+   "id": "VT-QSO-PARTY",
+   "description": "Vermont QSO Party"
+  },
+  {
+   "id": "WA-QSO-PARTY",
+   "description": "Washington QSO Party"
+  },
+  {
+   "id": "WFD",
+   "description": "Winter Field Day (2017 and later)"
+  },
+  {
+   "id": "WI-QSO-PARTY",
+   "description": "Wisconsin QSO Party"
+  },
+  {
+   "id": "WIA-HARRY ANGEL",
+   "description": "WIA Harry Angel Memorial 80m Sprint"
+  },
+  {
+   "id": "WIA-JMMFD",
+   "description": "WIA John Moyle Memorial Field Day"
+  },
+  {
+   "id": "WIA-OCDX",
+   "description": "WIA Oceania DX (OCDX) Contest"
+  },
+  {
+   "id": "WIA-REMEMBRANCE",
+   "description": "WIA Remembrance Day"
+  },
+  {
+   "id": "WIA-ROSS HULL",
+   "description": "WIA Ross Hull Memorial VHF/UHF Contest"
+  },
+  {
+   "id": "WIA-TRANS TASMAN",
+   "description": "WIA Trans Tasman Low Bands Challenge"
+  },
+  {
+   "id": "WIA-VHF/UHF FD",
+   "description": "WIA VHF UHF Field Days"
+  },
+  {
+   "id": "WIA-VK SHIRES",
+   "description": "WIA VK Shires"
+  },
+  {
+   "id": "WINTER SPRINT",
+   "description": "FISTS Winter Sprint"
+  },
+  {
+   "id": "WV-QSO-PARTY",
+   "description": "West Virginia QSO Party"
+  },
+  {
+   "id": "WW-DIGI",
+   "description": "World Wide Digi DX Contest"
+  },
+  {
+   "id": "WY-QSO-PARTY",
+   "description": "Wyoming QSO Party"
+  },
+  {
+   "id": "XE-INTL-RTTY",
+   "description": "Mexico International Contest (RTTY)"
+  },
+  {
+   "id": "YOHFDX",
+   "description": "YODX HF contest"
+  },
+  {
+   "id": "YUDXC",
+   "description": "YU DX Contest"
+  }
+ ],
+ "de_states": [
+  {
+   "code": "BB",
+   "name": "Brandenburg"
+  },
+  {
+   "code": "BE",
+   "name": "Berlin"
+  },
+  {
+   "code": "BW",
+   "name": "Baden-Württemberg"
+  },
+  {
+   "code": "BY",
+   "name": "Bayern"
+  },
+  {
+   "code": "HB",
+   "name": "Bremen"
+  },
+  {
+   "code": "HE",
+   "name": "Hessen"
+  },
+  {
+   "code": "HH",
+   "name": "Hamburg"
+  },
+  {
+   "code": "MV",
+   "name": "Mecklenburg-Vorpommern"
+  },
+  {
+   "code": "NI",
+   "name": "Niedersachsen"
+  },
+  {
+   "code": "NW",
+   "name": "Nordrhein-Westfalen"
+  },
+  {
+   "code": "RP",
+   "name": "Rheinland-Pfalz"
+  },
+  {
+   "code": "SL",
+   "name": "Saarland"
+  },
+  {
+   "code": "SH",
+   "name": "Schleswig-Holstein"
+  },
+  {
+   "code": "SN",
+   "name": "Sachsen"
+  },
+  {
+   "code": "ST",
+   "name": "Sachsen-Anhalt"
+  },
+  {
+   "code": "TH",
+   "name": "Thüringen"
+  }
+ ]
+}

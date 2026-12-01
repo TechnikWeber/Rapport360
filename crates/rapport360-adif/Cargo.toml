@@ -1,0 +1,13 @@
+[package]
+name = "rapport360-adif"
+description = "Robust ADIF (ADI) reader and writer that tolerates real-world files from other loggers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+
+[dependencies]
+encoding_rs.workspace = true
+deunicode.workspace = true
