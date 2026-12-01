@@ -14,6 +14,7 @@
   <a href="https://github.com/TechnikWeber/rapport360/releases"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="#download"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="docs/ROADMAP.md"><b>Roadmap</b></a> &nbsp;·&nbsp;
+  <a href="docs/concept.md"><b>Concept</b></a> &nbsp;·&nbsp;
   <a href="docs/comparison.md"><b>Compared with other loggers</b></a> &nbsp;·&nbsp;
   <a href="docs/issue-analysis.md"><b>What 1,000 issues taught us</b></a> &nbsp;·&nbsp;
   <a href="https://technikweber.github.io/2026/rapport360-logbuch-fuer-den-amateurfunk/"><b>Blog post (German)</b></a>

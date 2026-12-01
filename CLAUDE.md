@@ -67,6 +67,10 @@ Decided with the maintainer; adjust details, not the direction:
   loads the dev server (`pnpm dev` on port 5173): start it first.
 - Data: `~/.local/share/rapport360` (log, backups, `lists/`); the web view keeps its storage under
   the identifier `io.github.technikweber.rapport360`.
+- The workspace declares Rust 1.85, so Cargo's resolver picks the newest crates that build with
+  it (Tauri 2.11 for now). `tauri build` refuses npm packages of Tauri with another minor version
+  than the crates: `@tauri-apps/api` and the plugins are pinned with `~` in `ui/package.json`.
+  Update both sides together.
 
 ## Status
 
