@@ -74,6 +74,21 @@
   let suggestFreq = $state(true);
   let freqSuggested = $state(false);
   let editing = $state<Qso | null>(null);
+  // Requests from the command palette.
+  $effect(() => {
+    const p = app.pending;
+    if (!p) return;
+    if (p.kind === 'edit-last') {
+      app.pending = null;
+      if (app.recent[0]) editing = app.recent[0];
+    } else if (p.kind === 'call') {
+      app.pending = null;
+      call = p.call;
+      onCallInput();
+      tick().then(() => callInput?.focus());
+    }
+  });
+
   // "New one" hints for the looked-up station on the chosen band and mode.
   let novelties = $state<Novelty[]>([]);
   let noveltySeq = 0;

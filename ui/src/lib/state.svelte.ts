@@ -19,6 +19,15 @@ export const app = $state({
   /** Settings section to scroll to when the settings screen opens. */
   settingsSection: null as string | null,
   setupOpen: false,
+  /** Command palette (Ctrl+K). */
+  paletteOpen: false,
+  /** Something a screen should do once it is shown (from the command palette). */
+  pending: null as
+    | null
+    | { kind: 'edit-last' }
+    | { kind: 'call'; call: string }
+    | { kind: 'search'; text: string }
+    | { kind: 'map'; region: 'world' | 'europe' | 'country' | 'gc' },
 });
 
 let toastId = 0;

@@ -9,6 +9,12 @@
 
   let filter = $state('');
   let editing = $state<Qso | null>(null);
+  $effect(() => {
+    const p = app.pending;
+    if (p?.kind !== 'search') return;
+    app.pending = null;
+    filter = p.text;
+  });
 
   onMount(async () => {
     await refreshRecent();

@@ -7,6 +7,7 @@
   import worldData from 'world-atlas/countries-110m.json';
   import { api } from '../lib/api';
   import { t, i18n } from '../lib/i18n.svelte';
+  import { app } from '../lib/state.svelte';
   import { fmtDate, fmtDateTime, fmtKm } from '../lib/format';
   import type { MapData, MapPoint } from '../lib/types';
 
@@ -40,6 +41,18 @@
   let data = $state<MapData | null>(null);
   let region = $state<'world' | 'europe' | 'country'>('world');
   let greatCircle = $state(false);
+  $effect(() => {
+    const p = app.pending;
+    if (p?.kind !== 'map') return;
+    app.pending = null;
+    if (p.region === 'gc') {
+      region = 'world';
+      greatCircle = true;
+    } else {
+      region = p.region;
+      greatCircle = false;
+    }
+  });
   // Finer coastlines and borders (1:50 million) for Europe and the country, loaded when needed.
   let detail = $state<{ land: FeatureCollection | Feature; borders: MultiLineString; countries: Feature[] } | null>(null);
   $effect(() => {

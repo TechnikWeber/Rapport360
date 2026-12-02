@@ -12,6 +12,7 @@
   import { api } from './lib/api';
   import type { StationProfile } from './lib/types';
   import FirstRun from './components/FirstRun.svelte';
+  import CommandPalette from './components/CommandPalette.svelte';
 
   let now = $state(new Date());
 
@@ -26,6 +27,7 @@
     const params = new URLSearchParams(location.search);
     const forcedTheme = params.get('theme');
     if (params.get('section')) app.settingsSection = params.get('section');
+    if (params.has('palette')) app.paletteOpen = true;
     applyTheme(forcedTheme === 'dark' || forcedTheme === 'light' || forcedTheme === 'contrast' ? forcedTheme : savedTheme());
     document.documentElement.lang = i18n.lang;
     refreshInfo().then(() => {
@@ -59,6 +61,11 @@
   ] as const;
 
   function onKey(e: KeyboardEvent) {
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      app.paletteOpen = !app.paletteOpen;
+      return;
+    }
     // Alt+1..4 switches screens (also announced via aria-keyshortcuts).
     if (e.altKey && !e.ctrlKey && !e.metaKey && ['1', '2', '3', '4'].includes(e.key)) {
       app.tab = tabs[Number(e.key) - 1].id;
@@ -170,6 +177,10 @@
 </main>
 
 <Toasts />
+
+{#if app.paletteOpen}
+  <CommandPalette onclose={() => (app.paletteOpen = false)} />
+{/if}
 
 {#if app.setupOpen}
   <FirstRun />
