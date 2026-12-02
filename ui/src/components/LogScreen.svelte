@@ -11,7 +11,7 @@
   import CallField from './CallField.svelte';
   import QsoEditor from './QsoEditor.svelte';
   import { suggestFreqs, khzToInput, usualSideband } from '../lib/bandplan';
-  import type { Qso } from '../lib/types';
+  import type { Novelty, Qso } from '../lib/types';
   import { checkLicence, allowedBand, parsePower } from '../lib/licence';
 
   const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', '2m', '70cm'];
@@ -74,6 +74,22 @@
   let suggestFreq = $state(true);
   let freqSuggested = $state(false);
   let editing = $state<Qso | null>(null);
+  // "New one" hints for the looked-up station on the chosen band and mode.
+  let novelties = $state<Novelty[]>([]);
+  let noveltySeq = 0;
+  $effect(() => {
+    const c = lookupView?.r360.call;
+    const args = { call: c ?? '', band, mode, submode, dok: dok || null, grid: grid || null };
+    const my = ++noveltySeq;
+    if (!c) {
+      novelties = [];
+      return;
+    }
+    api.novelty(args).then(
+      (n) => my === noveltySeq && (novelties = n),
+      () => {},
+    );
+  });
   // Club station: who operates (sticky); training: the trainee's name (sticky).
   let operator = $state('');
   let trainee = $state('');
@@ -428,21 +444,21 @@
   <section class="entry card" aria-labelledby="entry-title">
     <h1 id="entry-title" class="sr-only">{t('nav.log')}</h1>
     <form bind:this={formEl} onsubmit={submit} novalidate>
+      <div class="clock-line">
+        {#if manualTime}
+          <span class="time-edit">
+            <input id="time" class="input mono time-input" type="datetime-local" step="60" bind:value={timeValue} aria-label={t('form.time')} />
+            <button type="button" class="time-chip" onclick={() => (manualTime = false)} title={t('form.time.back')}>{t('form.time.now')}</button>
+          </span>
+        {:else}
+          <button type="button" class="time-chip" onclick={startManualTime} title={t('form.time.edit')}>
+            <span class="mono">{clock}</span> UTC
+          </button>
+        {/if}
+      </div>
       <div class="call-row">
         <div class="field call-field">
-          <div class="label-row">
-            <label for="call">{t('form.call')}</label>
-            {#if manualTime}
-              <span class="time-edit">
-                <input id="time" class="input mono time-input" type="datetime-local" step="60" bind:value={timeValue} aria-label={t('form.time')} />
-                <button type="button" class="time-chip" onclick={() => (manualTime = false)} title={t('form.time.back')}>{t('form.time.now')}</button>
-              </span>
-            {:else}
-              <button type="button" class="time-chip" onclick={startManualTime} title={t('form.time.edit')}>
-                <span class="mono">{clock}</span> UTC
-              </button>
-            {/if}
-          </div>
+          <label for="call">{t('form.call')}</label>
           <CallField
             bind:value={call}
             bind:input={callInput}
@@ -597,7 +613,7 @@
   </section>
 
   <aside class="om" aria-label={t('om.history')}>
-    <OmCard view={lookupView} loading={lookupLoading} call={lookupCall || call} />
+    <OmCard view={lookupView} loading={lookupLoading} call={lookupCall || call} {novelties} />
   </aside>
 
   <section class="recent" aria-label={t('book.title')}>
@@ -619,11 +635,20 @@
 </div>
 
 <style>
-  .label-row {
+  /* the clock sits above the two report fields */
+  .clock-line {
     display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.5rem;
+    justify-content: flex-end;
+    margin: -0.35rem 0 -0.55rem;
+  }
+  .clock-line > .time-chip {
+    width: calc(13rem + 0.75rem);
+    justify-content: center;
+  }
+  @media (max-width: 640px) {
+    .clock-line > .time-chip {
+      width: calc(9rem + 0.5rem);
+    }
   }
   .time-chip {
     border: 1px solid var(--border);
@@ -636,6 +661,11 @@
   }
   .time-chip:hover {
     color: var(--text);
+  }
+  .time-chip {
+    display: inline-flex;
+    gap: 0.25rem;
+    align-items: center;
   }
   .time-edit {
     display: inline-flex;

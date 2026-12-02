@@ -15,6 +15,8 @@ import type {
   ServiceSettings,
   ServiceStatus,
   QsoUploadState,
+  Novelty,
+  NoveltyArgs,
   StationSuggestions,
   Suggestions,
   WsjtxSettings,
@@ -93,6 +95,8 @@ export const api = {
   appInfo: () => call<AppInfo>('app_info'),
   saveStation: (profile: StationProfile) => call<void>('save_station', { profile }),
   stations: () => call<StationProfile[]>('stations'),
+  novelty: (args: NoveltyArgs) => call<Novelty[]>('novelty', { args }),
+  setCallNote: (callsign: string, note: string) => call<void>('set_call_note', { callsign, note }),
   useStation: (id: string) => call<void>('use_station', { id }),
   deleteStation: (id: string) => call<void>('delete_station', { id }),
   prefill: (freq: string | null, band: string | null, mode: string | null, submode: string | null) =>

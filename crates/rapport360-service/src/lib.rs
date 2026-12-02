@@ -135,6 +135,34 @@ pub struct PathInfo {
     pub long_path_km: f64,
 }
 
+/// Arguments of [`Core::novelty`].
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[serde(default)]
+pub struct NoveltyArgs {
+    pub call: String,
+    pub band: Option<String>,
+    pub mode: Option<String>,
+    pub submode: Option<String>,
+    pub dok: Option<String>,
+    pub grid: Option<String>,
+}
+
+/// A "new one": `dxcc`, `dxcc_band`, `dxcc_mode`, `dok`, `grid` or `mode`, with what is new.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Novelty {
+    pub kind: String,
+    pub detail: String,
+}
+
+impl Novelty {
+    fn new(kind: &str, detail: String) -> Self {
+        Self {
+            kind: kind.into(),
+            detail,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LookupView {
     pub r360: Callsign360,
@@ -143,6 +171,13 @@ pub struct LookupView {
     pub same_dok: Vec<String>,
     pub heard_by_known: Vec<String>,
     pub path: Option<PathInfo>,
+    /// Your own note about the station.
+    pub note: Option<String>,
+}
+
+/// Notes belong to the base callsign: DL1ABC/P shares DL1ABC's note.
+fn note_key(call: &str) -> String {
+    format!("note:{}", callsign::base_call(&callsign::normalize(call)))
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -528,6 +563,9 @@ impl Core {
             None => Vec::new(),
         };
         let heard_by_known = store.known_calls(&heard_by)?;
+        let note = store
+            .setting(&note_key(&r360.call))?
+            .filter(|n| !n.trim().is_empty());
         Ok(LookupView {
             r360,
             history,
@@ -535,7 +573,20 @@ impl Core {
             same_dok,
             heard_by_known,
             path,
+            note,
         })
+    }
+
+    /// Your own note about a station, shown with every lookup ("son is called Max").
+    pub fn set_call_note(&self, call: &str, note: &str) -> CmdResult<()> {
+        let key = note_key(call);
+        let store = self.store();
+        if note.trim().is_empty() {
+            store.delete_setting(&key)?;
+        } else {
+            store.set_setting(&key, note.trim())?;
+        }
+        Ok(())
     }
 
     pub async fn time_status(&self) -> TimeStatus {
@@ -685,6 +736,90 @@ impl Core {
 
     /// Fills country, DXCC, zones and continent from the country file, if it
     /// was downloaded already (by a lookup). Never overwrites existing values.
+    /// "New one" hints for a station on a band and mode, from the own log only.
+    pub fn novelty(&self, q: NoveltyArgs) -> CmdResult<Vec<Novelty>> {
+        let call = callsign::normalize(&q.call);
+        if call.len() < 3 {
+            return Ok(Vec::new());
+        }
+        let resolved = self.cty().and_then(|db| db.resolve(&call));
+        let band = q
+            .band
+            .as_deref()
+            .and_then(band::canonical_band)
+            .map(str::to_string);
+        let norm = q
+            .mode
+            .as_deref()
+            .and_then(|m| mode::normalize(m, q.submode.as_deref()));
+        let grid4 = q
+            .grid
+            .as_deref()
+            .map(str::trim)
+            .filter(|g| g.len() >= 4)
+            .map(|g| g[..4].to_ascii_uppercase());
+        let vhf = matches!(
+            band.as_deref(),
+            Some("6m" | "4m" | "2m" | "1.25m" | "70cm" | "33cm" | "23cm" | "13cm")
+        );
+        let counts = self
+            .store()
+            .novelty_counts(&rapport360_store::NoveltyQuery {
+                dxcc: resolved.as_ref().map(|r| r.entity.dxcc),
+                band: band.clone(),
+                mode: norm.as_ref().map(|n| n.mode.clone()),
+                submode: norm.as_ref().and_then(|n| n.submode.clone()),
+                dok: q.dok.clone().filter(|d| !d.trim().is_empty()),
+                grid4: grid4.clone().filter(|_| vhf),
+            })?;
+        let mut out = Vec::new();
+        if counts.total == 0 {
+            return Ok(out); // an empty log: everything would be new
+        }
+        if let Some(r) = &resolved {
+            let country = r.entity.name.clone();
+            if counts.dxcc == 0 {
+                out.push(Novelty::new("dxcc", country));
+            } else {
+                if let Some(b) = &band {
+                    if counts.dxcc_band == 0 {
+                        out.push(Novelty::new("dxcc_band", format!("{country} · {b}")));
+                    }
+                }
+                if let Some(n) = &norm {
+                    let cat = mode::category(&n.mode, n.submode.as_deref());
+                    if !counts
+                        .dxcc_modes
+                        .iter()
+                        .any(|m| mode::category(m, None) == cat)
+                    {
+                        out.push(Novelty::new("dxcc_mode", format!("{country} · {cat:?}")));
+                    }
+                }
+            }
+        }
+        if q.dok.as_deref().is_some_and(|d| !d.trim().is_empty()) && counts.dok == 0 {
+            out.push(Novelty::new(
+                "dok",
+                q.dok.clone().unwrap_or_default().to_uppercase(),
+            ));
+        }
+        if let (Some(g), Some(b)) = (&grid4, &band) {
+            if vhf && counts.grid_band == 0 {
+                out.push(Novelty::new("grid", format!("{g} · {b}")));
+            }
+        }
+        if let Some(n) = &norm {
+            if counts.mode == 0 {
+                out.push(Novelty::new(
+                    "mode",
+                    n.submode.clone().unwrap_or_else(|| n.mode.clone()),
+                ));
+            }
+        }
+        Ok(out)
+    }
+
     fn enrich_dxcc(&self, qso: &mut Qso) {
         let Some(db) = self.cty() else { return };
         let Some(r) = db.resolve(&qso.call) else {

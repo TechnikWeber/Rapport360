@@ -98,6 +98,29 @@ pub struct ImportReport {
     pub already_uploaded: std::collections::BTreeMap<String, usize>,
 }
 
+/// What to count for the "new one" hints.
+#[derive(Debug, Clone, Default)]
+pub struct NoveltyQuery {
+    pub dxcc: Option<u16>,
+    pub band: Option<String>,
+    pub mode: Option<String>,
+    pub submode: Option<String>,
+    pub dok: Option<String>,
+    pub grid4: Option<String>,
+}
+
+/// QSOs in the log per condition of [`NoveltyQuery`].
+#[derive(Debug, Clone, Default)]
+pub struct NoveltyCounts {
+    pub total: u64,
+    pub dxcc: u64,
+    pub dxcc_band: u64,
+    pub dxcc_modes: Vec<String>,
+    pub dok: u64,
+    pub grid_band: u64,
+    pub mode: u64,
+}
+
 /// Upload and confirmation fields: (sent, received) per service, plus paper QSL.
 const SERVICE_FLAGS: &[(&str, Option<&str>)] = &[
     ("LOTW_QSL_SENT", Some("LOTW_QSL_RCVD")),
@@ -366,6 +389,46 @@ impl Store {
             [],
             |r| r.get::<_, i64>(0),
         )? as u64)
+    }
+
+    /// How many QSOs (not deleted) match a condition on the indexed columns.
+    fn count_where(&self, condition: &str, params: &[&dyn rusqlite::ToSql]) -> Result<u64> {
+        let sql = format!("SELECT COUNT(*) FROM qso WHERE deleted_at IS NULL AND {condition}");
+        Ok(self.conn.query_row(&sql, params, |r| r.get::<_, i64>(0))? as u64)
+    }
+
+    /// What the log already has, for the "new one" hints while typing.
+    pub fn novelty_counts(&self, q: &NoveltyQuery) -> Result<NoveltyCounts> {
+        let mut c = NoveltyCounts::default();
+        if let Some(dxcc) = q.dxcc {
+            c.dxcc = self.count_where("dxcc = ?1", &[&dxcc])?;
+            if let Some(band) = &q.band {
+                c.dxcc_band = self.count_where("dxcc = ?1 AND band = ?2", &[&dxcc, band])?;
+            }
+            let mut stmt = self
+                .conn
+                .prepare("SELECT DISTINCT mode FROM qso WHERE deleted_at IS NULL AND dxcc = ?1")?;
+            c.dxcc_modes = stmt
+                .query_map(params![dxcc], |r| r.get::<_, String>(0))?
+                .collect::<std::result::Result<_, _>>()?;
+        }
+        if let Some(dok) = &q.dok {
+            c.dok = self.count_where("upper(dok) = upper(?1)", &[dok])?;
+        }
+        if let (Some(grid), Some(band)) = (&q.grid4, &q.band) {
+            c.grid_band = self.count_where(
+                "upper(substr(gridsquare, 1, 4)) = upper(?1) AND band = ?2",
+                &[grid, band],
+            )?;
+        }
+        if let Some(mode) = &q.mode {
+            c.mode = match &q.submode {
+                Some(sub) => self.count_where("mode = ?1 AND submode = ?2", &[mode, sub])?,
+                None => self.count_where("mode = ?1", &[mode])?,
+            };
+        }
+        c.total = self.count_where("1 = 1", &[])?;
+        Ok(c)
     }
 
     /// Everything you share with a station ("gemeinsame Geschichte").
@@ -690,6 +753,12 @@ impl Store {
                 r.get(0)
             })
             .optional()?)
+    }
+
+    pub fn delete_setting(&self, key: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM setting WHERE key = ?1", params![key])?;
+        Ok(())
     }
 
     pub fn set_setting(&self, key: &str, value: &str) -> Result<()> {

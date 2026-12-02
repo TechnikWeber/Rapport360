@@ -180,6 +180,23 @@ export interface LookupView {
   /** Stations from your log that heard this station recently (PSK Reporter). */
   heard_by_known: string[];
   path: PathInfo | null;
+  /** Your own note about the station. */
+  note?: string | null;
+}
+
+export type NoveltyKind = 'dxcc' | 'dxcc_band' | 'dxcc_mode' | 'dok' | 'grid' | 'mode';
+export interface Novelty {
+  kind: NoveltyKind;
+  detail: string;
+}
+
+export interface NoveltyArgs {
+  call: string;
+  band?: string | null;
+  mode?: string | null;
+  submode?: string | null;
+  dok?: string | null;
+  grid?: string | null;
 }
 
 export type TimeLevel = 'good' | 'warn' | 'bad' | 'unknown';

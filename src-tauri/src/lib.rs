@@ -146,6 +146,19 @@ fn save_station(state: State<'_, AppState>, profile: StationProfile) -> CmdResul
 }
 
 #[tauri::command]
+fn novelty(
+    state: State<'_, AppState>,
+    args: rapport360_service::NoveltyArgs,
+) -> CmdResult<Vec<rapport360_service::Novelty>> {
+    state.core.novelty(args)
+}
+
+#[tauri::command]
+fn set_call_note(state: State<'_, AppState>, callsign: String, note: String) -> CmdResult<()> {
+    state.core.set_call_note(&callsign, &note)
+}
+
+#[tauri::command]
 fn stations(state: State<'_, AppState>) -> CmdResult<Vec<StationProfile>> {
     state.core.stations()
 }
@@ -492,6 +505,8 @@ pub fn run() {
             app_info,
             save_station,
             stations,
+            novelty,
+            set_call_note,
             use_station,
             delete_station,
             prefill,

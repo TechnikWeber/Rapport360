@@ -1,9 +1,42 @@
 <script lang="ts">
   import { t } from '../lib/i18n.svelte';
   import { fmtDate, fmtDateTime, fmtKm, fmtRelative, compass, localTimeAt, sourceName } from '../lib/format';
-  import type { Activity, LookupView } from '../lib/types';
+  import type { Activity, LookupView, Novelty } from '../lib/types';
+  import { api } from '../lib/api';
+  import { toast } from '../lib/state.svelte';
 
-  let { view, loading, call }: { view: LookupView | null; loading: boolean; call: string } = $props();
+  let {
+    view,
+    loading,
+    call,
+    novelties = [],
+  }: { view: LookupView | null; loading: boolean; call: string; novelties?: Novelty[] } = $props();
+
+  // Own note about the station: shown on top, edited in place.
+  let note = $state('');
+  let savedNote = $state<string | null>(null);
+  let editingNote = $state(false);
+  $effect(() => {
+    savedNote = view?.note ?? null;
+    note = savedNote ?? '';
+    editingNote = false;
+  });
+  async function saveNote() {
+    if (!view) return;
+    try {
+      await api.setCallNote(view.r360.base_call || view.r360.call, note);
+      savedNote = note.trim() || null;
+    } catch (e) {
+      toast(String((e as Error).message), 'error');
+    }
+    editingNote = false;
+  }
+
+  function noveltyText(n: Novelty) {
+    const [first, second] = n.detail.split(' · ');
+    const cat = n.kind === 'dxcc_mode' && second ? t(`mode.cat.${second}`) : second;
+    return t(`new.${n.kind}`, { what: first, extra: cat ?? '' });
+  }
 
   let expanded = $state(false);
   let showAll = $state(false);
@@ -70,6 +103,32 @@
         {#if p.utc_offset != null}<span>{t('om.local_time', { time: localTimeAt(p.utc_offset) })}</span>{/if}
         {#if p.cq_zone}<span>CQ {p.cq_zone} · ITU {p.itu_zone}</span>{/if}
       </p>
+      {#if novelties.length}
+        <div class="novelties" role="status">
+          {#each novelties as n (n.kind)}<span class="new-badge">{noveltyText(n)}</span>{/each}
+        </div>
+      {/if}
+      {#if editingNote}
+        <div class="note-edit">
+          <textarea class="input" rows="2" bind:value={note} placeholder={t('note.placeholder')} aria-label={t('note.label')}
+            onkeydown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                saveNote();
+              } else if (e.key === 'Escape') {
+                e.stopPropagation();
+                note = savedNote ?? '';
+                editingNote = false;
+              }
+            }}
+          ></textarea>
+          <button class="btn primary note-save" onclick={saveNote}>{t('settings.save')}</button>
+        </div>
+      {:else if savedNote}
+        <button class="note" onclick={() => (editingNote = true)} title={t('note.edit')}>{savedNote}</button>
+      {:else}
+        <button class="note-add" onclick={() => (editingNote = true)}>+ {t('note.add')}</button>
+      {/if}
       <div class="badges">
         {#if p.lotw_last_upload}
           <span class="chip accent" title={fmtDateTime(p.lotw_last_upload)}>{t('om.lotw_upload', { date: fmtDate(p.lotw_last_upload) })}</span>
@@ -167,6 +226,54 @@
 </div>
 
 <style>
+  .novelties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+    margin: 0.3rem 0;
+  }
+  .new-badge {
+    background: var(--warm);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    border-radius: 999px;
+    padding: 0.15rem 0.6rem;
+  }
+  .note {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: color-mix(in srgb, var(--warm) 12%, var(--surface));
+    border: 1px solid color-mix(in srgb, var(--warm) 35%, transparent);
+    border-radius: var(--radius-sm);
+    padding: 0.4rem 0.6rem;
+    margin: 0.35rem 0;
+    font-size: 0.88rem;
+    cursor: text;
+    white-space: pre-wrap;
+  }
+  .note-add {
+    background: none;
+    border: none;
+    padding: 0;
+    margin: 0.2rem 0;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .note-add:hover {
+    color: var(--accent-strong);
+  }
+  .note-edit {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.35rem 0;
+  }
+  .note-save {
+    justify-self: end;
+    min-height: 2rem;
+  }
   .om {
     padding: 1.1rem;
     display: flex;

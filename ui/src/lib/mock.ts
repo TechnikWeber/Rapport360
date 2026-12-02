@@ -51,6 +51,8 @@ const known: { call: string; name: string; qth: string; class?: string }[] = [
   { call: 'DK9XX', name: 'Max Mustermann', qth: 'Berlin', class: 'A' },
 ];
 
+const notes: Record<string, string> = {};
+
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 function prefill(freq: string | null, band: string | null, mode: string | null): Prefill {
@@ -149,6 +151,7 @@ function lookup(callsign: string): LookupView {
     neighbors: [{ call: 'DL1ABF', gridsquare: 'JN48KF', dok: 'A01', distance_km: 4.1, qso_count: 1, last_qso: iso(30 * D) }],
     same_dok: ['DL1ABF'],
     heard_by_known: ['OE3XYZ'],
+    note: notes[call] ?? (call === 'DL1ABC' ? 'Sohn heißt Max, baut Magnetloop-Antennen' : null),
     path: { distance_km: 556, bearing_deg: 218, long_path_km: 39474 },
   };
 }
@@ -215,6 +218,17 @@ export async function mock(command: string, args: Record<string, unknown>): Prom
       station = saved;
       return null;
     }
+    case 'novelty': {
+      const a = args.args as { call: string; band?: string; mode?: string };
+      const c = String(a.call).toUpperCase();
+      if (c.startsWith('JA')) return [{ kind: 'dxcc_band', detail: `Japan · ${a.band ?? '20m'}` }];
+      if (c.startsWith('ZL')) return [{ kind: 'dxcc', detail: 'New Zealand' }];
+      if (c === 'DL1ABC') return [{ kind: 'dxcc_mode', detail: 'Fed. Rep. of Germany · Digital' }];
+      return [];
+    }
+    case 'set_call_note':
+      notes[String(args.callsign).toUpperCase()] = String(args.note);
+      return null;
     case 'stations':
       return station ? [station, ...stations.filter((x) => x.id !== station!.id)] : stations;
     case 'use_station':
