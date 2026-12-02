@@ -3,7 +3,7 @@
   import { t, i18n, type Lang } from '../lib/i18n.svelte';
   import { app, refreshInfo, refreshRecent, toast, applyTheme, savedTheme, type Theme } from '../lib/state.svelte';
   import type { LanInfo, StationProfile } from '../lib/types';
-  import { onMount, tick } from 'svelte';
+  import { onMount, tick, untrack } from 'svelte';
   import ServicesPanel from './ServicesPanel.svelte';
   import RadioPanel from './RadioPanel.svelte';
   import type { BnetzaStatus, ImportReport, ServiceId } from '../lib/types';
@@ -76,16 +76,59 @@
     }
   }
 
+  // Station profiles: the active one is edited here; saving makes a profile the active one.
+  let profiles = $state<StationProfile[]>([]);
+  async function loadProfiles() {
+    profiles = await api.stations().catch(() => []);
+  }
+  // Follows the active profile (after saving or switching) without looping on its own writes.
   $effect(() => {
     const st = app.info?.station;
-    if (st && !profile.id) profile = { ...st };
+    untrack(() => {
+      if (st && (!profile.id || profile.id === st.id)) profile = { ...st, kind: st.kind ?? 'home' };
+    });
   });
+  onMount(loadProfiles);
 
   async function saveStation(e: Event) {
     e.preventDefault();
-    await api.saveStation({ ...profile, station_callsign: profile.station_callsign.toUpperCase() });
-    toast(t('settings.saved'), 'success');
-    refreshInfo();
+    try {
+      await api.saveStation({ ...profile, station_callsign: profile.station_callsign.toUpperCase() });
+      toast(t('settings.saved'), 'success');
+      profile.id = '';
+      await refreshInfo();
+      await loadProfiles();
+    } catch (err) {
+      toast(String((err as Error).message), 'error');
+    }
+  }
+
+  async function switchProfile(id: string) {
+    if (id === 'new') {
+      const base = app.info?.station;
+      profile = {
+        id: '00000000-0000-0000-0000-000000000000',
+        name: '',
+        station_callsign: '',
+        my_gridsquare: base?.my_gridsquare ?? '',
+        my_dok: base?.my_dok ?? '',
+        licence_class: base?.licence_class ?? null,
+        kind: 'portable',
+      };
+      return;
+    }
+    await api.useStation(id);
+    profile.id = '';
+    await refreshInfo();
+    await loadProfiles();
+  }
+
+  async function deleteProfile() {
+    if (!profile.id || profiles.length < 2) return;
+    await api.deleteStation(profile.id);
+    profile.id = '';
+    await refreshInfo();
+    await loadProfiles();
   }
 
   async function saveCreds(service: 'qrz' | 'hamqth') {
@@ -161,14 +204,52 @@
 
   <section class="card" aria-labelledby="st">
     <h2 id="st">{t('settings.station')}</h2>
+    <div class="profile-row">
+      <label for="s-profile">{t('station.profile')}</label>
+      <select id="s-profile" class="input" value={profile.id && profiles.some((p) => p.id === profile.id) ? profile.id : 'new'} onchange={(e) => switchProfile((e.currentTarget as HTMLSelectElement).value)}>
+        {#each profiles as p (p.id)}
+          <option value={p.id}>{p.name || p.station_callsign} · {p.station_callsign}</option>
+        {/each}
+        <option value="new">{t('station.new')}</option>
+      </select>
+      <span class="muted small">{t('station.profile.hint')}</span>
+    </div>
     <form onsubmit={saveStation} class="grid">
       <div class="field"><label for="s-call">{t('settings.station.call')}</label><input id="s-call" class="input mono" bind:value={profile.station_callsign} required autocapitalize="characters" /></div>
       <div class="field"><label for="s-grid">{t('settings.station.grid')}</label><input id="s-grid" class="input mono" bind:value={profile.my_gridsquare} placeholder="JO62QM" /></div>
       <div class="field"><label for="s-dok">{t('settings.station.dok')}</label><input id="s-dok" class="input mono" bind:value={profile.my_dok} placeholder="D01" /></div>
       <div class="field"><label for="s-pwr">{t('settings.station.power')}</label><input id="s-pwr" class="input mono" bind:value={profile.tx_pwr} inputmode="decimal" /></div>
-      <div class="field"><label for="s-name">{t('settings.station.name')}</label><input id="s-name" class="input" bind:value={profile.name} /></div>
+      <div class="field"><label for="s-name">{t('settings.station.name')}</label><input id="s-name" class="input" bind:value={profile.name} placeholder={t('station.name.placeholder')} /></div>
+      <div class="field">
+        <label for="s-kind">{t('station.kind')}</label>
+        <select id="s-kind" class="input" bind:value={profile.kind}>
+          <option value="home">{t('station.kind.home')}</option>
+          <option value="portable">{t('station.kind.portable')}</option>
+          <option value="club">{t('station.kind.club')}</option>
+          <option value="training">{t('station.kind.training')}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-class">{t('station.class')}</label>
+        <select id="s-class" class="input" bind:value={profile.licence_class}>
+          <option value={null}>–</option>
+          <option value="A">{t('station.class.a')}</option>
+          <option value="E">{t('station.class.e')}</option>
+          <option value="N">{t('station.class.n')}</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="s-op">{profile.kind === 'training' ? t('station.trainer') : t('station.operator')}</label>
+        <input id="s-op" class="input mono" bind:value={profile.operator} placeholder={profile.kind === 'club' || profile.kind === 'training' ? 'DL1ABC' : t('station.operator.same')} autocapitalize="characters" />
+      </div>
+      {#if profile.kind === 'club' || profile.kind === 'training'}
+        <p class="muted small span-all">{profile.kind === 'training' ? t('station.training.hint') : t('station.club.hint')}</p>
+      {/if}
       <div class="form-actions">
         <button class="btn primary" type="submit">{t('settings.save')}</button>
+        {#if profiles.length > 1 && profiles.some((p) => p.id === profile.id)}
+          <button class="btn ghost" type="button" onclick={deleteProfile}>{t('station.delete')}</button>
+        {/if}
         <button class="btn ghost" type="button" onclick={() => (app.setupOpen = true)}>{t('setup.rerun')}</button>
       </div>
     </form>
@@ -361,6 +442,21 @@
   }
   .end {
     justify-content: flex-end;
+  }
+  .profile-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem 0.75rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+  }
+  .profile-row .input {
+    width: auto;
+    min-width: 16rem;
+  }
+  .span-all {
+    grid-column: 1 / -1;
+    margin: 0;
   }
   .form-actions {
     grid-column: 1 / -1;

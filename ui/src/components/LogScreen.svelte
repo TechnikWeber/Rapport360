@@ -12,6 +12,7 @@
   import QsoEditor from './QsoEditor.svelte';
   import { suggestFreqs, khzToInput, usualSideband } from '../lib/bandplan';
   import type { Qso } from '../lib/types';
+  import { checkLicence, allowedBand, parsePower } from '../lib/licence';
 
   const BANDS = ['160m', '80m', '60m', '40m', '30m', '20m', '17m', '15m', '12m', '10m', '6m', '2m', '70cm'];
   type ModeGroup = 'voice' | 'cw' | 'digital' | 'dv';
@@ -73,6 +74,14 @@
   let suggestFreq = $state(true);
   let freqSuggested = $state(false);
   let editing = $state<Qso | null>(null);
+  // Club station: who operates (sticky); training: the trainee's name (sticky).
+  let operator = $state('');
+  let trainee = $state('');
+  const station = $derived(app.info?.station ?? null);
+  const kind = $derived(station?.kind ?? 'home');
+  const licence = $derived(
+    station?.swl ? { band: false, power: null } : checkLicence(station?.licence_class, band, parsePower(power || station?.tx_pwr)),
+  );
 
   let issues = $state<Issue[]>([]);
   let busy = $state(false);
@@ -302,6 +311,7 @@
     busy = true;
     const draft: QsoDraft = {
       call,
+      operator: kind === 'club' ? operator.trim().toUpperCase() || null : null,
       freq: freq.trim() || null,
       band,
       mode,
@@ -317,7 +327,10 @@
       sota_ref: sotaRef,
       wwff_ref: wwffRef,
       tx_pwr: power,
-      notes,
+      notes:
+        kind === 'training' && trainee.trim()
+          ? [`${t('form.trainee')}: ${trainee.trim()}`, notes.trim()].filter(Boolean).join(' · ')
+          : notes,
       start: manualTime && timeValue ? new Date(`${timeValue}Z`).toISOString() : null,
     };
     try {
@@ -462,7 +475,13 @@
           <span class="field-label" id="band-label">{t('form.band')}</span>
           <div class="toggle-group" role="group" aria-labelledby="band-label">
             {#each BANDS as b (b)}
-              <button type="button" aria-pressed={band === b} onclick={() => chooseBand(b)}>{b}</button>
+              <button
+                type="button"
+                class:not-allowed={!allowedBand(station?.licence_class, b)}
+                aria-pressed={band === b}
+                onclick={() => chooseBand(b)}
+                title={allowedBand(station?.licence_class, b) ? undefined : t('licence.band', { cls: station?.licence_class ?? '', band: b })}
+              >{b}</button>
             {/each}
           </div>
         </div>
@@ -505,6 +524,26 @@
           <span class="error" role="alert">{issueText((issueFor('MODE') ?? issueFor('BAND'))!)}</span>
         {/if}
       </div>
+
+      {#if licence.band || licence.power}
+        <p class="licence-warn" role="status">
+          {licence.band
+            ? t('licence.band', { cls: station?.licence_class ?? '', band: band ?? '' })
+            : t('licence.power', { cls: station?.licence_class ?? '', band: band ?? '', limit: String(licence.power).replace('.', i18n.lang === 'de' ? ',' : '.') })}
+        </p>
+      {/if}
+
+      {#if kind === 'club' || kind === 'training'}
+        <div class="field op-field">
+          {#if kind === 'club'}
+            <label for="operator">{t('form.operator')}</label>
+            <input id="operator" class="input mono" bind:value={operator} placeholder={station?.operator ?? 'DL1ABC'} autocapitalize="characters" autocomplete="off" />
+          {:else}
+            <label for="trainee">{t('form.trainee')}</label>
+            <input id="trainee" class="input" bind:value={trainee} autocomplete="off" />
+          {/if}
+        </div>
+      {/if}
 
       <div class="grid3">
         <div class="field">
@@ -635,6 +674,18 @@
   }
   .pick .kind {
     color: var(--text-muted);
+  }
+  .licence-warn {
+    margin: -0.3rem 0 0;
+    color: var(--warn);
+    font-size: 0.85rem;
+  }
+  .not-allowed {
+    opacity: 0.45;
+    text-decoration: line-through;
+  }
+  .op-field {
+    max-width: 20rem;
   }
   .modes {
     display: flex;

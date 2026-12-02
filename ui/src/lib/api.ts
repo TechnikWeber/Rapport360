@@ -92,6 +92,9 @@ async function call<T>(command: string, args: Record<string, unknown> = {}): Pro
 export const api = {
   appInfo: () => call<AppInfo>('app_info'),
   saveStation: (profile: StationProfile) => call<void>('save_station', { profile }),
+  stations: () => call<StationProfile[]>('stations'),
+  useStation: (id: string) => call<void>('use_station', { id }),
+  deleteStation: (id: string) => call<void>('delete_station', { id }),
   prefill: (freq: string | null, band: string | null, mode: string | null, submode: string | null) =>
     call<Prefill>('prefill', { freq, band, mode, submode }),
   logQso: (draft: QsoDraft) => call<LogResult>('log_qso', { draft }),

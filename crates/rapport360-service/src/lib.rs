@@ -288,6 +288,22 @@ impl Core {
         })
     }
 
+    pub fn stations(&self) -> CmdResult<Vec<StationProfile>> {
+        Ok(self.store().stations()?)
+    }
+
+    /// Switches the profile new QSOs are logged with.
+    pub fn use_station(&self, id: Uuid) -> CmdResult<()> {
+        if !self.store().set_default_station(id)? {
+            return Err(CmdError::msg("unknown station profile"));
+        }
+        Ok(())
+    }
+
+    pub fn delete_station(&self, id: Uuid) -> CmdResult<()> {
+        Ok(self.store().delete_station(id)?)
+    }
+
     pub fn save_station(&self, mut profile: StationProfile) -> CmdResult<()> {
         profile.station_callsign = callsign::normalize(&profile.station_callsign);
         if profile.station_callsign.is_empty() {

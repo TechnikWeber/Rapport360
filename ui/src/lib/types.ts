@@ -39,6 +39,7 @@ export interface Qso {
 
 export interface QsoDraft {
   call: string;
+  operator?: string | null;
   start?: string | null;
   freq?: string | null;
   freq_hz?: number | null;
@@ -74,6 +75,8 @@ export interface StationProfile {
   rig?: string | null;
   antenna?: string | null;
   swl?: boolean;
+  licence_class?: 'A' | 'E' | 'N' | null;
+  kind?: 'home' | 'portable' | 'club' | 'training' | null;
 }
 
 export interface Prefill {

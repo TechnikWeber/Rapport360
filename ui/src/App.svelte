@@ -9,6 +9,8 @@
   import Settings from './components/Settings.svelte';
   import TimeGuard from './components/TimeGuard.svelte';
   import Toasts from './components/Toasts.svelte';
+  import { api } from './lib/api';
+  import type { StationProfile } from './lib/types';
   import FirstRun from './components/FirstRun.svelte';
 
   let now = $state(new Date());
@@ -63,6 +65,23 @@
       e.preventDefault();
     }
   }
+
+  // Station profiles from the header: one click to switch between home, portable, club …
+  let profileMenu = $state(false);
+  let profileList = $state<StationProfile[]>([]);
+  async function openProfiles() {
+    if (profileMenu) {
+      profileMenu = false;
+      return;
+    }
+    profileList = await api.stations().catch(() => []);
+    profileMenu = true;
+  }
+  async function pickProfile(id: string) {
+    profileMenu = false;
+    await api.useStation(id);
+    await refreshInfo();
+  }
 </script>
 
 <svelte:window onkeydown={onKey} />
@@ -76,9 +95,22 @@
   </div>
 
   {#if app.info?.station}
-    <span class="chip station mono" title={app.info.station.name}>
-      {app.info.station.station_callsign}{#if app.info.station.my_gridsquare}&nbsp;· {app.info.station.my_gridsquare}{/if}
-    </span>
+    <div class="station-switch">
+      <button class="chip station mono" title={`${app.info.station.name} – ${t('station.switch')}`} aria-haspopup="menu" aria-expanded={profileMenu} onclick={openProfiles}>
+        {app.info.station.station_callsign}{#if app.info.station.my_gridsquare}&nbsp;· {app.info.station.my_gridsquare}{/if}
+        {#if app.info.station.kind === 'club' || app.info.station.kind === 'training'}&nbsp;· {t(`station.kind.${app.info.station.kind}`)}{/if}
+      </button>
+      {#if profileMenu}
+        <div class="menu card" role="menu">
+          {#each profileList as p (p.id)}
+            <button role="menuitemradio" aria-checked={p.id === app.info.station.id} onclick={() => pickProfile(p.id)}>
+              <span class="mono">{p.station_callsign}</span> <span class="muted">{p.name}</span>
+            </button>
+          {/each}
+          <button role="menuitem" class="muted" onclick={() => { profileMenu = false; openSettings('st'); }}>{t('station.new')}</button>
+        </div>
+      {/if}
+    </div>
   {/if}
 
   <div class="spacer"></div>
@@ -168,6 +200,40 @@
   }
   .spacer {
     flex: 1;
+  }
+  .station-switch {
+    position: relative;
+  }
+  .station-switch .chip {
+    cursor: pointer;
+    border: 1px solid transparent;
+  }
+  .station-switch .chip:hover {
+    border-color: var(--border);
+  }
+  .menu {
+    position: absolute;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    z-index: 30;
+    display: grid;
+    min-width: 14rem;
+    padding: 0.3rem;
+  }
+  .menu button {
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 0.4rem 0.6rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.88rem;
+    display: flex;
+    gap: 0.5rem;
+  }
+  .menu button:hover,
+  .menu button[aria-checked='true'] {
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
   }
   .pill {
     display: inline-flex;

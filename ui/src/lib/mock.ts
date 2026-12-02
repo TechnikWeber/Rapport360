@@ -20,6 +20,13 @@ const firstRun = params.has('setup');
 let station: StationProfile | null = firstRun
   ? null
   : { id: 'mock-station', name: 'Home', station_callsign: 'DK9XX', my_gridsquare: 'JO62QM', my_dok: 'D01' };
+let stations: StationProfile[] = [
+  ...(station ? [station] : []),
+  { id: 'mock-club', name: 'Club DL0XYZ', station_callsign: 'DL0XYZ', my_gridsquare: 'JO62QM', my_dok: 'D01', kind: 'club', licence_class: 'A' },
+  { id: 'mock-training', name: 'Ausbildung DN1XYZ', station_callsign: 'DN1XYZ', my_gridsquare: 'JO62QM', kind: 'training', licence_class: 'N' },
+];
+// `?profile=mock-training` starts with another profile (screenshots)
+if (params.get('profile')) station = stations.find((x) => x.id === params.get('profile')) ?? station;
 
 const now = Date.now();
 const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
@@ -201,8 +208,21 @@ export async function mock(command: string, args: Record<string, unknown>): Prom
   switch (command) {
     case 'app_info':
       return { version: '0.2.0-dev', qso_count: qsos.length, station, credentials: { qrz: false, hamqth: false }, data_dir: '~/.local/share/rapport360' };
-    case 'save_station':
-      station = { ...(args.profile as StationProfile), id: 'mock-station' };
+    case 'save_station': {
+      const p = args.profile as StationProfile;
+      const saved = { ...p, id: p.id && p.id !== '00000000-0000-0000-0000-000000000000' ? p.id : `mock-${Date.now()}` };
+      stations = [saved, ...stations.filter((x) => x.id !== saved.id)];
+      station = saved;
+      return null;
+    }
+    case 'stations':
+      return station ? [station, ...stations.filter((x) => x.id !== station!.id)] : stations;
+    case 'use_station':
+      station = stations.find((x) => x.id === args.id) ?? station;
+      return null;
+    case 'delete_station':
+      stations = stations.filter((x) => x.id !== args.id);
+      if (station?.id === args.id) station = stations[0] ?? null;
       return null;
     case 'prefill':
       return prefill(args.freq as string | null, args.band as string | null, args.mode as string | null);

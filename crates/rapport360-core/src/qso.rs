@@ -437,6 +437,9 @@ pub struct QsoDraft {
     pub wwff_ref: Option<String>,
     pub comment: Option<String>,
     pub notes: Option<String>,
+    /// Who operated (club station, training operation); else the station profile's.
+    #[serde(default)]
+    pub operator: Option<String>,
     pub tx_pwr: Option<String>,
 }
 
@@ -613,7 +616,7 @@ impl QsoDraft {
             comment: clean(&self.comment),
             notes: clean(&self.notes),
             station_callsign: None,
-            operator: None,
+            operator: clean(&self.operator),
             my_gridsquare: None,
             my_dok: None,
             my_pota_ref: None,

@@ -35,6 +35,12 @@ pub struct StationProfile {
     /// Shortwave listener: no own callsign; QSOs are logged as SWL reports.
     #[serde(default)]
     pub swl: bool,
+    /// Licence class `A`, `E` or `N`, for the warnings about bands and power.
+    #[serde(default)]
+    pub licence_class: Option<String>,
+    /// `home`, `portable`, `club` or `training`; club and training ask for the operator.
+    #[serde(default)]
+    pub kind: Option<String>,
 }
 
 impl StationProfile {
@@ -54,6 +60,8 @@ impl StationProfile {
             rig: None,
             antenna: None,
             swl: false,
+            licence_class: None,
+            kind: None,
         }
     }
 

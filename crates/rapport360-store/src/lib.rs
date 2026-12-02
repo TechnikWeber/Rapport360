@@ -642,6 +642,41 @@ impl Store {
         Ok(out)
     }
 
+    /// Makes a profile the one new QSOs use.
+    pub fn set_default_station(&mut self, id: Uuid) -> Result<bool> {
+        let tx = self.conn.transaction()?;
+        tx.execute("UPDATE station_profile SET is_default = 0", [])?;
+        let n = tx.execute(
+            "UPDATE station_profile SET is_default = 1 WHERE id = ?1",
+            params![id.to_string()],
+        )?;
+        tx.commit()?;
+        Ok(n > 0)
+    }
+
+    /// Removes a profile (its QSOs keep their station data).
+    pub fn delete_station(&mut self, id: Uuid) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM station_profile WHERE id = ?1",
+            params![id.to_string()],
+        )?;
+        if self.default_station()?.is_some() {
+            let has_default: i64 = self.conn.query_row(
+                "SELECT COUNT(*) FROM station_profile WHERE is_default = 1",
+                [],
+                |r| r.get(0),
+            )?;
+            if has_default == 0 {
+                self.conn.execute(
+                    "UPDATE station_profile SET is_default = 1 WHERE id =
+                       (SELECT id FROM station_profile ORDER BY updated_at DESC LIMIT 1)",
+                    [],
+                )?;
+            }
+        }
+        Ok(())
+    }
+
     pub fn default_station(&self) -> Result<Option<StationProfile>> {
         Ok(self.stations()?.into_iter().next())
     }

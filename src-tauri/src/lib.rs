@@ -146,6 +146,21 @@ fn save_station(state: State<'_, AppState>, profile: StationProfile) -> CmdResul
 }
 
 #[tauri::command]
+fn stations(state: State<'_, AppState>) -> CmdResult<Vec<StationProfile>> {
+    state.core.stations()
+}
+
+#[tauri::command]
+fn use_station(state: State<'_, AppState>, id: uuid::Uuid) -> CmdResult<()> {
+    state.core.use_station(id)
+}
+
+#[tauri::command]
+fn delete_station(state: State<'_, AppState>, id: uuid::Uuid) -> CmdResult<()> {
+    state.core.delete_station(id)
+}
+
+#[tauri::command]
 fn prefill(
     state: State<'_, AppState>,
     freq: Option<String>,
@@ -476,6 +491,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             app_info,
             save_station,
+            stations,
+            use_station,
+            delete_station,
             prefill,
             log_qso,
             recent,
