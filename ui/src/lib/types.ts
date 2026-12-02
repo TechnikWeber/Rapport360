@@ -240,6 +240,8 @@ export interface ImportReport {
   rejected: [number, Issue[]][];
   adjusted: [number, Issue[]][];
   file_warnings: string[];
+  merged: number;
+  already_uploaded: Record<string, number>;
 }
 
 export interface Undone {

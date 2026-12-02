@@ -345,7 +345,16 @@ export async function mock(command: string, args: Record<string, unknown>): Prom
     case 'save_wsjtx_settings':
       return null;
     case 'import_adif':
-      return { records: 0, imported: 0, duplicates: 0, rejected: [], adjusted: [], file_warnings: [] };
+      return {
+        records: 3218,
+        imported: 3204,
+        duplicates: 12,
+        merged: 9,
+        rejected: [[812, [{ severity: 'error', code: 'InvalidDate', field: 'QSO_DATE', detail: '20260231' }]]],
+        adjusted: [],
+        file_warnings: ['Windows-1252 erkannt, Umlaute umgewandelt'],
+        already_uploaded: { LOTW_QSL_SENT: 3110, EQSL_QSL_SENT: 2950, CLUBLOG_QSO_UPLOAD_STATUS: 3180 },
+      };
     case 'export_adif':
       return qsos.length;
     case 'lan_start':

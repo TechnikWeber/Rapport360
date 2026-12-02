@@ -6,7 +6,8 @@
   import { onMount, tick } from 'svelte';
   import ServicesPanel from './ServicesPanel.svelte';
   import RadioPanel from './RadioPanel.svelte';
-  import type { BnetzaStatus } from '../lib/types';
+  import type { BnetzaStatus, ImportReport, ServiceId } from '../lib/types';
+  import { SERVICE_FIELDS } from '../lib/qslstatus';
 
   let profile = $state<StationProfile>({
     id: '',
@@ -47,6 +48,7 @@
 
   onMount(() => {
     loadBnetza();
+    if (new URLSearchParams(location.search).has('import')) api.importAdif('demo.adi').then((r) => (importReport = r));
     if (app.settingsSection) {
       const id = app.settingsSection;
       app.settingsSection = null;
@@ -103,15 +105,45 @@
     refreshInfo();
   }
 
+  let importReport = $state<ImportReport | null>(null);
+  let importing = $state(false);
+
   async function importFile() {
     if (transport !== 'tauri') return;
     const { open } = await import('@tauri-apps/plugin-dialog');
     const path = await open({ multiple: false, filters: [{ name: 'ADIF', extensions: ['adi', 'adif', 'ADI', 'ADIF'] }] });
     if (typeof path !== 'string') return;
-    const r = await api.importAdif(path);
-    toast(t('settings.imported', { imported: r.imported, duplicates: r.duplicates, rejected: r.rejected.length }), 'success', undefined, 10000);
+    importing = true;
+    try {
+      importReport = await api.importAdif(path);
+    } catch (e) {
+      toast(String((e as Error).message), 'error');
+    } finally {
+      importing = false;
+    }
     refreshRecent();
     refreshInfo();
+  }
+
+  // Per service: how many of the imported QSOs are there already; the rest can be queued.
+  const importServices = $derived(
+    importReport
+      ? (Object.keys(SERVICE_FIELDS) as ServiceId[]).map((id) => ({
+          id,
+          name: SERVICE_FIELDS[id].name,
+          there: importReport!.already_uploaded[SERVICE_FIELDS[id].sent] ?? 0,
+          enabled: app.live?.uploads.enabled.includes(id) ?? false,
+        }))
+      : [],
+  );
+
+  async function uploadRest(id: ServiceId) {
+    try {
+      const n = await api.uploadBacklog(id);
+      toast(t('up.backlog.done', { n }), 'success');
+    } catch (e) {
+      toast(String((e as Error).message), 'error');
+    }
   }
 
   async function exportFile(charset: string) {
@@ -191,6 +223,47 @@
         <button class="btn" onclick={importFile}>{t('settings.import')}</button>
         <button class="btn" onclick={() => exportFile('ascii')}>{t('settings.export')}</button>
       </div>
+      {#if importing}<p class="muted">{t('import.running')}</p>{/if}
+      {#if importReport}
+        {@const r = importReport}
+        <div class="import-report" role="status">
+          <p>
+            <strong>{t('import.done', { imported: r.imported.toLocaleString(), records: r.records.toLocaleString() })}</strong>
+            {#if r.duplicates}· {t('import.duplicates', { n: r.duplicates })}{/if}
+            {#if r.merged}· {t('import.merged', { n: r.merged })}{/if}
+            {#if r.rejected.length}· <span class="err">{t('import.rejected', { n: r.rejected.length })}</span>{/if}
+          </p>
+          {#if r.imported}
+            <table class="svc-table">
+              <tbody>
+                {#each importServices as svc (svc.id)}
+                  <tr>
+                    <th scope="row">{svc.name}</th>
+                    <td>{t('import.there', { n: svc.there.toLocaleString() })}</td>
+                    <td>{t('import.missing', { n: (r.imported - svc.there).toLocaleString() })}</td>
+                    <td>
+                      {#if svc.enabled && r.imported - svc.there > 0}
+                        <button class="btn ghost small-btn" onclick={() => uploadRest(svc.id)}>{t('import.upload_rest')}</button>
+                      {/if}
+                    </td>
+                  </tr>
+                {/each}
+              </tbody>
+            </table>
+            <p class="muted small">{t('import.hint')}</p>
+          {/if}
+          {#if r.rejected.length || r.file_warnings.length}
+            <details>
+              <summary>{t('import.details')}</summary>
+              <ul class="small">
+                {#each r.file_warnings as w (w)}<li>{w}</li>{/each}
+                {#each r.rejected as [idx, iss] (idx)}<li>#{idx + 1}: {iss.map((i) => `${i.code} ${i.detail}`).join(', ')}</li>{/each}
+              </ul>
+            </details>
+          {/if}
+          <button class="btn ghost small-btn" onclick={() => (importReport = null)}>{t('import.close')}</button>
+        </div>
+      {/if}
       {#if app.info}<p class="muted small">{t('settings.datadir')}: <span class="mono">{app.info.data_dir}</span></p>{/if}
     </section>
   {/if}
@@ -320,6 +393,34 @@
     align-items: center;
     font-size: 0.9rem;
     grid-column: 1 / -1;
+  }
+  .import-report {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.7rem 0.8rem;
+    display: grid;
+    gap: 0.5rem;
+    margin: 0.6rem 0;
+  }
+  .import-report p {
+    margin: 0;
+  }
+  .svc-table {
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .svc-table th,
+  .svc-table td {
+    text-align: left;
+    padding: 0.2rem 0.9rem 0.2rem 0;
+    font-weight: normal;
+  }
+  .svc-table th {
+    font-weight: 600;
+  }
+  .small-btn {
+    padding: 0.15rem 0.6rem;
+    font-size: 0.8rem;
   }
   .err {
     color: var(--bad);

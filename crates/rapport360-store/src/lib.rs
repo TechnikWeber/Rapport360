@@ -90,6 +90,77 @@ pub struct ImportReport {
     pub adjusted: Vec<(usize, Vec<Issue>)>,
     /// Problems the ADIF reader repaired (encoding, lengths, …), as text.
     pub file_warnings: Vec<String>,
+    /// Duplicates that brought new upload or QSL states, merged into the QSO in the log.
+    #[serde(default)]
+    pub merged: usize,
+    /// Imported QSOs already at a service, per upload field (e.g. `LOTW_QSL_SENT`).
+    #[serde(default)]
+    pub already_uploaded: std::collections::BTreeMap<String, usize>,
+}
+
+/// Upload and confirmation fields: (sent, received) per service, plus paper QSL.
+const SERVICE_FLAGS: &[(&str, Option<&str>)] = &[
+    ("LOTW_QSL_SENT", Some("LOTW_QSL_RCVD")),
+    ("EQSL_QSL_SENT", Some("EQSL_QSL_RCVD")),
+    ("QRZCOM_QSO_UPLOAD_STATUS", None),
+    ("CLUBLOG_QSO_UPLOAD_STATUS", None),
+    ("DCL_QSL_SENT", Some("DCL_QSL_RCVD")),
+    ("QSL_SENT", Some("QSL_RCVD")),
+];
+/// Dates that go with the flags, merged together with them.
+const SERVICE_DATES: &[&str] = &[
+    "LOTW_QSLSDATE",
+    "LOTW_QSLRDATE",
+    "EQSL_QSLSDATE",
+    "EQSL_QSLRDATE",
+    "QRZCOM_QSO_UPLOAD_DATE",
+    "CLUBLOG_QSO_UPLOAD_DATE",
+    "DCL_QSLSDATE",
+    "DCL_QSLRDATE",
+    "QSLSDATE",
+    "QSLRDATE",
+];
+
+/// Upper-case flags; a confirmation means the QSO was uploaded there as well.
+fn normalize_service_flags(qso: &mut Qso) {
+    for (sent, rcvd) in SERVICE_FLAGS {
+        for f in [Some(*sent), *rcvd].into_iter().flatten() {
+            if let Some(v) = qso.extra.get_mut(f) {
+                *v = v.trim().to_ascii_uppercase();
+            }
+        }
+        if let Some(r) = rcvd {
+            if qso.extra.get(*r).map(String::as_str) == Some("Y")
+                && qso.extra.get(*sent).map(String::as_str) != Some("Y")
+                && *sent != "QSL_SENT"
+            {
+                qso.extra.insert((*sent).to_string(), "Y".into());
+            }
+        }
+    }
+}
+
+/// Takes "Y" flags (and their dates) from an imported duplicate; true when something changed.
+fn merge_service_flags(into: &mut Qso, from: &Qso) -> bool {
+    let mut changed = false;
+    for (sent, rcvd) in SERVICE_FLAGS {
+        for f in [Some(*sent), *rcvd].into_iter().flatten() {
+            if from.extra.get(f).map(String::as_str) == Some("Y")
+                && into.extra.get(f).map(String::as_str) != Some("Y")
+            {
+                into.extra.insert(f.to_string(), "Y".into());
+                changed = true;
+            }
+        }
+    }
+    if changed {
+        for d in SERVICE_DATES {
+            if let (Some(v), None) = (from.extra.get(*d), into.extra.get(*d)) {
+                into.extra.insert((*d).to_string(), v.clone());
+            }
+        }
+    }
+    changed
 }
 
 /// What an undo step reverted.
@@ -452,19 +523,39 @@ impl Store {
                 .collect(),
             ..Default::default()
         };
-        let mut accepted = Vec::new();
+        let mut accepted: Vec<Qso> = Vec::new();
+        let mut merges: Vec<Qso> = Vec::new();
         for (idx, rec) in file.records.iter().enumerate() {
             match Qso::from_adif(rec) {
                 Ok((mut qso, issues)) => {
                     if let Some(st) = &opts.station {
                         st.apply_to(&mut qso);
                     }
+                    normalize_service_flags(&mut qso);
                     if opts.skip_duplicates {
                         let window = Duration::minutes(5);
                         let in_file = accepted.iter().any(|a| same_contact(a, &qso, window));
-                        if in_file || self.find_duplicate(&qso, window)?.is_some() {
+                        if in_file {
                             report.duplicates += 1;
                             continue;
+                        }
+                        if let Some(mut existing) = self.find_duplicate(&qso, window)? {
+                            // e.g. a LoTW report after the log: keep the QSO, take the states
+                            if merge_service_flags(&mut existing, &qso) {
+                                merges.push(existing);
+                            }
+                            report.duplicates += 1;
+                            continue;
+                        }
+                    }
+                    for (sent, _) in SERVICE_FLAGS {
+                        if *sent != "QSL_SENT"
+                            && qso.extra.get(*sent).map(String::as_str) == Some("Y")
+                        {
+                            *report
+                                .already_uploaded
+                                .entry((*sent).to_string())
+                                .or_default() += 1;
                         }
                     }
                     if !issues.is_empty() {
@@ -491,6 +582,10 @@ impl Store {
         }
         tx.commit()?;
         report.imported = accepted.len();
+        for qso in &merges {
+            self.update_qso(qso)?;
+        }
+        report.merged = merges.len();
         Ok(report)
     }
 

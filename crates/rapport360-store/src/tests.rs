@@ -248,3 +248,46 @@ fn worked_calls_and_confirmation_match() {
             .is_none()
     );
 }
+
+#[test]
+fn import_keeps_and_merges_upload_states() {
+    let mut s = Store::open_in_memory().unwrap();
+    let opts = ImportOptions {
+        station: None,
+        skip_duplicates: true,
+    };
+    // From another logger: one QSO at LoTW and confirmed there (sent flag missing), one at Club Log.
+    let log = "<EOH>\n<CALL:6>DL1ABC<QSO_DATE:8>20261201<TIME_ON:4>1200<BAND:3>20m<MODE:3>SSB<LOTW_QSL_RCVD:1>y<eor>\n\
+               <CALL:6>OE3XYZ<QSO_DATE:8>20261201<TIME_ON:4>1210<BAND:3>40m<MODE:2>CW<CLUBLOG_QSO_UPLOAD_STATUS:1>Y<eor>\n";
+    let r = s.import_adif(log.as_bytes(), &opts).unwrap();
+    assert_eq!(r.imported, 2);
+    assert_eq!(r.already_uploaded.get("LOTW_QSL_SENT"), Some(&1));
+    assert_eq!(
+        r.already_uploaded.get("CLUBLOG_QSO_UPLOAD_STATUS"),
+        Some(&1)
+    );
+    // nothing to upload to LoTW for the confirmed one
+    assert_eq!(s.enqueue_backlog("lotw", "LOTW_QSL_SENT").unwrap(), 1);
+
+    // A LoTW report afterwards: the duplicate brings the confirmation into the log.
+    let report = "<EOH>\n<CALL:6>OE3XYZ<QSO_DATE:8>20261201<TIME_ON:6>121000<BAND:3>40M<MODE:2>CW<LOTW_QSL_SENT:1>Y<LOTW_QSL_RCVD:1>Y<LOTW_QSLRDATE:8>20261202<eor>\n";
+    let r2 = s.import_adif(report.as_bytes(), &opts).unwrap();
+    assert_eq!((r2.imported, r2.duplicates, r2.merged), (0, 1, 1));
+    let oe = s
+        .recent(10)
+        .unwrap()
+        .into_iter()
+        .find(|q| q.call == "OE3XYZ")
+        .unwrap();
+    assert_eq!(oe.extra.get("LOTW_QSL_RCVD").map(String::as_str), Some("Y"));
+    assert_eq!(
+        oe.extra.get("LOTW_QSLRDATE").map(String::as_str),
+        Some("20261202")
+    );
+    assert_eq!(
+        oe.extra
+            .get("CLUBLOG_QSO_UPLOAD_STATUS")
+            .map(String::as_str),
+        Some("Y")
+    );
+}
