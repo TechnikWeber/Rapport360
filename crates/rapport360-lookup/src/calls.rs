@@ -127,6 +127,22 @@ impl CallIndex {
         }
     }
 
+    /// Name and QTH known without the network: from the log first, then the BNetzA list.
+    pub fn known(&self, call: &str) -> (Option<String>, Option<String>) {
+        let worked = self.worked.get(call);
+        let bnetza = self.bnetza.get(call);
+        (
+            worked
+                .and_then(|w| w.name.clone())
+                .or_else(|| bnetza.map(|b| b.0.clone()))
+                .filter(|n| !n.is_empty()),
+            worked
+                .and_then(|w| w.qth.clone())
+                .or_else(|| bnetza.and_then(|b| b.1.clone()))
+                .filter(|q| !q.is_empty()),
+        )
+    }
+
     pub fn len(&self) -> usize {
         self.entries.len() + self.worked.len()
     }

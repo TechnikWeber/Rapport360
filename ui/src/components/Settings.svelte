@@ -22,6 +22,12 @@
   let lanBusy = $state(false);
 
   let bnetza = $state<BnetzaStatus | null>(null);
+  let freqSuggest = $state(true);
+  try {
+    freqSuggest = localStorage.getItem('r360-freq-suggest') !== '0';
+  } catch {
+    /* ignore */
+  }
 
   async function loadBnetza() {
     bnetza = await api.bnetzaStatus().catch(() => null);
@@ -225,6 +231,21 @@
           <option value="en">English</option>
         </select>
       </div>
+      <label class="check span2">
+        <input
+          type="checkbox"
+          checked={freqSuggest}
+          onchange={(e) => {
+            freqSuggest = (e.currentTarget as HTMLInputElement).checked;
+            try {
+              localStorage.setItem('r360-freq-suggest', freqSuggest ? '1' : '0');
+            } catch {
+              /* ignore */
+            }
+          }}
+        />
+        {t('settings.freqsuggest')}
+      </label>
       <div class="field">
         <label for="theme">{t('settings.theme')}</label>
         <select id="theme" class="input" bind:value={theme} onchange={() => applyTheme(theme)}>
@@ -292,6 +313,13 @@
   }
   .small {
     font-size: 0.8rem;
+  }
+  .check {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+    font-size: 0.9rem;
+    grid-column: 1 / -1;
   }
   .err {
     color: var(--bad);

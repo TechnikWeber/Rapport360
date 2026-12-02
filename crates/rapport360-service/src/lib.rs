@@ -338,7 +338,24 @@ impl Core {
         }
     }
 
-    pub fn log_qso(&self, draft: QsoDraft) -> CmdResult<LogResult> {
+    pub fn log_qso(&self, mut draft: QsoDraft) -> CmdResult<LogResult> {
+        // Logged before the lookup answered (a quick Enter): name and QTH from the log and the
+        // BNetzA list, which need no network.
+        let empty = |v: &Option<String>| v.as_deref().is_none_or(|s| s.trim().is_empty());
+        if empty(&draft.name) || empty(&draft.qth) {
+            let base = rapport360_core::callsign::base_call(&draft.call);
+            let (name, qth) = self
+                .calls
+                .read()
+                .unwrap_or_else(|e| e.into_inner())
+                .known(&base);
+            if empty(&draft.name) {
+                draft.name = name;
+            }
+            if empty(&draft.qth) {
+                draft.qth = qth;
+            }
+        }
         let station = self.store().default_station()?;
         let (mut qso, mut issues) =
             draft

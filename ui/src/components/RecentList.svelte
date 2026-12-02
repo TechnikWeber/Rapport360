@@ -30,10 +30,11 @@
       </thead>
       <tbody>
         {#each qsos as q (q.id)}
-          <tr>
+          <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+          <tr class:clickable={!!onselect} onclick={() => onselect?.(q)}>
             <td class="mono muted">{fmtDateTime(q.start)}</td>
             <td class="mono call">
-              {#if onselect}<button class="call-btn mono" onclick={() => onselect(q)}>{q.call}</button>{:else}{q.call}{/if}
+              {#if onselect}<button class="call-btn mono" onclick={(e) => { e.stopPropagation(); onselect(q); }}>{q.call}</button>{:else}{q.call}{/if}
             </td>
             <td class="mono">{q.band ?? ''}</td>
             <td class="mono">{q.submode ?? q.mode}</td>
@@ -41,7 +42,7 @@
             <td>{q.name ?? ''}</td>
             {#if ondelete}
               <td class="act">
-                <button class="btn ghost" aria-label={`${t('book.delete')} ${q.call}`} onclick={() => ondelete(q)}>✕</button>
+                <button class="btn ghost" aria-label={`${t('book.delete')} ${q.call}`} onclick={(e) => { e.stopPropagation(); ondelete(q); }}>✕</button>
               </td>
             {/if}
           </tr>
@@ -84,6 +85,12 @@
   }
   .call {
     font-weight: 700;
+  }
+  tr.clickable {
+    cursor: pointer;
+  }
+  tr.clickable:hover td {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
   }
   .call-btn {
     background: none;

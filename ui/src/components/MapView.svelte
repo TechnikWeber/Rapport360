@@ -400,7 +400,8 @@
     width: 100%;
     height: auto;
     display: block;
-    max-height: 72vh;
+    /* the whole screen fits the window: header, controls and timeline included */
+    max-height: max(16rem, calc(100dvh - 22rem));
   }
   .own-country {
     fill: color-mix(in srgb, var(--accent) 10%, transparent);
