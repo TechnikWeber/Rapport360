@@ -3457,7 +3457,7 @@ checksum = "f2d43a8c8c74056248124068fde0df374d1ddf9039e747d190f01c36faeaab08"
 
 [[package]]
 name = "rapport360-adif"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "deunicode",
  "encoding_rs",
@@ -3465,7 +3465,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-app"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "directories",
  "keyring",
@@ -3488,7 +3488,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-cli"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "clap",
@@ -3506,7 +3506,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-core"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "rapport360-adif",
@@ -3519,7 +3519,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-dxcc"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "rapport360-core",
  "serde",
@@ -3528,7 +3528,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-geo"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
@@ -3536,7 +3536,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-lookup"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "async-trait",
  "chrono",
@@ -3554,7 +3554,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-rig"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "rapport360-lookup",
@@ -3567,7 +3567,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-service"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "axum",
  "chrono",
@@ -3592,7 +3592,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-store"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "rapport360-adif",
@@ -3607,7 +3607,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-timeguard"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "serde",
@@ -3616,7 +3616,7 @@ dependencies = [
 
 [[package]]
 name = "rapport360-upload"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "chrono",
  "rapport360-adif",

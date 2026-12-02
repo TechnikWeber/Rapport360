@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.3.0 – 2026-12-02
+
+Logging that knows what is new, station profiles for clubs and training, upload states per QSO, and a command palette.
+
+- **Logging form:** the UTC clock above the reports (a click turns it into a time field); band and mode preselect a frequency from the IARU band plan with two alternatives; modes grouped and coloured (voice, CW, digital, digital voice), SSB with a USB/LSB switch set by band; a quick Enter keeps name and QTH (from the log and the BNetzA list); rows of the list open the editor, Ctrl+E opens the last QSO.
+- **New-one hints:** new country, a country new on this band or kind of mode, new DOK, new locator square on VHF and up, first QSO in a mode.
+- **Notes per callsign,** shown with every lookup.
+- **Command palette (Ctrl+K)** for everything without a button of its own.
+- **Status marks per QSO** like a messenger: saved, at every service, confirmed, rejected, changed after the upload. Corrections are uploaded again (QRZ.com replaces).
+- **ADIF import keeps upload and confirmation states** and merges them into QSOs already in the log; a report per service uploads the missing ones.
+- **Station profiles** switched in the header: home, portable, club station (operator field), training operation (trainee field); licence class A, E or N with warnings about band and power (AFuV annex 1).
+- **Map:** Europe and own-country views with finer coastlines; the great-circle view is a toggle of its own.
+- **Sources:** PSK Reporter at most every five minutes as its operator asks; WWFF spots; the last APRS position from aprs.fi with your own key.
+- **Modes:** FT2, FST4, JTTY, VARA HF/FM, FreeDATA, SCAMP and M17 (ADIF 3.1.8).
+- **Fixes:** the name of the previous station no longer stays in the form; the AppImage draws with the CPU, as its WebKit crashed with current Mesa; the map fits the window.
+
 ## 0.2.0 – 2026-12-01
 
 Uploads, rig control and WSJT-X, the BNetzA list with suggestions while typing, editing QSOs, a
