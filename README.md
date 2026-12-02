@@ -2,16 +2,16 @@
 
 <p>
   <img alt="Status: alpha" src="https://img.shields.io/badge/status-alpha-orange">
-  <a href="https://github.com/TechnikWeber/rapport360/releases"><img alt="Download" src="https://img.shields.io/github/v/release/TechnikWeber/rapport360?include_prereleases&label=download&color=2ea44f"></a>
-  <a href="https://github.com/TechnikWeber/rapport360/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/TechnikWeber/rapport360/total?color=blue"></a>
-  <a href="https://github.com/TechnikWeber/rapport360/actions/workflows/ci.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/rapport360/ci.yml?branch=main&label=build"></a>
+  <a href="https://github.com/TechnikWeber/Rapport360/releases"><img alt="Download" src="https://img.shields.io/github/v/release/TechnikWeber/Rapport360?include_prereleases&label=download&color=2ea44f"></a>
+  <a href="https://github.com/TechnikWeber/Rapport360/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/TechnikWeber/Rapport360/total?color=blue"></a>
+  <a href="https://github.com/TechnikWeber/Rapport360/actions/workflows/ci.yml"><img alt="Build" src="https://img.shields.io/github/actions/workflow/status/TechnikWeber/Rapport360/ci.yml?branch=main&label=build"></a>
   <img alt="Platform: Linux | Windows | macOS" src="https://img.shields.io/badge/platform-Linux%20%7C%20Windows%20%7C%20macOS-blue">
   <img alt="UI: English | Deutsch" src="https://img.shields.io/badge/UI-English%20%7C%20Deutsch-informational">
   <a href="LICENSE"><img alt="License: MPL-2.0" src="https://img.shields.io/badge/license-MPL--2.0-green"></a>
 </p>
 
 <p>
-  <a href="https://github.com/TechnikWeber/rapport360/releases"><b>Download</b></a> &nbsp;·&nbsp;
+  <a href="https://github.com/TechnikWeber/Rapport360/releases"><b>Download</b></a> &nbsp;·&nbsp;
   <a href="#download"><b>Install</b></a> &nbsp;·&nbsp;
   <a href="docs/ROADMAP.md"><b>Roadmap</b></a> &nbsp;·&nbsp;
   <a href="docs/concept.md"><b>Concept</b></a> &nbsp;·&nbsp;
@@ -120,7 +120,7 @@ The same screen works on a phone over the network, and in dark mode:
 
 ## Download
 
-Pick the file for your system from the [releases](https://github.com/TechnikWeber/rapport360/releases).
+Pick the file for your system from the [releases](https://github.com/TechnikWeber/Rapport360/releases).
 
 **Desktop app:**
 

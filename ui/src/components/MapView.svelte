@@ -1,12 +1,12 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { geoPath, geoNaturalEarth1, geoAzimuthalEquidistant, geoGraticule10, geoCircle, geoDistance } from 'd3-geo';
+  import { geoPath, geoNaturalEarth1, geoAzimuthalEquidistant, geoAzimuthalEqualArea, geoGraticule10, geoCircle, geoDistance, geoContains } from 'd3-geo';
   import { feature, mesh } from 'topojson-client';
   import type { Topology, GeometryCollection } from 'topojson-specification';
-  import type { Feature, FeatureCollection, Geometry, MultiLineString } from 'geojson';
+  import type { Feature, FeatureCollection, Geometry, MultiLineString, MultiPolygon, Polygon } from 'geojson';
   import worldData from 'world-atlas/countries-110m.json';
   import { api } from '../lib/api';
-  import { t } from '../lib/i18n.svelte';
+  import { t, i18n } from '../lib/i18n.svelte';
   import { fmtDate, fmtDateTime, fmtKm } from '../lib/format';
   import type { MapData, MapPoint } from '../lib/types';
 
@@ -14,7 +14,21 @@
   const world = worldData as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
   const land = feature(world, world.objects.land) as FeatureCollection | Feature;
   const borders = mesh(world, world.objects.countries, (a, b) => a !== b);
+  const countries = (feature(world, world.objects.countries) as FeatureCollection).features;
   const graticule = geoGraticule10();
+  // Europe as amateur radio sees it: Iceland to the Urals' foothills, North Cape to the Canaries.
+  const EUROPE: Feature = {
+    type: 'Feature',
+    properties: {},
+    geometry: { type: 'MultiPoint', coordinates: [[-24, 35], [40, 35], [40, 71], [-24, 71], [10, 72], [10, 34]] },
+  };
+  // ISO 3166 numeric → alpha-2 for the country button's name in the UI language.
+  const ALPHA2: Record<string, string> = {
+    '276': 'DE', '040': 'AT', '756': 'CH', '528': 'NL', '056': 'BE', '442': 'LU', '250': 'FR', '380': 'IT',
+    '724': 'ES', '620': 'PT', '826': 'GB', '372': 'IE', '208': 'DK', '752': 'SE', '578': 'NO', '246': 'FI',
+    '616': 'PL', '203': 'CZ', '703': 'SK', '348': 'HU', '705': 'SI', '191': 'HR', '840': 'US', '124': 'CA',
+    '036': 'AU', '392': 'JP', '300': 'GR', '642': 'RO', '100': 'BG', '233': 'EE', '428': 'LV', '440': 'LT',
+  };
   const EARTH_KM_PER_DEG = 111.195;
 
   const BAND_COLORS: Record<string, string> = {
@@ -24,7 +38,21 @@
   };
 
   let data = $state<MapData | null>(null);
-  let kind = $state<'world' | 'azimuthal'>('world');
+  let region = $state<'world' | 'europe' | 'country'>('world');
+  let greatCircle = $state(false);
+  // Finer coastlines and borders (1:50 million) for Europe and the country, loaded when needed.
+  let detail = $state<{ land: FeatureCollection | Feature; borders: MultiLineString; countries: Feature[] } | null>(null);
+  $effect(() => {
+    if (region === 'world' || detail) return;
+    import('world-atlas/countries-50m.json').then((m) => {
+      const fine = m.default as unknown as Topology<{ countries: GeometryCollection; land: GeometryCollection }>;
+      detail = {
+        land: feature(fine, fine.objects.land) as FeatureCollection | Feature,
+        borders: mesh(fine, fine.objects.countries, (a, b) => a !== b),
+        countries: (feature(fine, fine.objects.countries) as FeatureCollection).features,
+      };
+    });
+  });
   let layers = $state({ points: true, lines: true, labels: false, grid: false });
   let cutoff = $state(0);
   let playing = $state(false);
@@ -32,6 +60,9 @@
   let frame = 0;
 
   onMount(() => {
+    // `?region=europe|country` for screenshots
+    const r = new URLSearchParams(location.search).get('region');
+    if (r === 'europe' || r === 'country') region = r;
     api.mapData().then((d) => {
       data = d;
       cutoff = maxTime();
@@ -50,8 +81,35 @@
   const farthest = $derived([...visible].filter((p) => p.distance_km != null).sort((a, b) => b.distance_km! - a.distance_km!).slice(0, 5));
 
   const W = 960;
-  const H = $derived(kind === 'world' ? 500 : 900);
-  const azimuthal = $derived(kind === 'azimuthal' && !!data?.home);
+  const azimuthal = $derived(region === 'world' && greatCircle && !!data?.home);
+  const H = $derived(region !== 'world' ? 720 : azimuthal ? 900 : 500);
+
+  // The country (the part of it) the station is in, for the country view.
+  const homeCountry = $derived.by(() => {
+    const home = data?.home;
+    if (!home) return null;
+    const pt: [number, number] = [home.lon, home.lat];
+    const c = (detail?.countries ?? countries).find((f) => geoContains(f, pt));
+    if (!c) return null;
+    let shape: Feature = c;
+    if (c.geometry.type === 'MultiPolygon') {
+      // Only the polygon with the station: mainland France, not French Guiana.
+      const poly = (c.geometry as MultiPolygon).coordinates.find((p) =>
+        geoContains({ type: 'Polygon', coordinates: p } as Polygon, pt),
+      );
+      if (poly) shape = { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: poly } };
+    }
+    const code = ALPHA2[String(c.id)];
+    let name = (c.properties as { name?: string } | null)?.name ?? '';
+    if (code) {
+      try {
+        name = new Intl.DisplayNames([i18n.lang], { type: 'region' }).of(code) ?? name;
+      } catch {
+        /* keep the English name */
+      }
+    }
+    return { shape, name };
+  });
 
   const projection = $derived.by(() => {
     const home = data?.home;
@@ -61,8 +119,26 @@
         .clipAngle(179.9)
         .fitExtent([[10, 10], [W - 10, H - 10]], { type: 'Sphere' });
     }
+    if (region !== 'world') {
+      const target = region === 'country' && homeCountry ? homeCountry.shape : EUROPE;
+      const [lon, lat] = region === 'europe' ? [12, 54] : centroidOf(target);
+      return geoAzimuthalEqualArea()
+        .rotate([-lon, -lat])
+        .fitExtent([[24, 24], [W - 24, H - 24]], target)
+        .clipExtent([[0, 0], [W, H]]);
+    }
     return geoNaturalEarth1().fitExtent([[10, 10], [W - 10, H - 10]], { type: 'Sphere' });
   });
+
+  function centroidOf(f: Feature): [number, number] {
+    const pts: number[][] = [];
+    const g = f.geometry as Polygon;
+    for (const ring of g.coordinates ?? []) pts.push(...ring);
+    if (!pts.length) return [10, 51];
+    const lon = pts.reduce((a, p) => a + p[0], 0) / pts.length;
+    const lat = pts.reduce((a, p) => a + p[1], 0) / pts.length;
+    return [lon, lat];
+  }
   const path = $derived(geoPath(projection));
 
   const rings = $derived.by(() => {
@@ -134,10 +210,30 @@
   <div class="head">
     <h1 id="map-title">{t('map.title')}</h1>
     <div class="controls">
-      <div class="toggle-group" role="group" aria-label={t('map.projection')}>
-        <button aria-pressed={kind === 'world'} onclick={() => (kind = 'world')}>{t('map.proj.world')}</button>
-        <button aria-pressed={kind === 'azimuthal'} disabled={!data?.home} onclick={() => (kind = 'azimuthal')}>{t('map.proj.azimuthal')}</button>
+      <div class="view">
+        <div class="toggle-group" role="group" aria-label={t('map.projection')}>
+          <button aria-pressed={region === 'world'} onclick={() => (region = 'world')}>{t('map.proj.world')}</button>
+          <button aria-pressed={region === 'europe'} onclick={() => (region = 'europe')}>{t('map.region.europe')}</button>
+          {#if homeCountry}
+            <button aria-pressed={region === 'country'} onclick={() => (region = 'country')}>{homeCountry.name}</button>
+          {/if}
+        </div>
+        <button
+          class="gc-toggle"
+          aria-pressed={azimuthal}
+          disabled={!data?.home}
+          onclick={() => {
+            greatCircle = !azimuthal;
+            region = 'world';
+          }}
+          title={t('map.proj.azimuthal.hint')}
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.2" /></svg>
+          {t('map.proj.azimuthal')}
+        </button>
       </div>
+      <span class="sep" aria-hidden="true"></span>
+      <span class="layers-label">{t('map.show')}</span>
       <div class="toggle-group" role="group" aria-label={t('map.layers')}>
         <button aria-pressed={layers.points} onclick={() => (layers.points = !layers.points)}>{t('map.layer.points')}</button>
         <button aria-pressed={layers.lines} onclick={() => (layers.lines = !layers.lines)}>{t('map.layer.lines')}</button>
@@ -150,11 +246,12 @@
   {#if data && !data.home}<p class="note">{t('map.no_home')}</p>{/if}
 
   <div class="card frame">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('map.title')}: ${summary}`}>
+    <svg class="map" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${t('map.title')}: ${summary}`}>
       <path class="sphere" d={path({ type: 'Sphere' }) ?? ''} />
       <path class="graticule" d={path(graticule) ?? ''} />
-      <path class="land" d={path(land) ?? ''} />
-      <path class="borders" d={path(borders) ?? ''} />
+      <path class="land" d={path(region !== 'world' && detail ? detail.land : land) ?? ''} />
+      {#if region === 'country' && homeCountry}<path class="own-country" d={path(homeCountry.shape) ?? ''} />{/if}
+      <path class="borders" d={path(region !== 'world' && detail ? detail.borders : borders) ?? ''} />
       {#if layers.grid}
         <path class="grid" d={path(gridLines) ?? ''} />
         {#each gridLabels as g (g.name)}
@@ -245,7 +342,52 @@
   .controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    gap: 0.6rem 0.75rem;
+    align-items: center;
+  }
+  .view {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  .gc-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    border-radius: 999px;
+    padding: 0.35rem 0.8rem;
+    cursor: pointer;
+    font-size: 0.85rem;
+    min-height: 2.2rem;
+  }
+  .gc-toggle svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.6;
+  }
+  .gc-toggle[aria-pressed='true'] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--on-accent, #fff);
+  }
+  .gc-toggle:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .sep {
+    width: 1px;
+    align-self: stretch;
+    background: var(--border);
+    margin: 0 0.25rem;
+  }
+  .layers-label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
   }
   .controls button {
     font-family: var(--font-ui);
@@ -254,11 +396,15 @@
     padding: 0.5rem;
     overflow: hidden;
   }
-  svg {
+  svg.map {
     width: 100%;
     height: auto;
     display: block;
     max-height: 72vh;
+  }
+  .own-country {
+    fill: color-mix(in srgb, var(--accent) 10%, transparent);
+    stroke: none;
   }
   .sphere {
     fill: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
@@ -303,7 +449,7 @@
     stroke-width: 1;
     opacity: 0.45;
   }
-  circle {
+  svg.map circle {
     stroke: var(--surface);
     stroke-width: 1;
     cursor: pointer;

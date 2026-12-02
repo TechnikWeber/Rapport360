@@ -22,7 +22,7 @@ use serde::{Deserialize, Serialize};
 pub const USER_AGENT: &str = concat!(
     "Rapport360/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/TechnikWeber/rapport360)"
+    " (+https://github.com/TechnikWeber/Rapport360)"
 );
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]

@@ -1,7 +1,7 @@
 # Rapport360: notes for Claude
 
 Amateur radio logbook with Rufzeichen-360 (everything known about the other station). Rust,
-Tauri 2, Svelte 5; MPL-2.0, public at github.com/TechnikWeber/rapport360. The maintainer is
+Tauri 2, Svelte 5; MPL-2.0, public at github.com/TechnikWeber/Rapport360. The maintainer is
 DL4PW.
 
 ## Working rules
@@ -17,7 +17,10 @@ DL4PW.
 - Before each commit: `cargo fmt --all`, `cargo clippy --workspace --all-targets -- -D warnings`,
   `cargo test --workspace --exclude rapport360-app`; after front-end changes also `pnpm check`
   and `pnpm build` in `ui/`.
-- Release whenever more than a bug fix has landed (see Releases).
+- For now (since 2026-12-02) build and present locally: after a change, build the app on this
+  machine and open it on the maintainer's desktop (normally `pnpm tauri dev`; a release build
+  with `pnpm tauri build --no-bundle` only when it matters, e.g. performance or packaging), instead of tagging releases and waiting for
+  GitHub's builds. Commit and push still; release only when the maintainer asks.
 - README images show the German UI, made from the mock backend with `pnpm screenshots`; look at
   them before committing. Never real people's data in images or docs.
 

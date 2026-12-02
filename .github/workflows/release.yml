@@ -195,7 +195,7 @@ jobs:
               deb_arch=$([ "${{ matrix.arch }}" = x86_64 ] && echo amd64 || echo arm64)
               # Packed again with update information and a .zsync file, so AppImageUpdate and Gear
               # Lever find new releases.
-              update="gh-releases-zsync|TechnikWeber|rapport360|latest|Rapport360-Desktop-*-${{ matrix.arch }}.AppImage.zsync"
+              update="gh-releases-zsync|TechnikWeber|Rapport360|latest|Rapport360-Desktop-*-${{ matrix.arch }}.AppImage.zsync"
               for f in "$bundle"/appimage/*.AppImage; do
                 work=$(mktemp -d)
                 src=$(realpath "$f")
@@ -235,7 +235,7 @@ jobs:
       - name: Checksums and notes
         run: |
           (cd dist && sha256sum * > SHA256SUMS.txt)
-          base="https://github.com/TechnikWeber/rapport360/releases/download/$GITHUB_REF_NAME"
+          base="https://github.com/TechnikWeber/Rapport360/releases/download/$GITHUB_REF_NAME"
           {
             echo "### Which file do I need?"
             echo

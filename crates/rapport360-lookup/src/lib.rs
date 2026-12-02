@@ -30,7 +30,7 @@ pub use providers::{default_providers, load_eqsl_ag, load_lotw};
 pub const USER_AGENT: &str = concat!(
     "Rapport360/",
     env!("CARGO_PKG_VERSION"),
-    " (+https://github.com/TechnikWeber/rapport360)"
+    " (+https://github.com/TechnikWeber/Rapport360)"
 );
 
 /// Where a piece of information came from.

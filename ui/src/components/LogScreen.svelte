@@ -130,10 +130,21 @@
     return /^[A-Z0-9/]{3,}$/.test(c) && /\d/.test(c) && /[A-Z]/.test(c);
   }
 
+  /** Empties the fields that came from the lookup of another callsign. */
+  function dropAutofilled() {
+    if ('name' in autofilled) name = '';
+    if ('qth' in autofilled) qth = '';
+    if ('grid' in autofilled) grid = '';
+    if ('dok' in autofilled) dok = '';
+    autofilled = {};
+  }
+
   function onCallInput() {
     call = call.toUpperCase().replace(/\s+/g, '').replace(/[ØΦ∅]/g, '0');
     issues = issues.filter((i) => i.field !== 'CALL');
     clearTimeout(lookupTimer);
+    // Name, QTH and locator belong to the station that was looked up, not to the new callsign.
+    if (call !== lookupCall) dropAutofilled();
     if (!plausible(call)) {
       lookupView = null;
       lookupLoading = false;
@@ -168,11 +179,12 @@
       ['grid', p.gridsquare ?? last?.gridsquare, p.gridsquare ? p.field_sources.gridsquare : 'own_log'],
       ['dok', last?.dok, 'own_log'],
     ];
+    dropAutofilled();
     const next: Record<string, string> = {};
     for (const [field, value, source] of candidates) {
       if (!value) continue;
       const current = { name, qth, grid, dok }[field as 'name' | 'qth' | 'grid' | 'dok'];
-      if (current && !(field in autofilled)) continue; // operator typed something
+      if (current) continue; // the operator typed something
       if (field === 'name') name = value;
       if (field === 'qth') qth = value;
       if (field === 'grid') grid = value;
