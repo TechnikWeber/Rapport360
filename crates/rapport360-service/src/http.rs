@@ -206,6 +206,11 @@ struct LimitArgs {
 }
 
 #[derive(Deserialize)]
+struct IdsArgs {
+    ids: Vec<Uuid>,
+}
+
+#[derive(Deserialize)]
 struct IdArgs {
     id: Uuid,
 }
@@ -252,6 +257,7 @@ pub async fn dispatch(core: &Arc<Core>, command: &str, args: Value) -> CmdResult
         }
         "live_state" => json(core.live_state()),
         "get_qso" => json(core.get_qso(parse::<IdArgs>(args)?.id)?),
+        "upload_states" => json(core.upload_states(&parse::<IdsArgs>(args)?.ids)?),
         "update_qso" => json(core.update_qso(parse::<QsoArgs>(args)?.qso)?),
         "time_fix_steps" => json(Vec::<rapport360_timeguard::FixStep>::new()),
         other => Err(CmdError::msg(format!(

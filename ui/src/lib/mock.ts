@@ -1,6 +1,7 @@
 // In-memory backend for `pnpm dev` in a plain browser (no Rust needed) and for
 // the README screenshots. All callsigns and names here are made up.
 import type {
+  QsoUploadState,
   LiveState,
   LookupView,
   MapData,
@@ -25,10 +26,10 @@ const iso = (msAgo: number) => new Date(now - msAgo).toISOString();
 const H = 3600e3;
 const D = 24 * H;
 const qsos: Qso[] = [
-  { id: '1', call: 'OE3XYZ', start: iso(1 * H), band: '40m', freq_hz: 7_142_000, mode: 'SSB', submode: 'LSB', rst_sent: '59', rst_rcvd: '57', name: 'Franz', qth: 'St. Pölten', gridsquare: 'JN78', my_gridsquare: 'JO62QM' },
-  { id: '2', call: 'DL1ABC', start: iso(1 * D), band: '80m', freq_hz: 3_650_000, mode: 'SSB', submode: 'LSB', rst_sent: '59', rst_rcvd: '59', name: 'Hans', qth: 'Bühl', gridsquare: 'JN48KG', dok: 'A01', my_gridsquare: 'JO62QM' },
-  { id: '3', call: 'W1AW', start: iso(5 * D), band: '20m', freq_hz: 14_025_000, mode: 'CW', rst_sent: '599', rst_rcvd: '579', gridsquare: 'FN31PR', my_gridsquare: 'JO62QM' },
-  { id: '4', call: 'VK2XYZ', start: iso(40 * D), band: '20m', freq_hz: 14_074_000, mode: 'FT8', rst_sent: '-12', rst_rcvd: '-18', gridsquare: 'QF56', my_gridsquare: 'JO62QM' },
+  { id: '1', call: 'OE3XYZ', start: iso(1 * H), band: '40m', freq_hz: 7_142_000, mode: 'SSB', submode: 'LSB', rst_sent: '59', rst_rcvd: '57', name: 'Franz', qth: 'St. Pölten', gridsquare: 'JN78', my_gridsquare: 'JO62QM', extra: { LOTW_QSL_SENT: 'Y', EQSL_QSL_SENT: 'Y', DCL_QSL_SENT: 'Y' } },
+  { id: '2', call: 'DL1ABC', start: iso(1 * D), band: '80m', freq_hz: 3_650_000, mode: 'SSB', submode: 'LSB', rst_sent: '59', rst_rcvd: '59', name: 'Hans', qth: 'Bühl', gridsquare: 'JN48KG', dok: 'A01', my_gridsquare: 'JO62QM', extra: { LOTW_QSL_SENT: 'Y', EQSL_QSL_SENT: 'Y', CLUBLOG_QSO_UPLOAD_STATUS: 'Y', DCL_QSL_SENT: 'Y' } },
+  { id: '3', call: 'W1AW', start: iso(5 * D), band: '20m', freq_hz: 14_025_000, mode: 'CW', rst_sent: '599', rst_rcvd: '579', gridsquare: 'FN31PR', my_gridsquare: 'JO62QM', extra: { LOTW_QSL_SENT: 'Y', LOTW_QSL_RCVD: 'Y', EQSL_QSL_SENT: 'Y', CLUBLOG_QSO_UPLOAD_STATUS: 'Y', DCL_QSL_SENT: 'Y' } },
+  { id: '4', call: 'VK2XYZ', start: iso(40 * D), band: '20m', freq_hz: 14_074_000, mode: 'FT8', rst_sent: '-12', rst_rcvd: '-18', gridsquare: 'QF56', my_gridsquare: 'JO62QM', extra: { LOTW_QSL_SENT: 'N', EQSL_QSL_SENT: 'Y', CLUBLOG_QSO_UPLOAD_STATUS: 'Y', DCL_QSL_SENT: 'Y' , APP_RAPPORT360_CHANGED: 'lotw' } },
   { id: '5', call: 'JA1XYZ', start: iso(120 * D), band: '15m', freq_hz: 21_074_000, mode: 'FT8', rst_sent: '-08', rst_rcvd: '-15', gridsquare: 'PM95', my_gridsquare: 'JO62QM' },
   { id: '6', call: 'EA8XYZ', start: iso(200 * D), band: '10m', freq_hz: 28_400_000, mode: 'SSB', submode: 'USB', rst_sent: '59', rst_rcvd: '59', gridsquare: 'IL18', my_gridsquare: 'JO62QM' },
   { id: '7', call: 'DL1ABC', start: iso(300 * D), band: '40m', freq_hz: 7_030_000, mode: 'CW', rst_sent: '599', rst_rcvd: '599', name: 'Hans', gridsquare: 'JN48KG', dok: 'A01', my_gridsquare: 'JO62QM' },
@@ -252,11 +253,20 @@ export async function mock(command: string, args: Record<string, unknown>): Prom
     }
     case 'lookup':
       return lookup(String(args.callsign));
+    case 'upload_states':
+      // the newest QSO waits for Club Log, EA8XYZ was rejected by eQSL
+      return qsos.flatMap((q, i): QsoUploadState[] =>
+        i === 0
+          ? [{ qso_id: q.id, service: 'clublog', state: 'pending', error: null }]
+          : q.call === 'EA8XYZ'
+            ? [{ qso_id: q.id, service: 'eqsl', state: 'failed', error: 'Bad record: date out of range' }]
+            : [],
+      );
     case 'live_state':
       return {
         rig: { connected: true, freq_hz: 14_250_000, mode: 'SSB', submode: 'USB', radio_mode: 'USB', transmitting: false, name: 'IC-7300', error: null, updated_at: new Date().toISOString() },
         wsjtx: null,
-        uploads: { pending: 5, failed: 1, errors: [] },
+        uploads: { enabled: ['lotw', 'eqsl', 'clublog', 'dcl'], pending: 5, failed: 1, errors: [] },
         log_version: logVersion,
       } satisfies LiveState;
     case 'time_status':

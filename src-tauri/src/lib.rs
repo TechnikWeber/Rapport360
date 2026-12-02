@@ -287,6 +287,14 @@ async fn geocode(state: State<'_, AppState>, query: String) -> CmdResult<Vec<Pla
 }
 
 #[tauri::command]
+fn upload_states(
+    state: State<'_, AppState>,
+    ids: Vec<uuid::Uuid>,
+) -> CmdResult<Vec<rapport360_service::QsoUploadState>> {
+    state.core.upload_states(&ids)
+}
+
+#[tauri::command]
 fn upload_status(state: State<'_, AppState>) -> CmdResult<Vec<ServiceStatus>> {
     state.core.upload_status()
 }
@@ -495,6 +503,7 @@ pub fn run() {
             geolocate_ip,
             geocode,
             upload_status,
+            upload_states,
             save_service_settings,
             set_service_credentials,
             clear_service_credentials,

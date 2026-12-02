@@ -13,6 +13,7 @@ use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
 use crate::{CmdError, CmdResult, Core};
+use rapport360_core::Qso;
 
 const SETTINGS_KEY: &str = "upload";
 
@@ -49,9 +50,20 @@ pub struct ServiceCredentialsForm {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct UploadSummary {
+    /// The services switched on.
+    pub enabled: Vec<Service>,
     pub pending: u32,
     pub failed: u32,
     pub errors: Vec<(Service, String)>,
+}
+
+/// One queue entry of a QSO (`state`: pending, sent or failed).
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct QsoUploadState {
+    pub qso_id: Uuid,
+    pub service: String,
+    pub state: String,
+    pub error: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -132,6 +144,7 @@ impl Core {
             .into_iter()
             .filter(|s| settings.get(*s).enabled)
         {
+            sum.enabled.push(s);
             if let Ok(c) = self.store().queue_counts(s.id()) {
                 sum.pending += c.pending;
                 sum.failed += c.failed;
@@ -209,6 +222,68 @@ impl Core {
         let n = self.store().retry_now(service.id())?;
         self.upload_wake.notify_one();
         Ok(n)
+    }
+
+    /// Upload state per QSO for the status marks in the lists.
+    pub fn upload_states(&self, ids: &[Uuid]) -> CmdResult<Vec<QsoUploadState>> {
+        Ok(self
+            .store()
+            .upload_states(ids)?
+            .into_iter()
+            .map(|(qso_id, service, state, error)| QsoUploadState {
+                qso_id,
+                service,
+                state,
+                error,
+            })
+            .collect())
+    }
+
+    /// After an edit: services that have the QSO get the corrected one again. When
+    /// callsign, time, band or mode changed, the old entry stays at most services, which
+    /// `APP_RAPPORT360_CHANGED` records for the editor's hint.
+    pub(crate) fn reupload_changed(&self, old: &Qso, new: &mut Qso) {
+        let minute = |q: &Qso| q.start.format("%Y%m%d%H%M").to_string();
+        let key_changed = old.call != new.call
+            || minute(old) != minute(new)
+            || old.band != new.band
+            || old.mode != new.mode
+            || old.submode != new.submode;
+        let any_change = key_changed
+            || old.name != new.name
+            || old.qth != new.qth
+            || old.gridsquare != new.gridsquare
+            || old.rst_sent != new.rst_sent
+            || old.rst_rcvd != new.rst_rcvd
+            || old.comment != new.comment
+            || old.freq_hz != new.freq_hz;
+        if !any_change {
+            return;
+        }
+        let settings = self.upload_settings();
+        let mut affected = Vec::new();
+        for s in Service::ALL {
+            let (sent_field, _) = s.sent_fields();
+            if old.extra.get(sent_field).map(String::as_str) != Some("Y") {
+                continue;
+            }
+            // Only QRZ.com stores name, QTH and comments; the others match on the key.
+            if !key_changed && s != Service::Qrz {
+                continue;
+            }
+            new.extra.insert(sent_field.to_string(), "N".into());
+            if settings.get(s).enabled {
+                let _ = self.store().requeue(s.id(), new.id);
+            }
+            if key_changed && s != Service::Qrz {
+                affected.push(s.id());
+            }
+        }
+        if !affected.is_empty() {
+            new.extra
+                .insert("APP_RAPPORT360_CHANGED".into(), affected.join(","));
+        }
+        self.upload_wake.notify_one();
     }
 
     /// Queues new QSOs for every service that uploads automatically.

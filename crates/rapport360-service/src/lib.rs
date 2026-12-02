@@ -12,7 +12,9 @@ mod uploads;
 pub use calls::BnetzaStatus;
 pub use radio::{LiveState, WsjtxLive};
 pub use setup::{LocationGuess, LocatorSuggestion, Place, StationSuggestions};
-pub use uploads::{ConfirmationReport, ServiceCredentialsForm, ServiceStatus, UploadSummary};
+pub use uploads::{
+    ConfirmationReport, QsoUploadState, ServiceCredentialsForm, ServiceStatus, UploadSummary,
+};
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, RwLock};
@@ -420,6 +422,9 @@ impl Core {
         if let Some(n) = mode::normalize(&qso.mode, qso.submode.as_deref()) {
             qso.mode = n.mode;
             qso.submode = n.submode;
+        }
+        if let Some(old) = self.store().get_qso(qso.id)? {
+            self.reupload_changed(&old, &mut qso);
         }
         self.store().update_qso(&qso)?;
         self.refresh_worked_calls();

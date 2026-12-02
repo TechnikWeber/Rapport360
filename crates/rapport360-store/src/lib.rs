@@ -8,7 +8,7 @@
 mod queue;
 mod schema;
 
-pub use queue::{QueueCounts, QueueFailure, QueueState, WorkedCall, backoff};
+pub use queue::{QueueCounts, QueueFailure, QueueState, UploadStateRow, WorkedCall, backoff};
 
 use std::path::Path;
 

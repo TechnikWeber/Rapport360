@@ -9,6 +9,9 @@ use uuid::Uuid;
 
 use super::{Result, Store, journal, load_qso, parse_ts, ts, write_qso};
 
+/// (QSO id, service, state, last error) of one queue entry.
+pub type UploadStateRow = (Uuid, String, String, Option<String>);
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum QueueState {
@@ -75,6 +78,40 @@ impl Store {
             added += stmt.execute(params![service, id.to_string(), now])?;
         }
         Ok(added)
+    }
+
+    /// Queues a QSO again, also when it was sent or rejected before (it changed).
+    pub fn requeue(&self, service: &str, id: Uuid) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO upload_queue (service, qso_id, state, attempts, updated_at)
+             VALUES (?1, ?2, 'pending', 0, ?3)
+             ON CONFLICT(service, qso_id) DO UPDATE SET state = 'pending', attempts = 0,
+                 last_error = NULL, next_attempt_at = NULL, updated_at = excluded.updated_at",
+            params![service, id.to_string(), ts(Utc::now())],
+        )?;
+        Ok(())
+    }
+
+    /// The queue entries of some QSOs: (qso id, service, state, last error).
+    pub fn upload_states(&self, ids: &[Uuid]) -> Result<Vec<UploadStateRow>> {
+        let mut stmt = self
+            .conn
+            .prepare("SELECT service, state, last_error FROM upload_queue WHERE qso_id = ?1")?;
+        let mut out = Vec::new();
+        for id in ids {
+            let rows = stmt.query_map(params![id.to_string()], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, Option<String>>(2)?,
+                ))
+            })?;
+            for row in rows {
+                let (service, state, err) = row?;
+                out.push((*id, service, state, err));
+            }
+        }
+        Ok(out)
     }
 
     /// Queues every QSO that is neither queued for the service nor marked as sent

@@ -97,6 +97,8 @@ pub async fn upload(ctx: &Ctx<'_>, qsos: &[Qso]) -> Result<Vec<ItemResult>, Batc
         let form = [
             ("KEY", key.as_str()),
             ("ACTION", "INSERT"),
+            // A QSO that is there already is replaced, so corrections reach QRZ.com.
+            ("OPTION", "REPLACE"),
             ("ADIF", record.as_str()),
         ];
         let resp = match ctx.http.post(URL).form(&form).send().await {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { SERVICE_FIELDS } from '../lib/qslstatus';
+  import type { ServiceId } from '../lib/types';
   // Edit one QSO. Times are UTC; the change can be undone with Ctrl+Z.
   import { onMount, tick, untrack } from 'svelte';
   import { api, ApiError } from '../lib/api';
@@ -122,7 +124,13 @@
             <span class="chip {v === 'Y' ? 'accent' : ''}">{label}: {v ?? '–'}</span>
           {/each}
         </div>
-        <p class="muted small">{t('edit.uploaded_note')}</p>
+        {#if q.extra?.APP_RAPPORT360_CHANGED}
+          <p class="changed small" role="note">
+            {t('edit.changed', { services: q.extra.APP_RAPPORT360_CHANGED.split(',').map((id) => SERVICE_FIELDS[id as ServiceId]?.name ?? id).join(', ') })}
+          </p>
+        {:else}
+          <p class="muted small">{t('edit.uploaded_note')}</p>
+        {/if}
       </section>
 
       {#if issues.length}
@@ -174,6 +182,10 @@
   }
   .span {
     grid-column: span 2;
+  }
+  .changed {
+    color: var(--warn);
+    margin: 0.4rem 0 0;
   }
   .qsl {
     display: flex;

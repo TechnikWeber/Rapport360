@@ -311,7 +311,15 @@ export interface WsjtxLive {
 
 export type ServiceId = 'lotw' | 'eqsl' | 'qrz' | 'clublog' | 'dcl';
 
+export interface QsoUploadState {
+  qso_id: string;
+  service: ServiceId;
+  state: 'pending' | 'sent' | 'failed';
+  error: string | null;
+}
+
 export interface UploadSummary {
+  enabled: ServiceId[];
   pending: number;
   failed: number;
   errors: [ServiceId, string][];

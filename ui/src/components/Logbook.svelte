@@ -42,7 +42,7 @@
   <div class="head">
     <h1 id="book-title">{t('book.title')}</h1>
     <span class="muted">{app.info?.qso_count ?? 0} QSOs</span>
-    <input class="input filter" type="search" bind:value={filter} placeholder="🔍" aria-label="Filter" />
+    <input class="input filter" type="search" bind:value={filter} placeholder={t('book.filter')} aria-label={t('book.filter')} />
   </div>
   <RecentList qsos={shown} ondelete={remove} onselect={(q) => (editing = q)} />
   {#if editing}
