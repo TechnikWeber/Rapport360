@@ -46,6 +46,8 @@ pub enum Source {
     Eqsl,
     CountryFile,
     OwnLog,
+    Wwff,
+    Aprs,
 }
 
 impl Source {
@@ -60,6 +62,8 @@ impl Source {
             Source::Eqsl => "eqsl",
             Source::CountryFile => "cty",
             Source::OwnLog => "log",
+            Source::Wwff => "wwff",
+            Source::Aprs => "aprs",
         }
     }
 }
@@ -77,6 +81,10 @@ pub enum ActivityKind {
     PotaLogUpload,
     /// A QSO in your own log.
     OwnQso,
+    /// Spotted from a WWFF reference (World Wide Flora & Fauna).
+    WwffSpot,
+    /// Last APRS position (aprs.fi).
+    AprsPosition,
 }
 
 /// One entry of the activity timeline.
@@ -157,6 +165,9 @@ pub enum SourceState {
     Failed,
     /// Not configured (e.g. no QRZ.com account entered).
     NotConfigured,
+    /// Not asked now: the source allows only one request every few minutes (cached data
+    /// shown if there is some).
+    Throttled,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -217,6 +228,8 @@ pub struct Credentials {
 pub struct LookupConfig {
     pub qrz: Option<Credentials>,
     pub hamqth: Option<Credentials>,
+    /// Personal aprs.fi API key (each user applies for their own, as aprs.fi asks).
+    pub aprs_key: Option<String>,
     /// Directory for downloaded bulk lists (LoTW, eQSL, country file).
     pub data_dir: PathBuf,
     /// Timeout per source.
@@ -263,6 +276,11 @@ pub trait Provider: Send + Sync {
     /// Uses the network (skipped in offline mode).
     fn needs_network(&self) -> bool {
         true
+    }
+    /// Shortest time between two requests to the source, for all callsigns together
+    /// (as the operator of the source asks).
+    fn min_interval(&self) -> Option<std::time::Duration> {
+        None
     }
     /// `Ok(None)`: the source has no data for this call.
     async fn fetch(
@@ -379,6 +397,13 @@ impl Engine {
                 ),
             };
         }
+        if let Some(gap) = provider.min_interval() {
+            if !take_request_slot(source.id(), gap) {
+                let stale = cached(true);
+                let at = stale.as_ref().map(|h| h.fetched_at);
+                return (status(SourceState::Throttled, None, at), stale);
+            }
+        }
         let fetched = tokio::time::timeout(self.config.timeout, provider.fetch(call, ctx)).await;
         match fetched {
             Ok(Ok(result)) => {
@@ -425,6 +450,27 @@ impl Engine {
                 },
                 None,
             ),
+        }
+    }
+}
+
+/// Whether a request to the source may go out now; remembers it if so. Kept across engine
+/// rebuilds (new accounts), as the source counts per client.
+fn take_request_slot(source: &'static str, gap: std::time::Duration) -> bool {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    use std::time::Instant;
+    static LAST: OnceLock<Mutex<HashMap<&'static str, Instant>>> = OnceLock::new();
+    let mut last = LAST
+        .get_or_init(Default::default)
+        .lock()
+        .unwrap_or_else(|e| e.into_inner());
+    let now = Instant::now();
+    match last.get(source) {
+        Some(t) if now.duration_since(*t) < gap => false,
+        _ => {
+            last.insert(source, now);
+            true
         }
     }
 }
@@ -535,6 +581,8 @@ fn priority(source: Source) -> u8 {
         Source::PskReporter => 6,
         Source::OwnLog => 7,
         Source::CountryFile => 8,
+        Source::Wwff => 9,
+        Source::Aprs => 10,
     }
 }
 

@@ -218,7 +218,7 @@
           class="src-state {s.state}"
           title={s.message ?? (s.fetched_at ? fmtDateTime(s.fetched_at) : '')}
         >
-          {sourceName(s.source)}{#if s.state === 'not_configured'}&nbsp;({t('om.source_not_configured')}){:else if s.state === 'failed'}&nbsp;({t('om.source_failed')}){:else if s.state === 'stale'}&nbsp;({t('om.source_stale')}){/if}
+          {sourceName(s.source)}{#if s.state === 'not_configured'}&nbsp;({t('om.source_not_configured')}){:else if s.state === 'failed'}&nbsp;({t('om.source_failed')}){:else if s.state === 'stale'}&nbsp;({t('om.source_stale')}){:else if s.state === 'throttled'}&nbsp;({s.fetched_at ? t('om.source_throttled_at', { time: fmtDateTime(s.fetched_at).split(' ')[1] ?? '' }) : t('om.source_throttled')}){/if}
         </span>
       {/each}
     </footer>
@@ -424,6 +424,7 @@
   .src-state.cached {
     color: var(--good);
   }
+  .src-state.throttled,
   .src-state.stale {
     color: var(--warn);
   }

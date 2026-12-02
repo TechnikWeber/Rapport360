@@ -131,6 +131,18 @@
     await loadProfiles();
   }
 
+  let aprsKey = $state('');
+  async function saveAprs() {
+    try {
+      await api.setCredentials('aprsfi', 'aprs.fi', aprsKey.trim());
+      aprsKey = '';
+      toast(t('settings.saved'), 'success');
+      refreshInfo();
+    } catch (e) {
+      toast(String((e as Error).message), 'error');
+    }
+  }
+
   async function saveCreds(service: 'qrz' | 'hamqth') {
     const c = creds[service];
     try {
@@ -143,7 +155,7 @@
     }
   }
 
-  async function clearCreds(service: 'qrz' | 'hamqth') {
+  async function clearCreds(service: 'qrz' | 'hamqth' | 'aprsfi') {
     await api.clearCredentials(service);
     refreshInfo();
   }
@@ -295,6 +307,17 @@
         </div>
       </fieldset>
     {/each}
+    <fieldset>
+      <legend>aprs.fi {#if app.info?.credentials.aprsfi}<span class="chip accent">{t('settings.connected')}</span>{/if}</legend>
+      <p class="muted small">{t('settings.aprs.hint')}</p>
+      <div class="grid">
+        <div class="field"><label for="aprs-k">{t('settings.aprs.key')}</label><input id="aprs-k" class="input mono" type="password" autocomplete="off" bind:value={aprsKey} /></div>
+        <div class="field end row">
+          <button class="btn" onclick={saveAprs} disabled={!aprsKey.trim()}>{t('settings.save')}</button>
+          {#if app.info?.credentials.aprsfi}<button class="btn ghost" onclick={() => clearCreds('aprsfi')}>{t('settings.remove')}</button>{/if}
+        </div>
+      </div>
+    </fieldset>
   </section>
 
   {#if transport === 'tauri'}

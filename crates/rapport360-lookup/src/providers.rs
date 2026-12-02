@@ -25,6 +25,8 @@ pub fn default_providers() -> Vec<Box<dyn Provider>> {
         Box::new(Lotw::default()),
         Box::new(EqslAg::default()),
         Box::new(CountryFile::default()),
+        Box::new(Wwff::default()),
+        Box::new(Aprs),
     ]
 }
 
@@ -172,6 +174,232 @@ pub(crate) fn parse_pota(text: &str) -> Result<Option<SourceResult>, LookupError
     Ok(Some(result(Source::Pota, profile, activities)))
 }
 
+// ------------------------------------------------------------------- WWFF
+
+/// Current spots from WWFF references (spots.wwff.co). The list is small and the same for
+/// every callsign, so it is fetched at most every two minutes and searched locally.
+#[derive(Default)]
+pub struct Wwff {
+    spots: tokio::sync::Mutex<Option<(std::time::Instant, Vec<WwffSpot>)>>,
+}
+
+#[derive(Debug, Clone, serde::Deserialize)]
+pub(crate) struct WwffSpot {
+    #[serde(default)]
+    activator: String,
+    #[serde(default)]
+    frequency_khz: Option<f64>,
+    #[serde(default)]
+    mode: Option<String>,
+    #[serde(default)]
+    reference: Option<String>,
+    #[serde(default)]
+    reference_name: Option<String>,
+    #[serde(default)]
+    spot_time: Option<i64>,
+}
+
+#[async_trait]
+impl Provider for Wwff {
+    fn source(&self) -> Source {
+        Source::Wwff
+    }
+    fn ttl(&self) -> Option<chrono::Duration> {
+        Some(chrono::Duration::minutes(5))
+    }
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
+        let mut guard = self.spots.lock().await;
+        let fresh = guard
+            .as_ref()
+            .is_some_and(|(at, _)| at.elapsed() < Duration::from_secs(120));
+        if !fresh {
+            let text = ctx
+                .http
+                .get("https://spots.wwff.co/static/spots.json")
+                .send()
+                .await?
+                .error_for_status()?
+                .text()
+                .await?;
+            *guard = Some((std::time::Instant::now(), parse_wwff_spots(&text)?));
+        }
+        let spots = guard
+            .as_ref()
+            .map(|(_, s)| s.as_slice())
+            .unwrap_or_default();
+        Ok(wwff_activities(spots, &call.base))
+    }
+}
+
+pub(crate) fn parse_wwff_spots(json: &str) -> Result<Vec<WwffSpot>, LookupError> {
+    serde_json::from_str(json).map_err(|e| LookupError::Parse(e.to_string()))
+}
+
+pub(crate) fn wwff_activities(spots: &[WwffSpot], base: &str) -> Option<SourceResult> {
+    let activities: Vec<Activity> = spots
+        .iter()
+        .filter(|s| rapport360_core::callsign::base_call(&s.activator.to_ascii_uppercase()) == base)
+        .filter_map(|s| {
+            let at = Utc.timestamp_opt(s.spot_time?, 0).single()?;
+            let hz = s.frequency_khz.map(|k| (k * 1000.0).round() as u64);
+            Some(Activity {
+                at,
+                date_only: false,
+                source: Source::Wwff,
+                kind: ActivityKind::WwffSpot,
+                title: format!(
+                    "WWFF {}{}",
+                    s.reference.clone().unwrap_or_default(),
+                    s.reference_name
+                        .as_deref()
+                        .map(|n| format!(" {n}"))
+                        .unwrap_or_default()
+                ),
+                band: hz.and_then(|h| {
+                    rapport360_core::band::band_for_hz(h).map(|b| b.name.to_string())
+                }),
+                mode: s.mode.clone(),
+                freq_hz: hz,
+                reference: s.reference.clone(),
+                url: s
+                    .reference
+                    .as_deref()
+                    .map(|r| format!("https://wwff.co/directory/?showRef={r}")),
+            })
+        })
+        .collect();
+    (!activities.is_empty()).then(|| result(Source::Wwff, PartialProfile::default(), activities))
+}
+
+// ------------------------------------------------------------------ aprs.fi
+
+/// Last APRS position, with the user's own aprs.fi key (aprs.fi asks every user of a
+/// distributed program to apply for one). Asked only when a callsign is looked up.
+pub struct Aprs;
+
+#[async_trait]
+impl Provider for Aprs {
+    fn source(&self) -> Source {
+        Source::Aprs
+    }
+    fn ttl(&self) -> Option<chrono::Duration> {
+        Some(chrono::Duration::minutes(5))
+    }
+    fn configured(&self, config: &LookupConfig) -> bool {
+        config
+            .aprs_key
+            .as_deref()
+            .is_some_and(|k| !k.trim().is_empty())
+    }
+    async fn fetch(
+        &self,
+        call: &Callsign,
+        ctx: &Ctx<'_>,
+    ) -> Result<Option<SourceResult>, LookupError> {
+        let key = ctx.config.aprs_key.clone().unwrap_or_default();
+        // The station's own call and its usual SSIDs (-9 car, -7 handheld, -10 …).
+        let names: Vec<String> = std::iter::once(call.base.clone())
+            .chain(
+                ["-5", "-7", "-9", "-10"]
+                    .iter()
+                    .map(|s| format!("{}{s}", call.base)),
+            )
+            .collect();
+        let resp = ctx
+            .http
+            .get("https://api.aprs.fi/api/get")
+            .query(&[
+                ("name", names.join(",").as_str()),
+                ("what", "loc"),
+                ("apikey", key.trim()),
+                ("format", "json"),
+            ])
+            .send()
+            .await?
+            .error_for_status()?
+            .text()
+            .await?;
+        parse_aprs(&resp)
+    }
+}
+
+pub(crate) fn parse_aprs(json: &str) -> Result<Option<SourceResult>, LookupError> {
+    #[derive(serde::Deserialize)]
+    struct Answer {
+        result: String,
+        #[serde(default)]
+        description: Option<String>,
+        #[serde(default)]
+        entries: Vec<Entry>,
+    }
+    #[derive(serde::Deserialize)]
+    struct Entry {
+        name: String,
+        #[serde(default)]
+        lasttime: Option<String>,
+        #[serde(default)]
+        lat: Option<String>,
+        #[serde(default)]
+        lng: Option<String>,
+        #[serde(default)]
+        comment: Option<String>,
+    }
+    let a: Answer = serde_json::from_str(json).map_err(|e| LookupError::Parse(e.to_string()))?;
+    if a.result != "ok" {
+        return Err(LookupError::Service(a.description.unwrap_or(a.result)));
+    }
+    let mut best: Option<(DateTime<Utc>, &Entry)> = None;
+    for e in &a.entries {
+        let Some(t) = e.lasttime.as_deref().and_then(|t| t.parse::<i64>().ok()) else {
+            continue;
+        };
+        let Some(at) = Utc.timestamp_opt(t, 0).single() else {
+            continue;
+        };
+        if best.as_ref().is_none_or(|(b, _)| at > *b) {
+            best = Some((at, e));
+        }
+    }
+    let Some((at, e)) = best else { return Ok(None) };
+    let (lat, lon) = (
+        e.lat.as_deref().and_then(|v| v.parse::<f64>().ok()),
+        e.lng.as_deref().and_then(|v| v.parse::<f64>().ok()),
+    );
+    let grid = match (lat, lon) {
+        (Some(la), Some(lo)) => Some(rapport360_geo::to_locator(
+            rapport360_geo::LatLon { lat: la, lon: lo },
+            6,
+        )),
+        _ => None,
+    };
+    let title = match (&grid, &e.comment) {
+        (Some(g), Some(c)) if !c.trim().is_empty() => format!("APRS {} {g} – {}", e.name, c.trim()),
+        (Some(g), _) => format!("APRS {} {g}", e.name),
+        _ => format!("APRS {}", e.name),
+    };
+    let activity = Activity {
+        at,
+        date_only: false,
+        source: Source::Aprs,
+        kind: ActivityKind::AprsPosition,
+        title,
+        band: None,
+        mode: None,
+        freq_hz: None,
+        reference: grid,
+        url: Some(format!("https://aprs.fi/#!call=a%2F{}", e.name)),
+    };
+    Ok(Some(result(
+        Source::Aprs,
+        PartialProfile::default(),
+        vec![activity],
+    )))
+}
+
 // ----------------------------------------------------------- PSK Reporter
 
 /// Where the station was heard in the last 6 hours (digital modes and CW skimmers).
@@ -183,8 +411,12 @@ impl Provider for PskReporter {
         Source::PskReporter
     }
     fn ttl(&self) -> Option<chrono::Duration> {
-        // PSK Reporter asks clients not to poll more often than every 5 minutes.
-        Some(chrono::Duration::minutes(10))
+        Some(chrono::Duration::minutes(15))
+    }
+    fn min_interval(&self) -> Option<std::time::Duration> {
+        // "Users are encouraged to retrieve reception data no more often than once every
+        // five minutes" (pskreporter.info/pskdev).
+        Some(std::time::Duration::from_secs(5 * 60))
     }
     async fn fetch(
         &self,

@@ -110,9 +110,9 @@ export const api = {
   timeFixSteps: () => call<FixStep[]>('time_fix_steps'),
   timeFix: (stepId: string) => call<FixOutcome>('time_fix', { stepId }),
   mapData: () => call<MapData>('map_data'),
-  setCredentials: (service: 'qrz' | 'hamqth', username: string, password: string) =>
+  setCredentials: (service: 'qrz' | 'hamqth' | 'aprsfi', username: string, password: string) =>
     call<void>('set_credentials', { service, username, password }),
-  clearCredentials: (service: 'qrz' | 'hamqth') => call<void>('clear_credentials', { service }),
+  clearCredentials: (service: 'qrz' | 'hamqth' | 'aprsfi') => call<void>('clear_credentials', { service }),
   importAdif: (path: string) => call<ImportReport>('import_adif', { path }),
   exportAdif: (path: string, charset: string) => call<number>('export_adif', { path, charset }),
   lanStart: (port?: number) => call<LanInfo>('lan_start', { port: port ?? null }),

@@ -70,6 +70,8 @@ export function sourceName(s: string): string {
       qrz: 'QRZ.com',
       ham_qth: 'HamQTH',
       bnetza: 'BNetzA',
+      wwff: 'WWFF',
+      aprs: 'aprs.fi',
       pota: 'POTA',
       psk_reporter: 'PSK Reporter',
       lotw: 'LoTW',

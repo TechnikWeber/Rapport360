@@ -30,11 +30,19 @@
     { label: 'Q65', mode: 'MFSK', submode: 'Q65', group: 'digital', extra: true },
     { label: 'MSK144', mode: 'MSK144', submode: null, group: 'digital', extra: true },
     { label: 'SSTV', mode: 'SSTV', submode: null, group: 'digital', extra: true },
+    { label: 'FT2', mode: 'MFSK', submode: 'FT2', group: 'digital', extra: true },
+    { label: 'FST4', mode: 'MFSK', submode: 'FST4', group: 'digital', extra: true },
+    { label: 'JTTY', mode: 'MFSK', submode: 'JTTY', group: 'digital', extra: true },
     { label: 'Olivia', mode: 'OLIVIA', submode: null, group: 'digital', extra: true },
+    { label: 'VARA HF', mode: 'DYNAMIC', submode: 'VARA HF', group: 'digital', extra: true },
+    { label: 'VARA FM', mode: 'DYNAMIC', submode: 'VARA FM 1200', group: 'digital', extra: true },
+    { label: 'FreeDATA', mode: 'DYNAMIC', submode: 'FREEDATA', group: 'digital', extra: true },
+    { label: 'SCAMP', mode: 'FSK', submode: 'SCAMP_FAST', group: 'digital', extra: true },
     { label: 'DMR', mode: 'DIGITALVOICE', submode: 'DMR', group: 'dv' },
     { label: 'D-STAR', mode: 'DIGITALVOICE', submode: 'DSTAR', group: 'dv', extra: true },
     { label: 'C4FM', mode: 'DIGITALVOICE', submode: 'C4FM', group: 'dv', extra: true },
     { label: 'FreeDV', mode: 'DIGITALVOICE', submode: 'FREEDV', group: 'dv', extra: true },
+    { label: 'M17', mode: 'DIGITALVOICE', submode: 'M17', group: 'dv', extra: true },
   ];
   const isSelected = (m: (typeof MODES)[number]) => mode === m.mode && (m.mode === 'SSB' || submode === m.submode);
 

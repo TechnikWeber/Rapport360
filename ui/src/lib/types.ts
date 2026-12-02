@@ -88,9 +88,9 @@ export interface Prefill {
   mode_reason: string | null;
 }
 
-export type Source = 'qrz' | 'ham_qth' | 'bnetza' | 'pota' | 'psk_reporter' | 'lotw' | 'eqsl' | 'country_file' | 'own_log';
-export type ActivityKind = 'pota_activation' | 'heard' | 'lotw_upload' | 'pota_log_upload' | 'own_qso';
-export type SourceState = 'fresh' | 'cached' | 'stale' | 'not_found' | 'failed' | 'not_configured';
+export type Source = 'qrz' | 'ham_qth' | 'bnetza' | 'pota' | 'psk_reporter' | 'lotw' | 'eqsl' | 'country_file' | 'own_log' | 'wwff' | 'aprs';
+export type ActivityKind = 'pota_activation' | 'heard' | 'lotw_upload' | 'pota_log_upload' | 'own_qso' | 'wwff_spot' | 'aprs_position';
+export type SourceState = 'fresh' | 'cached' | 'stale' | 'not_found' | 'failed' | 'not_configured' | 'throttled';
 
 export interface Activity {
   at: string;
@@ -244,7 +244,7 @@ export interface AppInfo {
   version: string;
   qso_count: number;
   station: StationProfile | null;
-  credentials: { qrz: boolean; hamqth: boolean };
+  credentials: { qrz: boolean; hamqth: boolean; aprsfi?: boolean };
   data_dir: string;
 }
 

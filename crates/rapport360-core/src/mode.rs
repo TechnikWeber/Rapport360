@@ -201,3 +201,26 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod newer_modes {
+    use super::*;
+
+    #[test]
+    fn adif_3_1_x_modes_are_known() {
+        for (m, s) in [
+            ("MFSK", "FT2"),
+            ("MFSK", "FST4"),
+            ("MFSK", "JTTY"),
+            ("DYNAMIC", "VARA HF"),
+            ("DYNAMIC", "VARA FM 1200"),
+            ("DYNAMIC", "FREEDATA"),
+            ("FSK", "SCAMP_FAST"),
+            ("DIGITALVOICE", "M17"),
+            ("DIGITALVOICE", "FREEDV"),
+        ] {
+            let n = normalize(m, Some(s)).unwrap_or_else(|| panic!("{m}/{s} unknown"));
+            assert_eq!((n.mode.as_str(), n.submode.as_deref()), (m, Some(s)));
+        }
+    }
+}

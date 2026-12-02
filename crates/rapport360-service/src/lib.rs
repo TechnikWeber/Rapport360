@@ -110,6 +110,8 @@ pub struct AppInfo {
 pub struct CredentialFlags {
     pub qrz: bool,
     pub hamqth: bool,
+    #[serde(default)]
+    pub aprsfi: bool,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -318,6 +320,7 @@ impl Core {
             credentials: CredentialFlags {
                 qrz: self.credentials.get("qrz").is_some(),
                 hamqth: self.credentials.get("hamqth").is_some(),
+                aprsfi: self.credentials.get("aprsfi").is_some(),
             },
             data_dir: self.data_dir.display().to_string(),
         })
@@ -651,7 +654,7 @@ impl Core {
     }
 
     pub fn set_credentials(&self, service: &str, username: &str, password: &str) -> CmdResult<()> {
-        if !matches!(service, "qrz" | "hamqth") {
+        if !matches!(service, "qrz" | "hamqth" | "aprsfi") {
             return Err(CmdError::msg("unknown service"));
         }
         self.credentials
@@ -857,6 +860,7 @@ fn build_engine(
     let config = LookupConfig {
         qrz: credentials.get("qrz"),
         hamqth: credentials.get("hamqth"),
+        aprs_key: credentials.get("aprsfi").map(|c| c.password),
         data_dir: data_dir.join("lists"),
         timeout: Duration::from_secs(8),
         offline: false,

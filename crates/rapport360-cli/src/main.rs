@@ -477,6 +477,7 @@ fn lookup(db: &Option<PathBuf>, call: &str, offline: bool, json: bool) -> Result
     let config = LookupConfig {
         qrz: creds("QRZ"),
         hamqth: creds("HAMQTH"),
+        aprs_key: std::env::var("RAPPORT360_APRSFI_KEY").ok(),
         data_dir: data_dir().join("lists"),
         timeout: Duration::from_secs(10),
         offline,

@@ -196,6 +196,7 @@ impl Provider for Fake {
 
 fn config() -> LookupConfig {
     LookupConfig {
+        aprs_key: None,
         qrz: None,
         hamqth: None,
         data_dir: std::env::temp_dir(),
@@ -286,4 +287,33 @@ async fn live_lookup() {
         println!("{} {:?} {}", a.at, a.source, a.title);
     }
     assert!(r.profile.data.country.is_some());
+}
+
+#[test]
+fn wwff_spots_for_a_station() {
+    let json = r#"[{"id":1,"activator":"DL1ABC/P","frequency_khz":7144,"mode":"SSB","reference":"DLFF-0123","reference_name":"Schwarzwald","remarks":"","spotter":"DK9XX","latitude":null,"longitude":null,"spot_time":1796212800,"spot_time_formatted":"2026-12-02 12:00:00"},
+                   {"id":2,"activator":"OE3XYZ","frequency_khz":14244.5,"mode":"SSB","reference":"OEFF-0001","spot_time":1796212000}]"#;
+    let spots = crate::providers::parse_wwff_spots(json).unwrap();
+    let r = crate::providers::wwff_activities(&spots, "DL1ABC").unwrap();
+    assert_eq!(r.activities.len(), 1);
+    let a = &r.activities[0];
+    assert_eq!(a.reference.as_deref(), Some("DLFF-0123"));
+    assert_eq!(a.freq_hz, Some(7_144_000));
+    assert_eq!(a.band.as_deref(), Some("40m"));
+    assert!(crate::providers::wwff_activities(&spots, "DK9XX").is_none());
+}
+
+#[test]
+fn aprs_last_position() {
+    let json = r#"{"command":"get","result":"ok","what":"loc","found":2,"entries":[
+        {"name":"DL1ABC-9","type":"l","time":"1796212700","lasttime":"1796212800","lat":"48.70","lng":"8.13","comment":"mobil"},
+        {"name":"DL1ABC","type":"l","time":"1796200000","lasttime":"1796200000","lat":"48.70","lng":"8.13"}]}"#;
+    let r = crate::providers::parse_aprs(json).unwrap().unwrap();
+    let a = &r.activities[0];
+    assert!(a.title.starts_with("APRS DL1ABC-9 JN48"), "{}", a.title);
+    assert!(a.title.ends_with("mobil"));
+    let fail = r#"{"command":"get","result":"fail","description":"authentication failed"}"#;
+    assert!(crate::providers::parse_aprs(fail).is_err());
+    let none = r#"{"command":"get","result":"ok","what":"loc","found":0,"entries":[]}"#;
+    assert!(crate::providers::parse_aprs(none).unwrap().is_none());
 }
