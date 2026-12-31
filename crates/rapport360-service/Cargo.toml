@@ -27,7 +27,7 @@ uuid.workspace = true
 tokio.workspace = true
 axum = "0.8"
 if-addrs = "0.13"
-qrcode = { version = "0.14", default-features = false, features = ["svg"] }
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }

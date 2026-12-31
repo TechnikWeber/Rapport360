@@ -32,7 +32,7 @@ chrono = { version = "0.4", default-features = false, features = ["std", "clock"
 uuid = { version = "1", features = ["v4", "v7", "serde"] }
 encoding_rs = "0.8"
 deunicode = "1"
-rusqlite = { version = "0.37", features = ["bundled"] }
+rusqlite = { version = "0.40", features = ["bundled"] }
 tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "time", "sync", "fs"] }
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip", "multipart", "json"] }
 async-trait = "0.1"
